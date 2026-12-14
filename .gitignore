@@ -1,0 +1,7 @@
+﻿nyaya_env/
+.venv/
+venv/
+__pycache__/
+*.pyc
+data/.cache/
+*.zip

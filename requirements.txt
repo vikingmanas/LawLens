@@ -1,0 +1,6 @@
+﻿numpy
+pandas
+torch
+tqdm
+huggingface_hub
+python-docx
