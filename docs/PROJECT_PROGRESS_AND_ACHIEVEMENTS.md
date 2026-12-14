@@ -1,18 +1,26 @@
 # LawLens (`SoAI-191`) — Project Progress, Architecture & Verified Achievements (Phases 1–5)
 
 **Project Title:** *LawLens: A Retrieval-Augmented, Source-Grounded Question-Answering System for Legal Judgments* (Registered under *Application of Machine Learning*, Project ID: `SoAI-191`)  
-**Institution:** School of Computer Science and Engineering, Galgotias University, Greater Noida, Uttar Pradesh, India (Odd Semester 2026–2027)  
+**Institution:** School of Computer Science and Engineering, Galgotias University, Greater Noida, Uttar Pradesh, India (Odd Semester 2026–2027, B.Tech CSE, Sem VII)  
+**Project Type & Outcome:** `AI/ML/Data Science` | **Project and Research Paper**  
+**Publication Target:** `SCOPUS Journal` / `SCOPUS Conference`  
+**SDG Alignment:** `Goal 16` (*Promote peaceful and inclusive societies for sustainable development, provide access to justice for all and build effective, accountable and inclusive institutions at all levels*)  
 **Team:** Manas Dubey (`23SCSE1410020` | `23131410121`) & Ritwick Srivastava (`23SCSE1410027` | `23131410171`)  
-**Guide:** Mr. Dinesh Tiwari  
+**Guide:** Mr. Dinesh Tiwari (`Guide ID: GUSCSE202640031`)  
 **Repository:** [LawLens](https://github.com/vikingmanas/LawLens) (`main`)
 
 ---
 
-## 1. Overarching Project Vision (Phases 1 & 2)
+## 1. Overarching Project Vision & Official Abstract (Phases 1 & 2)
 
-- **Problem Statement:** Legal judgments are long and dense, making manual search slow and error-prone. General-purpose LLMs frequently hallucinate on court cases (**58%** error rate for ChatGPT-4 and **88%** for Llama-2 in Dahl et al. [1]), and even commercial legal RAG tools still exhibit **17%–33%** hallucination rates (Magesh et al. [3]).
-- **Core Goal of LawLens:** Answer user questions strictly from an uploaded legal document and cite the exact **page and paragraph** for every claim so users (law students, lawyers, researchers, and litigants without counsel) can verify answers directly — supporting **UN SDG 16** (Access to Justice for All).
-- **Objectives Established in Phase 1:**
+- **Official Approval Form Summary:** `LawLens` is a B.Tech CSE (Sem VII) **Project + Research Paper** targeting a **SCOPUS Conference / SCOPUS Journal** publication.
+- **System Architecture Defined in the Approval Form Abstract:**
+  1. **Upload & Extraction:** User uploads a legal judgment or PDF; text is extracted and segmented into meaningful sections with page and paragraph tracking.
+  2. **Embeddings & Vector DB:** Extracted sections are converted into vector embeddings and stored in a vector database for semantic retrieval.
+  3. **Strictly Grounded RAG:** Given a natural-language question, relevant document portions are retrieved and supplied as context to an LLM whose output is **restricted strictly to the retrieved content** to minimize unsupported claims.
+  4. **Verifiable Citations:** Every answer outputs **page and paragraph-level references** so students, researchers, lawyers, and ordinary citizens can verify facts directly from the source judgment.
+- **Problem Statement & Evidence:** Legal judgments are long and complex, making manual analysis slow. General-purpose LLMs frequently hallucinate on court cases (**58%** error rate for ChatGPT-4 and **88%** for Llama-2 in Dahl et al. [1]), and even paid legal RAG tools still exhibit **17%–33%** hallucination rates (Magesh et al. [3]).
+- **Core Objectives Established in Phase 1:**
   1. Ingest a legal document and segment it into structured sections/paragraphs.
   2. Retrieve the sections most relevant to a user query.
   3. Generate answers strictly grounded in those retrieved sections.
@@ -99,11 +107,16 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
 
 ---
 
-## 5. Next Milestone: Full `LawLens` Source-Grounded QA System
+## 5. Next Milestones: `LawLens` Application & SCOPUS Research Paper
 
-Building on Phases 1–5, the next engineering phase is implementing the end-to-end **LawLens** application defined in Phases 1–2:
-1. Legal PDF/document ingestion with page- and paragraph-level indexing.
-2. Hybrid retrieval (sparse + dense) over document chunks.
-3. Strict source-grounded answer generation constrained to retrieved passages.
-4. Verifiable UI/output citing exact page and paragraph numbers for every answer claim.
-5. Faithfulness, citation precision, and hallucination-rate evaluation.
+Because `SoAI-191` has **two linked deliverables** (*Project and Research Paper* targeting a **SCOPUS Conference / SCOPUS Journal**), our remaining work aligns both tracks:
+
+### Track A — Working `LawLens` Application (Engineering Deliverable)
+1. **PDF Ingestion & Structural Chunking:** Extract text from uploaded legal judgment PDFs while preserving **page numbers and paragraph indices**.
+2. **Vector Indexing & Retrieval:** Embed chunks and store them in a vector database (e.g., FAISS / ChromaDB) for semantic retrieval.
+3. **Source-Grounded LLM Generation:** Prompt/constrain the LLM to answer *only* from retrieved passages, returning structured **page + paragraph citations** alongside each answer (and optionally integrating judgment-prediction / statutory signals from our NyayaRAG work).
+4. **User Interface & Verification:** Provide a clean UI where users upload a PDF, ask questions, and click/inspect cited pages and paragraphs.
+5. **System Evaluation:** Benchmark citation precision, groundedness/faithfulness (hallucination reduction), and answer accuracy.
+
+### Track B — SCOPUS Conference / Journal Paper (Research Deliverable)
+1. Consolidate the empirical findings from `NyayaRAG_Reproduction/` (`run_methodology.py`, `extra_experiments.py` — 73.73% Stage B1, 72.54% Stage B2, leak-control masking, McNemar tests, and 5-fold CV) together with the `LawLens` source-grounded RAG Q&A architecture and evaluation into a complete SCOPUS-formatted manuscript.
