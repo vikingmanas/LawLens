@@ -1,0 +1,86 @@
+[
+  {
+    "method": "4-bit CaseText Only (Strict Parsed, n=3818)",
+    "n": 3818,
+    "acc": 53.640649554740705,
+    "macro_p": 55.59352701325177,
+    "macro_r": 51.20822755126532,
+    "macro_f1": 40.46729297992831,
+    "tn": 1922,
+    "fp": 92,
+    "fn": 1678,
+    "tp": 126
+  },
+  {
+    "method": "4-bit CaseText Only (Strict + NA->0, n=4770)",
+    "n": 4770,
+    "acc": 51.55136268343815,
+    "macro_p": 54.52518098708502,
+    "macro_r": 50.78965994768425,
+    "macro_f1": 38.35455451950115,
+    "tn": 2333,
+    "fp": 92,
+    "fn": 2219,
+    "tp": 126
+  },
+  {
+    "method": "4-bit CaseText Only (Tag+Expl Recovered, n=4770)",
+    "n": 4770,
+    "acc": 52.494758909853246,
+    "macro_p": 57.58318341066187,
+    "macro_r": 51.76040269931638,
+    "macro_f1": 40.663043478260875,
+    "tn": 2317,
+    "fp": 108,
+    "fn": 2158,
+    "tp": 187
+  },
+  {
+    "method": "Stage A: 4-bit LLM Explanation Calibration (5-fold CV)",
+    "n": 4770,
+    "acc": 68.19706498951781,
+    "macro_p": 68.18771991555244,
+    "macro_r": 68.17932429164925,
+    "macro_f1": 68.18164729161514,
+    "tn": 1679,
+    "fp": 746,
+    "fn": 771,
+    "tp": 1574
+  },
+  {
+    "method": "Stage B1: CaseText + Statutes Fusion (5-fold CV)",
+    "n": 4770,
+    "acc": 73.73165618448637,
+    "macro_p": 74.02630980427496,
+    "macro_r": 73.62965730991581,
+    "macro_f1": 73.5902794645545,
+    "tn": 1933,
+    "fp": 492,
+    "fn": 761,
+    "tp": 1584
+  },
+  {
+    "method": "Stage B2: Proposed Hybrid (CaseText+Statutes+Temporal k-NN+4bit LLM, 5-fold CV)",
+    "n": 4770,
+    "acc": 72.53668763102725,
+    "macro_p": 72.54597106300513,
+    "macro_r": 72.50434132723716,
+    "macro_f1": 72.50950269242952,
+    "tn": 1805,
+    "fp": 620,
+    "fn": 690,
+    "tp": 1655
+  },
+  {
+    "method": "Stage C: Pre-Ruling Variant (Facts+Statutes+Cited+Temporal k-NN, 5-fold CV)",
+    "n": 4770,
+    "acc": 58.092243186582806,
+    "macro_p": 58.1209814032146,
+    "macro_r": 57.98514057107687,
+    "macro_f1": 57.86408824969347,
+    "tn": 1561,
+    "fp": 864,
+    "fn": 1135,
+    "tp": 1210
+  }
+]
