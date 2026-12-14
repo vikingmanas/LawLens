@@ -1,4 +1,4 @@
-APPLICATION OF MACHINE LEARNING
+﻿APPLICATION OF MACHINE LEARNING
 NyayaRAG Reproduction and Multi-Source Legal Calibration
 PROJECT REPORT
 Phase 3: Methodology

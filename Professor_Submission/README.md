@@ -1,0 +1,39 @@
+# Professor Submission — LawLens (`SoAI-191`)
+
+**Project Title:** *LawLens: A Retrieval-Augmented, Source-Grounded Question-Answering System for Legal Judgments*  
+**Course / Term:** Application of Machine Learning — B.Tech CSE (Sem VII, Odd 2026–2027), Galgotias University  
+**Team:** Manas Dubey (`23SCSE1410020` | `23131410121`) & Ritwick Srivastava (`23SCSE1410027` | `23131410171`)  
+**Faculty Guide:** Mr. Dinesh Tiwari (`GUSCSE202640031`)  
+**Outcome & Target:** Project and Research Paper (`SCOPUS Conference` / `SCOPUS Journal`) • SDG Goal 16
+
+---
+
+## 1. Official Word Submissions (`.docx`)
+
+| Document | Description |
+|---|---|
+| [Phase3_Methodology.docx](Phase3_Methodology.docx) | Reproduction audit, feature design, leak-free temporal retrieval, and Algorithm 3.1 |
+| [Phase4_Result_Analysis.docx](Phase4_Result_Analysis.docx) | Tables 4.1–4.4 comparing paper baselines, reproduced baseline, and Stages A, B1, B2, C |
+| [Phase5_Conclusion_and_First_Draft.docx](Phase5_Conclusion_and_First_Draft.docx) | Conclusion, project synthesis, and first draft of the paper |
+| [Algorithm_and_Execution_Results.docx](Algorithm_and_Execution_Results.docx) | Algorithm 3.1 specification and execution summary |
+
+## 2. Markdown Technical Reports (`.md`)
+
+| Report | Scope |
+|---|---|
+| [OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md](OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md) | Complete consolidated Phases 3–5 report in academic format |
+| [FULL_REPORT.md](FULL_REPORT.md) | Full technical report covering audit, fusion methodology, and chunk-wise analysis |
+| [PROJECT_FIRST_DRAFT.md](PROJECT_FIRST_DRAFT.md) | Research manuscript first draft |
+| [GUIDE_SUMMARY.md](GUIDE_SUMMARY.md) | Executive summary for guide review |
+| [REPRODUCTION_REPORT.md](REPRODUCTION_REPORT.md) | Detailed baseline diagnostic and reproduction log |
+
+## 3. Verified Output & Result Files
+
+| File | Contents |
+|---|---|
+| [methodology_eval_summary.json](methodology_eval_summary.json) | Main benchmark metrics for reproduced baselines and Stages A, B1, B2, C (`n = 4,770`) |
+| [proposed_methodology_predictions.csv](proposed_methodology_predictions.csv) | Out-of-fold predictions and probabilities across all 4,770 binary cases |
+| [extra_experiments.json](extra_experiments.json) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), feature-block ablations, 95% bootstrap CIs, and McNemar p-values |
+| [extra_experiments_predictions.csv](extra_experiments_predictions.csv) | Out-of-fold predictions for all supplementary experiments |
+
+> **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

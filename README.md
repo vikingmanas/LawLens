@@ -66,31 +66,39 @@ Supplementary verification (`extra_experiments.py --boot 2000`):
 ```text
 LawLens/
 ├── README.md                        # Project overview (this file)
-├── requirements.txt                 # Python dependencies
-├── run_methodology.py               # 5-fold CV evaluation for Stages A, B1, B2, C
-├── extra_experiments.py             # Section audit, leak-control masking, ablations, McNemar & bootstrap CIs
-├── split_data.py                    # Dataset chunking utility
-├── code/                            # Upstream NyayaRAG inference & summarization scripts
-├── CSVS/                            # Baseline CaseText Only predictions (results_chunk_1..4.csv)
-├── data/                            # Ground-truth labels (single_labels.json) & HF dataset links
-├── outputs/                         # Saved JSON summaries and out-of-fold prediction CSVs
-├── docs/                            # Technical reports & PROJECT_PROGRESS_AND_ACHIEVEMENTS.md
-├── submissions/                     # Formal Phase 3–5 Word submissions (.docx)
-├── NyayaRAG_Reproduction/           # Self-contained reproduction bundle (scripts, CSVs, labels, outputs)
-├── Professor_Submission/            # Consolidated submission bundle (.docx, .md reports, result files)
-└── images/                          # Architecture diagrams & assets
+├── .gitignore                       # Ignores virtualenvs, HF cache, *.zip, and __pycache__
+├── requirements.txt                 # Shared Python dependencies
+├── docs/
+│   └── PROJECT_PROGRESS_AND_ACHIEVEMENTS.md  # Full Phase 1–5 progress, metrics & roadmap
+├── Professor_Submission/            # Consolidated submission bundle for faculty review
+│   ├── README.md                    # Index of all submission deliverables
+│   ├── *.docx                       # Formal Phase 3–5 Word reports & Algorithm 3.1
+│   ├── *.md                         # Markdown technical reports & first draft
+│   └── *.json / *.csv               # Verified benchmark & ablation result files
+└── NyayaRAG_Reproduction/           # Self-contained research reproduction & experiments
+    ├── README.md                    # Reproduction guide & layout
+    ├── requirements.txt
+    ├── run_methodology.py           # 5-fold CV evaluation for Stages A, B1, B2, C
+    ├── extra_experiments.py         # Audit, leak-control masking, ablations, McNemar & CIs
+    ├── split_data.py                # Dataset chunking utility
+    ├── code/                        # Upstream NyayaRAG inference & summarization scripts
+    ├── CSVS/                        # Baseline CaseText Only predictions (results_chunk_1..4.csv)
+    ├── data/                        # Ground-truth labels (single_labels.json) & HF dataset links
+    ├── outputs/                     # Saved JSON summaries and out-of-fold prediction CSVs
+    └── images/                      # Architecture diagrams & assets
 ```
 
 ---
 
 ## Getting Started (Reproducing Experiments)
 
-1. **Install dependencies:**
+1. **Navigate to the reproduction workspace and install dependencies:**
    ```bash
+   cd NyayaRAG_Reproduction
    pip install -r requirements.txt
    ```
 2. **Download the large dataset archives (excluded from Git due to GitHub's 100 MB limit):**
-   See [data/README.md](data/README.md) for direct links to the [L-NLProc/NyayaRAG](https://huggingface.co/datasets/L-NLProc/NyayaRAG) dataset on Hugging Face (`3.CaseText_Statutes.zip`, `7.Facts Only.zip`, `8.Facts_Statutes_Precedents.zip`), and place them in `data/`.
+   See [NyayaRAG_Reproduction/data/README.md](NyayaRAG_Reproduction/data/README.md) for direct links to the [L-NLProc/NyayaRAG](https://huggingface.co/datasets/L-NLProc/NyayaRAG) dataset on Hugging Face (`3.CaseText_Statutes.zip`, `7.Facts Only.zip`, `8.Facts_Statutes_Precedents.zip`), and place them in `NyayaRAG_Reproduction/data/`.
 3. **Run the main 5-fold CV methodology & supplementary ablations:**
    ```bash
    python run_methodology.py
@@ -101,7 +109,7 @@ LawLens/
 
 ## Acknowledgment & Upstream Citation
 
-The judgment prediction benchmark, dataset, and baseline scripts in `code/` and `NyayaRAG_Reproduction/` are adapted from **NyayaRAG** ([GitHub](https://github.com/ShubhamKumarNigam/NyayaRAG), [arXiv:2508.00709](https://arxiv.org/abs/2508.00709)):
+The judgment prediction benchmark, dataset, and baseline scripts in `NyayaRAG_Reproduction/` are adapted from **NyayaRAG** ([GitHub](https://github.com/ShubhamKumarNigam/NyayaRAG), [arXiv:2508.00709](https://arxiv.org/abs/2508.00709)):
 
 ```bibtex
 @inproceedings{nigam-etal-2025-nyayarag,

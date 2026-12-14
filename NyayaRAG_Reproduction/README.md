@@ -1,0 +1,30 @@
+# NyayaRAG Reproduction & Extension (`LawLens` Research Track)
+
+Self-contained reproduction and methodological extension of **NyayaRAG** (*Nigam et al., IJCNLP-AACL 2025*, [`arXiv:2508.00709`](https://arxiv.org/abs/2508.00709)) on `4,962` single-document Supreme Court of India cases (`n = 4,770` binary cases).
+
+## Directory Layout
+
+| Path | Purpose |
+|---|---|
+| [run_methodology.py](run_methodology.py) | Evaluates baseline `CSVS/` outputs and runs 5-fold Stratified CV (`seed=42`) for Stages A, B1, B2, and C |
+| [extra_experiments.py](extra_experiments.py) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), feature-block ablations, 95% bootstrap CIs, and exact McNemar tests |
+| [split_data.py](split_data.py) | Splits `SCI_56k_single_5k_summarised.json` into 4 chunks |
+| [code/](code/) | Upstream NyayaRAG inference and summarization scripts |
+| [CSVS/](CSVS/) | Baseline `CaseText Only` chunked inference predictions (`results_chunk_1..4.csv`) |
+| [data/](data/) | Ground-truth labels ([single_labels.json](data/single_labels.json)) and Hugging Face links ([data/README.md](data/README.md)) |
+| [outputs/](outputs/) | Verified JSON summaries and out-of-fold prediction CSVs |
+| [images/](images/) | Framework diagrams and assets |
+| [requirements.txt](requirements.txt) | Python dependencies |
+
+## How to Run
+
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Download the auxiliary `.zip` datasets (`3.CaseText_Statutes.zip`, `7.Facts Only.zip`, `8.Facts_Statutes_Precedents.zip`) from [`L-NLProc/NyayaRAG`](https://huggingface.co/datasets/L-NLProc/NyayaRAG) (linked in [data/README.md](data/README.md)) into `NyayaRAG_Reproduction/data/`.
+3. Execute from inside `NyayaRAG_Reproduction/`:
+   ```bash
+   python run_methodology.py
+   python extra_experiments.py --boot 2000
+   ```

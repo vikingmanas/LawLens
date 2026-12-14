@@ -1,14 +1,14 @@
-# Technical Report: Reproduction of NyayaRAG & Multi-Source Legal Calibration with Statutory-Precedent Fusion
+﻿# Technical Report: Reproduction of NyayaRAG & Multi-Source Legal Calibration with Statutory-Precedent Fusion
 
 **Project:** NyayaRAG — Legal Judgment Prediction under the Indian Common Law System  
 **Reference Paper:** Nigam et al., *NyayaRAG: Realistic Legal Judgment Prediction with RAG under the Indian Common Law System* (IJCNLP-AACL 2025, [arXiv:2508.00709](https://arxiv.org/abs/2508.00709))  
-**Implementation:** [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)
+**Implementation:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)
 
 ---
 
 ## Abstract
 
-We present an empirical reproduction and methodological extension of **NyayaRAG** for Indian Supreme Court judgment prediction. Reproducing the `CaseText Only` pipeline across `4,962` single-document cases ([CSVS](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS)) against authoritative ground-truth labels ([single_labels.json](file:///c:/Users/manas/Desktop/NyayaRAG/data/single_labels.json)) yielded **`51.55%`** binary accuracy (`53.64%` on strictly parsed outputs; **`38.35%`** Macro-F1). Diagnostic analysis identified two causes: (1) **`19.69%` output tag corruption** (`##PREDICATION:`, `##PREDICCTION:`, etc.), and (2) **severe class-`0` collapse** (`95.4%` predicted rejected; `Class 1 Recall = 5.37%`).
+We present an empirical reproduction and methodological extension of **NyayaRAG** for Indian Supreme Court judgment prediction. Reproducing the `CaseText Only` pipeline across `4,962` single-document cases ([CSVS](../NyayaRAG_Reproduction/CSVS)) against authoritative ground-truth labels ([single_labels.json](../NyayaRAG_Reproduction/data/single_labels.json)) yielded **`51.55%`** binary accuracy (`53.64%` on strictly parsed outputs; **`38.35%`** Macro-F1). Diagnostic analysis identified two causes: (1) **`19.69%` output tag corruption** (`##PREDICATION:`, `##PREDICCTION:`, etc.), and (2) **severe class-`0` collapse** (`95.4%` predicted rejected; `Class 1 Recall = 5.37%`).
 
 To resolve these bottlenecks, we propose a **Multi-Source Legal Calibration and Temporal-Aware Hybrid Fusion** pipeline evaluated under strict **5-fold Stratified Cross-Validation** on all `4,770` binary cases (`2,425` rejected, `2,345` accepted):
 - **Stage A (Explanation Calibration):** **`68.20%` Accuracy** (**`68.18%` Macro-F1**), recovering `Class 1 Recall` from `5.37%` to `67.12%`.
@@ -30,11 +30,11 @@ Legal Judgment Prediction (LJP) under the Indian Common Law system predicts whet
 ### 2.1 Data Sources Joined
 | Artifact | Source | Records | Fields Used |
 |---|---|---:|---|
-| [CSVS/results_chunk_1..4.csv](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS) | Reproduced `CaseText Only` inference | 4,962 | `document_id`, `summarized_text`, `llama3.1_8B_pred` |
-| [data/single_labels.json](file:///c:/Users/manas/Desktop/NyayaRAG/data/single_labels.json) | `1.Base Dataset.zip` (`updated_SCI_56k_single.json`) | 26,465 | Authoritative ground-truth `label` (`0`, `1`, `2`) |
-| [data/3.CaseText_Statutes.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/3.CaseText_Statutes.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,962 | `sections` (statutory titles & provisions) |
-| [data/7.Facts Only.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/7.Facts%20Only.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,962 | `facts` (pre-ruling factual narratives) |
-| [data/8.Facts_Statutes_Precedents.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/8.Facts_Statutes_Precedents.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,960 | `cited_cases`, `cited_cases_data` |
+| [CSVS/results_chunk_1..4.csv](../NyayaRAG_Reproduction/CSVS) | Reproduced `CaseText Only` inference | 4,962 | `document_id`, `summarized_text`, `llama3.1_8B_pred` |
+| [data/single_labels.json](../NyayaRAG_Reproduction/data/single_labels.json) | `1.Base Dataset.zip` (`updated_SCI_56k_single.json`) | 26,465 | Authoritative ground-truth `label` (`0`, `1`, `2`) |
+| [data/3.CaseText_Statutes.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/3.CaseText_Statutes.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,962 | `sections` (statutory titles & provisions) |
+| [data/7.Facts Only.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/7.Facts%20Only.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,962 | `facts` (pre-ruling factual narratives) |
+| [data/8.Facts_Statutes_Precedents.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/8.Facts_Statutes_Precedents.zip) | HuggingFace `L-NLProc/NyayaRAG` | 4,960 | `cited_cases`, `cited_cases_data` |
 
 ### 2.2 Corpus Statistics & Quality Checks
 - **Label Alignment:** All `4,962 / 4,962` `document_id`s in `CSVS/` matched `single_labels.json` (`0` duplicate header rows):
@@ -50,9 +50,9 @@ Legal Judgment Prediction (LJP) under the Indian Common Law system predicts whet
 ## 3. Codebase & Reproduction Audit
 
 ### 3.1 Defects Found in Original Repository Scripts
-1. **[code/1.CaseText_only/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/1.CaseText_only/inference_single.py):** Line 21 sets `CHUNK_ID = "4"` (overwritten by `CHUNK_ID = "1"` at line 76); opens CSV in `'a'` append mode rewriting headers; slices completion via `[len(prompt):]` instead of `outputs[0][input_ids.shape[-1]:]`.
-2. **[code/2.CaseText_Statutes/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_single.py):** Lines 77–183 contain a pasted duplicate script inside `prompt` (`SyntaxError` on line 183), plus `relevant_statues` vs. `relevant_statutes` (`NameError`, also in [inference_multi.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_multi.py)).
-3. **[code/4.CaseText_Previous_Similar_Cases/inference_mult.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/4.CaseText_Previous_Similar_Cases/inference_mult.py):** Typo in filename, `Dimport json` (`SyntaxError`), uses `Llama-3-8B`, and allows self-retrieval and future-year leakage in ChromaDB.
+1. **[code/1.CaseText_only/inference_single.py](../NyayaRAG_Reproduction/code/1.CaseText_only/inference_single.py):** Line 21 sets `CHUNK_ID = "4"` (overwritten by `CHUNK_ID = "1"` at line 76); opens CSV in `'a'` append mode rewriting headers; slices completion via `[len(prompt):]` instead of `outputs[0][input_ids.shape[-1]:]`.
+2. **[code/2.CaseText_Statutes/inference_single.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_single.py):** Lines 77–183 contain a pasted duplicate script inside `prompt` (`SyntaxError` on line 183), plus `relevant_statues` vs. `relevant_statutes` (`NameError`, also in [inference_multi.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_multi.py)).
+3. **[code/4.CaseText_Previous_Similar_Cases/inference_mult.py](../NyayaRAG_Reproduction/code/4.CaseText_Previous_Similar_Cases/inference_mult.py):** Typo in filename, `Dimport json` (`SyntaxError`), uses `Llama-3-8B`, and allows self-retrieval and future-year leakage in ChromaDB.
 4. **Missing Evaluation Script:** No parser or evaluation suite existed in `code/`.
 
 ### 3.2 Diagnostic Failure Analysis of the Reproduced `CaseText Only` Run
@@ -64,7 +64,7 @@ Legal Judgment Prediction (LJP) under the Indian Common Law system predicts whet
 
 ## 4. Proposed Methodology
 
-We implement a **Multi-Source Legal Calibration and Temporal-Aware Hybrid Fusion** framework ([run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)):
+We implement a **Multi-Source Legal Calibration and Temporal-Aware Hybrid Fusion** framework ([run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)):
 
 ```mermaid
 flowchart LR
@@ -126,10 +126,10 @@ flowchart LR
 ### 5.4 Per-Chunk Comparison (`results_chunk_1..4.csv`)
 | Chunk File | Total Rows | Binary (`{0,1}`) | Strict Parsed | Baseline Strict+NA→0 Acc / F1 | Baseline Recovered Acc / F1 | Proposed Hybrid (B2) Acc / F1 |
 |---|---:|---:|---:|---:|---:|---:|
-| [results_chunk_1.csv](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS/results_chunk_1.csv) | 1,241 | 1,190 | 928 | 52.27% / 38.31% | 53.36% / 41.32% | **73.70% / 73.66%** |
-| [results_chunk_2.csv](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS/results_chunk_2.csv) | 1,241 | 1,184 | 968 | 50.42% / 37.70% | 51.60% / 40.09% | **72.13% / 72.11%** |
-| [results_chunk_3.csv](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS/results_chunk_3.csv) | 1,241 | 1,200 | 971 | 52.00% / 39.00% | 52.67% / 40.76% | **71.50% / 71.44%** |
-| [results_chunk_4.csv](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS/results_chunk_4.csv) | 1,239 | 1,196 | 951 | 51.51% / 38.38% | 52.34% / 40.47% | **72.83% / 72.82%** |
+| [results_chunk_1.csv](../NyayaRAG_Reproduction/CSVS/results_chunk_1.csv) | 1,241 | 1,190 | 928 | 52.27% / 38.31% | 53.36% / 41.32% | **73.70% / 73.66%** |
+| [results_chunk_2.csv](../NyayaRAG_Reproduction/CSVS/results_chunk_2.csv) | 1,241 | 1,184 | 968 | 50.42% / 37.70% | 51.60% / 40.09% | **72.13% / 72.11%** |
+| [results_chunk_3.csv](../NyayaRAG_Reproduction/CSVS/results_chunk_3.csv) | 1,241 | 1,200 | 971 | 52.00% / 39.00% | 52.67% / 40.76% | **71.50% / 71.44%** |
+| [results_chunk_4.csv](../NyayaRAG_Reproduction/CSVS/results_chunk_4.csv) | 1,239 | 1,196 | 951 | 51.51% / 38.38% | 52.34% / 40.47% | **72.83% / 72.82%** |
 
 ### 5.5 5-Fold Stratified Cross-Validation Stability (Stage B2)
 | Validation Fold | $n$ | Accuracy (%) | Macro-P (%) | Macro-R (%) | Macro-F1 (%) |
@@ -156,7 +156,7 @@ flowchart LR
 
 1. **Summary vs. Pre-Ruling Evaluation:** `85.8%` of `summarized_text` in `NyayaRAG` contains `Ruling by Present Court`, so `CaseText` pipelines evaluate reasoning/extraction over post-judgment summaries (`73.73%` Stage B1 vs. `67.07%` paper), whereas `Facts`-only (**Stage C**, `58.09%` vs. `51.13%` paper) measures pure pre-ruling prediction.
 2. **B1 (`73.73%`) vs. B2 (`72.54%`):** B2 concatenates L2-normalized TF-IDF blocks with unscaled count features (`pos_hits`, `neg_hits`) under a single $\lambda = 4.0$. Feature-block standardization or probability stacking of Stage A + Stage B1 is expected to improve B2 further.
-3. **Future Extensions:** Patch [code/2.CaseText_Statutes/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_single.py), use official Llama-3.1 chat templates (`do_sample=False`), and upgrade $k$-NN embeddings to `InLegalBERT` / `BGE-large` + Cross-Encoder reranking.
+3. **Future Extensions:** Patch [code/2.CaseText_Statutes/inference_single.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_single.py), use official Llama-3.1 chat templates (`do_sample=False`), and upgrade $k$-NN embeddings to `InLegalBERT` / `BGE-large` + Cross-Encoder reranking.
 
 ---
 
@@ -167,7 +167,7 @@ Run the complete benchmark locally:
 .\nyaya_env\Scripts\python.exe run_methodology.py
 ```
 
-- **Pipeline Script:** [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)
-- **Out-of-Fold Predictions (`4,770` cases):** [proposed_methodology_predictions.csv](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/proposed_methodology_predictions.csv)
-- **Metrics Summary JSON:** [methodology_eval_summary.json](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/methodology_eval_summary.json)
-- **Project First Draft:** [PROJECT_FIRST_DRAFT.md](file:///c:/Users/manas/Desktop/NyayaRAG/PROJECT_FIRST_DRAFT.md)
+- **Pipeline Script:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)
+- **Out-of-Fold Predictions (`4,770` cases):** [proposed_methodology_predictions.csv](./proposed_methodology_predictions.csv)
+- **Metrics Summary JSON:** [methodology_eval_summary.json](./methodology_eval_summary.json)
+- **Project First Draft:** [PROJECT_FIRST_DRAFT.md](./PROJECT_FIRST_DRAFT.md)

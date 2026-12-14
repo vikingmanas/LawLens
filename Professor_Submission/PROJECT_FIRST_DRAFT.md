@@ -1,8 +1,8 @@
-# Multi-Source Legal Calibration and Statutory-Precedent Fusion for Indian Legal Judgment Prediction
+﻿# Multi-Source Legal Calibration and Statutory-Precedent Fusion for Indian Legal Judgment Prediction
 
 **First Draft — Project Report**  
 **Base Framework:** NyayaRAG (*Nigam et al., IJCNLP-AACL 2025*, [arXiv:2508.00709](https://arxiv.org/abs/2508.00709))  
-**Implementation:** [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)
+**Implementation:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)
 
 ---
 
@@ -28,7 +28,7 @@ In this project, we reproduce the *NyayaRAG* pipeline, audit its codebase and ou
 
 ## 2. Dataset & Problem Formulation
 
-We evaluate on the single-document benchmark from `L-NLProc/NyayaRAG` (`4,962` cases in [CSVS](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS)), aligned by `document_id` with authoritative ground-truth labels from `1.Base Dataset.zip` ([single_labels.json](file:///c:/Users/manas/Desktop/NyayaRAG/data/single_labels.json)) and auxiliary legal knowledge from `3.CaseText_Statutes.zip`, `7.Facts Only.zip`, and `8.Facts_Statutes_Precedents.zip`:
+We evaluate on the single-document benchmark from `L-NLProc/NyayaRAG` (`4,962` cases in [CSVS](../NyayaRAG_Reproduction/CSVS)), aligned by `document_id` with authoritative ground-truth labels from `1.Base Dataset.zip` ([single_labels.json](../NyayaRAG_Reproduction/data/single_labels.json)) and auxiliary legal knowledge from `3.CaseText_Statutes.zip`, `7.Facts Only.zip`, and `8.Facts_Statutes_Precedents.zip`:
 
 - **Label Distribution (`4,962` total):** `2,425` Rejected (`0`, `48.87%`), `2,345` Accepted (`1`, `47.26%`), and `192` non-binary (`2`, `3.87%`).
 - **Binary Evaluation Subset (`{0, 1}`):** **`4,770` cases** (`49.16%` positive class).
@@ -48,7 +48,7 @@ Auditing the original repository and our reproduced `CaseText Only` outputs reve
 
 ## 4. Proposed Methodology
 
-To harness this latent reasoning signal alongside statutory and precedent knowledge, we propose a four-component pipeline ([run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)) evaluated under **5-fold Stratified Cross-Validation** (`SEED = 42`), where all vocabularies, retrieval indices, and weights are fit strictly on each fold's training split:
+To harness this latent reasoning signal alongside statutory and precedent knowledge, we propose a four-component pipeline ([run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)) evaluated under **5-fold Stratified Cross-Validation** (`SEED = 42`), where all vocabularies, retrieval indices, and weights are fit strictly on each fold's training split:
 
 1. **Output Recovery & Verdict Polarity Features ($\mathbf{h}_i \in \mathbb{R}^{28}$):** Recovers malformed `##PRED*:` tags, extracts strict-format adherence, and encodes $12$ positive and $11$ negative legal verdict cues from `llama3.1_8B_pred`.
 2. **Multi-View Sublinear L2-Normalized TF-IDF:** Computes unigram+bigram TF-IDF representations ($\text{df} \ge 3$) across `llama3.1_8B_pred` (`800` features), `summarized_text` (`1,800`), statutory `sections` (`900`), and `cited_cases` (`700`).
@@ -86,5 +86,5 @@ By introducing explanation-level calibration (**Stage A**), Accuracy improved to
 ### Future Work
 1. **Legal-Domain Dense Embeddings & Reranking:** Replace TF-IDF vectors in temporal $k$-NN retrieval with domain-pretrained legal encoders (`InLegalBERT` / `BGE-large`) and Cross-Encoder reranking to further improve pre-ruling `Facts`-only prediction (**Stage C**).
 2. **Feature-Block Scaling & Stacking:** Apply per-view calibration or meta-stacking between Stage A (`68.20%`) and Stage B1 (`73.73%`) to prevent unscaled count features from diluting statutory TF-IDF weights in Stage B2.
-3. **Chat-Templated Reasoning-First Inference:** Deploy the patched [code/2.CaseText_Statutes/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_single.py) with official Llama-3.1 chat templates, deterministic decoding (`do_sample=False`), and reasoning-first prompting (`##EXPLANATION` before `##PREDICTION`).
+3. **Chat-Templated Reasoning-First Inference:** Deploy the patched [code/2.CaseText_Statutes/inference_single.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_single.py) with official Llama-3.1 chat templates, deterministic decoding (`do_sample=False`), and reasoning-first prompting (`##EXPLANATION` before `##PREDICTION`).
 4. **Multi-Document & Three-Class Extension:** Extend the calibration pipeline to the `4,930`-case multi-document partition (`SCI_56k_multi_5k_summarised.json`) and explicitly model the `192` non-binary (`label = 2`) outcomes.

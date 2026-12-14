@@ -1,4 +1,4 @@
-# NyayaRAG Reproduction & Proposed Methodology — Summary for Guide Review
+﻿# NyayaRAG Reproduction & Proposed Methodology — Summary for Guide Review
 
 **Goal:** Reproduce the NyayaRAG baseline and propose a methodology that achieves **more than 63% accuracy** on Indian Supreme Court judgment prediction (predicting whether an appeal is **Accepted = `1`** or **Rejected = `0`**).
 
@@ -17,7 +17,7 @@ When we inspected the 4-bit outputs, we found two clear problems:
 2. **Stuck Predicting `0` (`95.4%` of cases):** Even when the model's own written explanation (`##EXPLANATION:`) described the appeal being *allowed* or *set aside*, it still printed `0`. As a result, it caught only **`5.37%`** of accepted appeals (`Class 1 Recall = 5.37%`, `Macro-F1 = 38.35%`).
 
 ### Step 3: Applied Our Proposed Methodology (Without Rerunning the Slow 8B LLM)
-Instead of spending hours rerunning the 8B LLM on GPU, we built a **fast, CPU-friendly hybrid methodology** ([run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)) and tested it fairly using **5-fold Stratified Cross-Validation** (every fold tests on unseen cases with zero data leakage):
+Instead of spending hours rerunning the 8B LLM on GPU, we built a **fast, CPU-friendly hybrid methodology** ([run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)) and tested it fairly using **5-fold Stratified Cross-Validation** (every fold tests on unseen cases with zero data leakage):
 
 1. **Stage A — Fixing & Calibrating the 4-Bit Model's Own Explanations (`68.20%` Accuracy):**
    - Instead of trusting only the broken `0/1` number, we read the model's full `##EXPLANATION:` text and decision phrases (`accepted`, `allowed`, `set aside`, `dismissed`, etc.) using a calibrated logistic classifier.
@@ -63,7 +63,7 @@ Everything can be re-run in ~2 minutes on CPU:
 .\nyaya_env\Scripts\python.exe run_methodology.py
 ```
 
-- **Code:** [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)
-- **Saved Predictions (`4,770` cases):** [outputs/proposed_methodology_predictions.csv](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/proposed_methodology_predictions.csv)
-- **Saved Metrics JSON:** [outputs/methodology_eval_summary.json](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/methodology_eval_summary.json)
-- **Detailed Technical Report:** [FULL_REPORT.md](file:///c:/Users/manas/Desktop/NyayaRAG/FULL_REPORT.md)
+- **Code:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)
+- **Saved Predictions (`4,770` cases):** [outputs/proposed_methodology_predictions.csv](./proposed_methodology_predictions.csv)
+- **Saved Metrics JSON:** [outputs/methodology_eval_summary.json](./methodology_eval_summary.json)
+- **Detailed Technical Report:** [FULL_REPORT.md](./FULL_REPORT.md)

@@ -1,15 +1,15 @@
-# NyayaRAG Reproduction Report & Proposed Methodology Results (>63% Accuracy Achieved)
+﻿# NyayaRAG Reproduction Report & Proposed Methodology Results (>63% Accuracy Achieved)
 
 **Reference Paper:** *NyayaRAG: Realistic Legal Judgment Prediction with RAG under the Indian Common Law System* (Nigam et al., IJCNLP-AACL 2025 / [arXiv:2508.00709](https://arxiv.org/abs/2508.00709))  
 **Repository:** `c:\Users\manas\Desktop\NyayaRAG`  
-**Evaluation Script:** [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)  
+**Evaluation Script:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)  
 **Target Threshold:** Judgment Prediction Accuracy **> 63.00%** (**Achieved: 68.20% – 73.73%**)
 
 ---
 
 ## 1. Executive Summary
 
-We completed a full empirical evaluation of your 4-bit quantized Kaggle inference outputs ([CSVS](file:///c:/Users/manas/Desktop/NyayaRAG/CSVS)) against the official ground-truth labels (`updated_SCI_56k_single.json` from `L-NLProc/NyayaRAG`) and implemented a Post-LLM Calibration & Statutory Fusion methodology on CPU in [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py) evaluated under strict **5-fold Stratified Cross-Validation** on all **4,770 binary cases** (`2,425` rejected `0`, `2,345` accepted `1`; `192` non-binary `'2'` labels out of `4,962` total cases).
+We completed a full empirical evaluation of your 4-bit quantized Kaggle inference outputs ([CSVS](../NyayaRAG_Reproduction/CSVS)) against the official ground-truth labels (`updated_SCI_56k_single.json` from `L-NLProc/NyayaRAG`) and implemented a Post-LLM Calibration & Statutory Fusion methodology on CPU in [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py) evaluated under strict **5-fold Stratified Cross-Validation** on all **4,770 binary cases** (`2,425` rejected `0`, `2,345` accepted `1`; `192` non-binary `'2'` labels out of `4,962` total cases).
 
 ### Key Outcomes
 1. **Why Your 4-Bit Kaggle Baseline Scored Below 63% (`51.55% – 53.64%`):**
@@ -62,14 +62,14 @@ Inspection of `CSVS/results_chunk_1.csv` through `results_chunk_4.csv` (`4,962` 
 
 | File | Defect Observed |
 |---|---|
-| [code/1.CaseText_only/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/1.CaseText_only/inference_single.py) | Line 21 sets `CHUNK_ID = "4"`, but line 76 overwrites `CHUNK_ID = "1"`; line 78 opens in `'a'` mode writing duplicate headers; line 114 uses character slice `[len(prompt):]` instead of token slice `outputs[0][input_ids.shape[-1]:]`. |
-| [code/2.CaseText_Statutes/inference_single.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_single.py) | Lines 77–183 contain a pasted duplicate script block inside `prompt` (`SyntaxError` on line 183); lines 67/143 define `relevant_statues` while lines 163/193 reference `relevant_statutes` (`NameError`). |
-| [code/2.CaseText_Statutes/inference_multi.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/2.CaseText_Statutes/inference_multi.py) | Same `relevant_statues` vs. `relevant_statutes` `NameError` (lines 67 & 87). |
-| [code/4.CaseText_Previous_Similar_Cases/inference_mult.py](file:///c:/Users/manas/Desktop/NyayaRAG/code/4.CaseText_Previous_Similar_Cases/inference_mult.py) | Typo in filename (`inference_mult.py`), `Dimport json` (`SyntaxError` line 1), and ChromaDB retrieval does not filter out self-IDs (`document_id`) or future years. |
+| [code/1.CaseText_only/inference_single.py](../NyayaRAG_Reproduction/code/1.CaseText_only/inference_single.py) | Line 21 sets `CHUNK_ID = "4"`, but line 76 overwrites `CHUNK_ID = "1"`; line 78 opens in `'a'` mode writing duplicate headers; line 114 uses character slice `[len(prompt):]` instead of token slice `outputs[0][input_ids.shape[-1]:]`. |
+| [code/2.CaseText_Statutes/inference_single.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_single.py) | Lines 77–183 contain a pasted duplicate script block inside `prompt` (`SyntaxError` on line 183); lines 67/143 define `relevant_statues` while lines 163/193 reference `relevant_statutes` (`NameError`). |
+| [code/2.CaseText_Statutes/inference_multi.py](../NyayaRAG_Reproduction/code/2.CaseText_Statutes/inference_multi.py) | Same `relevant_statues` vs. `relevant_statutes` `NameError` (lines 67 & 87). |
+| [code/4.CaseText_Previous_Similar_Cases/inference_mult.py](../NyayaRAG_Reproduction/code/4.CaseText_Previous_Similar_Cases/inference_mult.py) | Typo in filename (`inference_mult.py`), `Dimport json` (`SyntaxError` line 1), and ChromaDB retrieval does not filter out self-IDs (`document_id`) or future years. |
 
 ---
 
-## 5. Methodology Design ([run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py))
+## 5. Methodology Design ([run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py))
 
 All experiments ran locally in `nyaya_env` (`12` CPUs, `torch 2.15.0+cpu`, `8.25 GB` RAM) under **strict 5-fold Stratified Cross-Validation** (`SEED = 42`), fitting every TF-IDF vocabulary, IDF weight, precedent index, and classifier exclusively on each fold's training split:
 
@@ -82,8 +82,8 @@ All experiments ran locally in `nyaya_env` (`12` CPUs, `torch 2.15.0+cpu`, `8.25
 
 ## 6. Generated Artifacts
 
-- Methodology & evaluation code: [run_methodology.py](file:///c:/Users/manas/Desktop/NyayaRAG/run_methodology.py)
-- Ground-truth label mapping (`26,465` single cases): [single_labels.json](file:///c:/Users/manas/Desktop/NyayaRAG/data/single_labels.json)
-- Downloaded auxiliary datasets: [3.CaseText_Statutes.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/3.CaseText_Statutes.zip), [7.Facts Only.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/7.Facts%20Only.zip), [8.Facts_Statutes_Precedents.zip](file:///c:/Users/manas/Desktop/NyayaRAG/data/8.Facts_Statutes_Precedents.zip)
-- Out-of-fold predictions (`4,770` cases): [proposed_methodology_predictions.csv](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/proposed_methodology_predictions.csv)
-- Structured evaluation metrics: [methodology_eval_summary.json](file:///c:/Users/manas/Desktop/NyayaRAG/outputs/methodology_eval_summary.json)
+- Methodology & evaluation code: [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)
+- Ground-truth label mapping (`26,465` single cases): [single_labels.json](../NyayaRAG_Reproduction/data/single_labels.json)
+- Downloaded auxiliary datasets: [3.CaseText_Statutes.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/3.CaseText_Statutes.zip), [7.Facts Only.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/7.Facts%20Only.zip), [8.Facts_Statutes_Precedents.zip](https://huggingface.co/datasets/L-NLProc/NyayaRAG/blob/main/8.Facts_Statutes_Precedents.zip)
+- Out-of-fold predictions (`4,770` cases): [proposed_methodology_predictions.csv](./proposed_methodology_predictions.csv)
+- Structured evaluation metrics: [methodology_eval_summary.json](./methodology_eval_summary.json)
