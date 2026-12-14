@@ -1,0 +1,109 @@
+# LawLens (`SoAI-191`) — Project Progress, Architecture & Verified Achievements (Phases 1–5)
+
+**Project Title:** *LawLens: A Retrieval-Augmented, Source-Grounded Question-Answering System for Legal Judgments* (Registered under *Application of Machine Learning*, Project ID: `SoAI-191`)  
+**Institution:** School of Computer Science and Engineering, Galgotias University, Greater Noida, Uttar Pradesh, India (Odd Semester 2026–2027)  
+**Team:** Manas Dubey (`23SCSE1410020` | `23131410121`) & Ritwick Srivastava (`23SCSE1410027` | `23131410171`)  
+**Guide:** Mr. Dinesh Tiwari  
+**Repository:** [LawLens](https://github.com/vikingmanas/LawLens) (`main`)
+
+---
+
+## 1. Overarching Project Vision (Phases 1 & 2)
+
+- **Problem Statement:** Legal judgments are long and dense, making manual search slow and error-prone. General-purpose LLMs frequently hallucinate on court cases (**58%** error rate for ChatGPT-4 and **88%** for Llama-2 in Dahl et al. [1]), and even commercial legal RAG tools still exhibit **17%–33%** hallucination rates (Magesh et al. [3]).
+- **Core Goal of LawLens:** Answer user questions strictly from an uploaded legal document and cite the exact **page and paragraph** for every claim so users (law students, lawyers, researchers, and litigants without counsel) can verify answers directly — supporting **UN SDG 16** (Access to Justice for All).
+- **Objectives Established in Phase 1:**
+  1. Ingest a legal document and segment it into structured sections/paragraphs.
+  2. Retrieve the sections most relevant to a user query.
+  3. Generate answers strictly grounded in those retrieved sections.
+  4. Display exact page and paragraph citations for every answer.
+  5. Evaluate answer accuracy, faithfulness, and reliability.
+
+---
+
+## 2. Work Completed in Phases 3–5 (`NyayaRAG` Reproduction & Extension)
+
+In Phases 3–5, we reproduced and extended the Indian Legal Judgment Prediction (LJP) benchmark **NyayaRAG** (Nigam et al., IJCNLP-AACL 2025, `arXiv:2508.00709`) to diagnose RAG/LLM failure modes and design a calibrated, leak-free statutory-precedent fusion pipeline.
+
+### 2.1 Dataset Partition (`L-NLProc/NyayaRAG`)
+- **Source single-document partition:** **4,962** Supreme Court of India cases (`CSVS/results_chunk_1..4.csv`) matched 100% against `data/single_labels.json` (26,465 labels).
+- **Label breakdown:** `2,425` Rejected (`0`), `2,345` Accepted (`1`), `192` non-binary (`2`).
+- **Binary evaluation set:** **`n = 4,770`** cases (`49.16%` positive class prevalence; mean summarized-text length `302.2` words).
+
+### 2.2 Reproduction Audit Findings
+1. **Repository implementation defects documented:** Duplicate prompt construction in `CaseText + Statutes`, `CHUNK_ID` overwriting in `CaseText Only`, character-offset vs. token-offset slicing, variable-name typos in statutory lookup, and missing self-exclusion and temporal filtering in precedent retrieval.
+2. **Output tag-formatting sensitivity:** Strict parsing of `##PREDICTION:` failed on **19.69%** of all 4,962 outputs (**19.96%** of the 4,770 binary subset) due to variants such as `##PREDICATION:` and `##PREDICCTION:`.
+3. **Severe negative-class skew:** Under strict parsing with unparsed outputs assigned to class `0`, the baseline predicted Rejected (`0`) in **95.4%** of cases, yielding **51.55%** accuracy, **38.35%** macro-F1, and **5.37%** Class 1 recall.
+4. **Latent verdict signal in explanations:** Among `1,155` binary cases containing positive verdict phrases in `##EXPLANATION:`, **66.41%** were truly Accepted (`1`) vs. **43.65%** without those cues.
+
+### 2.3 Proposed Methodology (`Algorithm 3.1: Statutory-Precedent Fusion`)
+Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Validation (`seed = 42`)**, with all TF-IDF vocabularies, retrieval indices, and classifier weights fitted exclusively within each training fold:
+1. **Output Recovery & Verdict Polarity Extraction:** Standardizes malformed prediction headers to `##PREDICTION:`, extracts fallback cues from `##EXPLANATION:`, and builds **28** polarity/format features (12 positive cues, 11 negative cues, strict adherence flag, recovered indicators).
+2. **Multi-View Sublinear L2-Normalized TF-IDF (`min_df = 3`, unigram+bigram):**
+   - `summarized_text` (`1,800` features)
+   - `sections` (`900` features)
+   - `cited_cases` (`700` features)
+   - `facts` (`1,800` features)
+   - `llama3.1_8B_pred` (`800` features)
+3. **Leak-Free Temporal-Aware Cosine k-NN Retrieval:** Joint normalized embedding `0.7 * X_case + 0.3 * X_sec`, restricting neighbors to the training fold with `precedent_year <= query_year` and self-ID excluded (`k in {3, 10, 25}` -> **6** similarity-weighted outcome prior & mean cosine similarity features).
+4. **Convex L2-Regularized Logistic Calibration:** PyTorch L-BFGS (`max_iter = 35`, `history_size = 10`, strong-Wolfe line search; `lambda = 3.0` for Stages A/B1/C and `lambda = 4.0` for Stage B2).
+
+---
+
+## 3. Verified Quantitative Achievements
+
+### 3.1 Main Benchmark & Proposed Stages (`n = 4,770`, 5-Fold Stratified CV)
+
+| Category | Method / Stage | Accuracy (%) | Macro-Precision (%) | Macro-Recall (%) | Macro-F1 (%) | Class 1 Recall (%) |
+|---|---|---:|---:|---:|---:|---:|
+| Paper Reference [5] | Facts Only | 51.13 | 51.36 | 51.30 | 50.68 | — |
+| Paper Reference [5] | CaseText Only | 62.27 | 33.50 | 30.88 | 29.45 | — |
+| Paper Reference [5] | CaseText + Statutes | 67.07 | 45.29 | 44.55 | 44.32 | — |
+| Paper Reference [5] | CaseText + Statutes + Precedents | 64.71 | 43.50 | 42.98 | 42.78 | — |
+| Baseline Implementation | CaseText Only (Strict Parsed, n=3,818) | 53.64 | 55.59 | 51.21 | 40.47 | 6.98 |
+| Baseline Implementation | CaseText Only (Strict + NA→0, n=4,770) | 51.55 | 54.53 | 50.79 | 38.35 | 5.37 |
+| Baseline Implementation | CaseText Only (Tag + Expl Recovered, n=4,770) | 52.49 | 57.58 | 51.76 | 40.66 | 7.97 |
+| **Execution 1 (Stage A)** | Explanation Calibration | 68.20 | 68.19 | 68.18 | 68.18 | 67.12 |
+| **Execution 2 (Stage B1)** | **CaseText + Statutes Fusion (Best)** | **73.73** | **74.03** | **73.63** | **73.59** | 67.55 |
+| **Execution 3 (Stage B2)** | Full Hybrid + Temporal k-NN + LLM | 72.54 ± 1.57 | 72.55 ± 1.57 | 72.50 ± 1.58 | 72.51 ± 1.58 | **70.58** |
+| **Execution 4 (Stage C)** | Pre-Ruling (`Facts+Statutes+Cited+k-NN`) | 58.09 | 58.12 | 57.99 | 57.86 | 51.60 |
+
+**Headline Gains Achieved:**
+- **Stage B1** achieved **73.73% accuracy** and **73.59% macro-F1** (+22.18 pp accuracy and +35.24 pp macro-F1 over the reproduced baseline; +6.66 pp accuracy and +29.27 pp macro-F1 over the published *CaseText + Statutes* reference).
+- **Stage B2** achieved **72.54% ± 1.57% accuracy** across folds (Fold 1: `73.17%`, Fold 2: `70.44%`, Fold 3: `74.74%`, Fold 4: `71.07%`, Fold 5: `73.27%`), delivering the highest Class 1 recall (**70.58%**) and balanced predictions (`2,495` Class 0 vs. `2,275` Class 1), with consistent gains across all 4 dataset chunks.
+- **Stage C** achieved **58.09% accuracy** and **57.86% macro-F1** (+6.96 pp accuracy over the published *Facts Only* reference `51.13%`) using strictly pre-ruling inputs.
+
+### 3.2 Supplementary Verification (`extra_experiments.py --boot 2000`)
+- **Section Header Audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (`4,459` `Facts`, `4,388` `Issues`, `4,448` `Statute`, `4,431` `Ratio of the decision`, `310` no headers parsed).
+- **Leak-Control Masking:**
+  - `B0 summary only`: **73.61%** Acc (95% CI `[72.33, 74.86]`)
+  - `B0-M2` (facts + issues + statute only): **57.55%** Acc (95% CI `[56.12, 58.95]`)
+  - `B1-M1` (ruling + conclusion removed): **59.96%** Acc (95% CI `[58.60, 61.32]`)
+  - `B1-M2` (facts + issues + statute + sections): **59.45%** Acc (95% CI `[58.03, 60.84]`; exact McNemar vs. Stage C: `p = 0.0891`)
+- **Feature-Block Ablations on Stage B2 (`72.54%` Acc):**
+  - `B2 minus case`: `69.69%` (largest drop, `-2.85` pp)
+  - `B2 minus llm`: `71.97%`
+  - `B2 minus sec`: `72.03%`
+  - `B2 minus knn`: `72.39%`
+  - `B2 minus hand`: `72.70%`
+  - `B2 minus cit`: `72.96%`
+  - Block consistency check: `|B2 (main) - B2 (block runner)| = 0.000 pp`.
+
+---
+
+## 4. Repository Organization & Submission Deliverables
+
+- **`NyayaRAG_Reproduction/`**: Clean, self-contained reproduction workspace (`run_methodology.py`, `extra_experiments.py`, `split_data.py`, `code/`, `CSVS/`, `data/single_labels.json`, `data/README.md`, `outputs/`, `images/`, `requirements.txt`).
+- **`Professor_Submission/`**: All Galgotias University submission files (`Phase3_Methodology.docx`, `Phase4_Result_Analysis.docx`, `Phase5_Conclusion_and_First_Draft.docx`, `Algorithm_and_Execution_Results.docx`), Markdown reports (`OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md`, `FULL_REPORT.md`, `PROJECT_FIRST_DRAFT.md`, `GUIDE_SUMMARY.md`, `REPRODUCTION_REPORT.md`), and evaluation outputs (`methodology_eval_summary.json`, `proposed_methodology_predictions.csv`, `extra_experiments.json`, `extra_experiments_predictions.csv`).
+- **Academic Format Guardrails:** All `.docx` deliverables follow formal student-report conventions (Algorithm 3.1, Tables 4.1 & 5.1 with both baseline implementation and proposed stages, no informal implementation shortcuts).
+
+---
+
+## 5. Next Milestone: Full `LawLens` Source-Grounded QA System
+
+Building on Phases 1–5, the next engineering phase is implementing the end-to-end **LawLens** application defined in Phases 1–2:
+1. Legal PDF/document ingestion with page- and paragraph-level indexing.
+2. Hybrid retrieval (sparse + dense) over document chunks.
+3. Strict source-grounded answer generation constrained to retrieved passages.
+4. Verifiable UI/output citing exact page and paragraph numbers for every answer claim.
+5. Faithfulness, citation precision, and hallucination-rate evaluation.
