@@ -81,13 +81,19 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
 - **Stage B2** achieved **72.54% ± 1.57% accuracy** across folds (Fold 1: `73.17%`, Fold 2: `70.44%`, Fold 3: `74.74%`, Fold 4: `71.07%`, Fold 5: `73.27%`), delivering the highest Class 1 recall (**70.58%**) and balanced predictions (`2,495` Class 0 vs. `2,275` Class 1), with consistent gains across all 4 dataset chunks.
 - **Stage C** achieved **58.09% accuracy** and **57.86% macro-F1** (+6.96 pp accuracy over the published *Facts Only* reference `51.13%`) using strictly pre-ruling inputs.
 
-### 3.2 Supplementary Verification (`extra_experiments.py --boot 2000`)
-- **Section Header Audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (`4,459` `Facts`, `4,388` `Issues`, `4,448` `Statute`, `4,431` `Ratio of the decision`, `310` no headers parsed).
-- **Leak-Control Masking:**
+### 3.2 Supplementary Verification & Revision Experiments (`extra_experiments.py`, `verify_and_revise.py`)
+- **Section & Summary Audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (traced to NyayaRAG Table 2's Mixtral summarization prompt). Of the `310` unheadered records, `207` (`4.3%`) are empty/placeholder strings (`<= 5` chars) and `103` (`2.2%`) are unheadered prose; `0` records have missing years (`1950–2024`).
+- **Leak-Control & Sentence-Level Masking:**
   - `B0 summary only`: **73.61%** Acc (95% CI `[72.33, 74.86]`)
   - `B0-M2` (facts + issues + statute only): **57.55%** Acc (95% CI `[56.12, 58.95]`)
+  - `B0-M3` (sentence-level outcome masked): **57.76%** Acc (95% CI `[56.33, 59.20]`)
   - `B1-M1` (ruling + conclusion removed): **59.96%** Acc (95% CI `[58.60, 61.32]`)
   - `B1-M2` (facts + issues + statute + sections): **59.45%** Acc (95% CI `[58.03, 60.84]`; exact McNemar vs. Stage C: `p = 0.0891`)
+  - `B1-M3` (sentence-level outcome masked + sections): **58.95%** Acc (95% CI `[57.53, 60.31]`)
+- **Pre-Ruling Component Ablations:** `C0` (facts only) = **56.75%**, `C1` (facts+sections) = **57.36%**, `C2` (facts+sections+cited) = **56.48%**, `C` (full pre-ruling + temporal $k$-NN) = **58.09%** (`C0` vs. `C` McNemar `p = 0.0441`; `C1` vs. `C` `p = 0.1668`).
+- **Near-Duplicate & Group-Aware CV:** Only `10` pairs (`8` clusters, `17` cases) have cosine `>= 0.90` (`7` pairs / `11` cases at `>= 0.95`); `9` crossed folds in seed 42. Group-aware 5-fold CV yields **73.33%** (`B1`), **72.29%** (`B2`), and **58.13%** (`C`).
+- **Multi-Seed (Seeds `42–46`) & True $5 \times 3$ Nested CV:** 5-seed mean ± SD is **73.29 ± 0.34%** (`B1`), **72.05 ± 0.30%** (`B2`), **57.48 ± 0.51%** (`C`); $5 \times 3$ nested CV (inner tuning $\lambda \in \{1,2,3,4,8\}$) achieves **73.61%** (`B1`), **72.91%** (`B2`), and **58.34%** (`C`).
+- **Chronological Hold-Out (`train <= 2008`, `n = 3,954`; `test >= 2009`, `n = 816`):** `B0` = **72.79%**, `B1` = **73.53%**, `B2` = **74.75%**, `B1-M2` = **55.88%**, `C0` = **52.57%**, `C` = **51.59%**.
 - **Feature-Block Ablations on Stage B2 (`72.54%` Acc):**
   - `B2 minus case`: `69.69%` (largest drop, `-2.85` pp)
   - `B2 minus llm`: `71.97%`

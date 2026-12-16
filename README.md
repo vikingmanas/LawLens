@@ -54,10 +54,9 @@ Legal judgments are lengthy, structurally dense, and filled with statutory citat
 | **Execution 3 (Stage B2)** | Full Hybrid + Temporal k-NN + LLM | 72.54 ± 1.57 | 72.55 ± 1.57 | 72.50 ± 1.58 | 72.51 ± 1.58 |
 | **Execution 4 (Stage C)** | Pre-Ruling (`Facts + Statutes + Cited + Temporal k-NN`) | 58.09 | 58.12 | 57.99 | 57.86 |
 
-Supplementary verification (`extra_experiments.py --boot 2000`):
-- **Section audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion`.
-- **Leak-control masking:** `B0 summary only` `73.61%`, `B0-M2` (facts+issues+statute) `57.55%`, `B1-M1` (ruling+conclusion removed) `59.96%`, `B1-M2` (facts+issues+statute+sections) `59.45%` (McNemar vs. Stage C: `p = 0.0891`).
-- **Block consistency check:** `|B2 (main) - B2 (block runner)| = 0.000 pp`.
+- **Section & prompt audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (traced directly to NyayaRAG Table 2's summarization prompt).
+- **Leak-control & sentence masking:** `B0 summary only` `73.61%`, `B1-M1` (ruling+conclusion removed) `59.96%`, `B1-M2` (facts+issues+statute+sections) `59.45%`, `B1-M3` (sentence-level outcome masked) `58.95%` (aligning with `Stage C` `58.09%`; `C0` facts-only `56.75%`, `C1` facts+sections `57.36%`, `C2` facts+sections+cited `56.48%`).
+- **Robustness & revision checks (`verify_and_revise.py`):** Group-aware CV keeping `cos >= 0.90` near-duplicates together (`B1 = 73.33%`, `B2 = 72.29%`, `C = 58.13%`), 5-seed CV (`B1 = 73.29 ± 0.34%`, `B2 = 72.05 ± 0.30%`, `C = 57.48 ± 0.51%`), 5×3 nested CV (`B1 = 73.61%`, `B2 = 72.91%`, `C = 58.34%`), chronological hold-out (`train <= 2008`, `test > 2008`, `n = 816`: `B1 = 73.53%`, `B2 = 74.75%`, `C = 51.59%`), and `|B2 (main) - B2 (block runner)| = 0.000 pp`.
 
 ---
 
@@ -72,14 +71,16 @@ LawLens/
 │   └── PROJECT_PROGRESS_AND_ACHIEVEMENTS.md  # Full Phase 1–5 progress, metrics & roadmap
 ├── Professor_Submission/            # Consolidated submission bundle for faculty review
 │   ├── README.md                    # Index of all submission deliverables
+│   ├── LawLens_IEEE_Paper.tex       # Clean IEEEtran conference/journal manuscript
 │   ├── *.docx                       # Formal Phase 3–5 Word reports & Algorithm 3.1
 │   ├── *.md                         # Markdown technical reports & first draft
-│   └── *.json / *.csv               # Verified benchmark & ablation result files
+│   └── *.json / *.csv               # Verified benchmark, audit & revision result files
 └── NyayaRAG_Reproduction/           # Self-contained research reproduction & experiments
     ├── README.md                    # Reproduction guide & layout
     ├── requirements.txt
     ├── run_methodology.py           # 5-fold CV evaluation for Stages A, B1, B2, C
-    ├── extra_experiments.py         # Audit, leak-control masking, ablations, McNemar & CIs
+    ├── extra_experiments.py         # Audit, leak-control masking, pre-ruling ablations & chronological split
+    ├── verify_and_revise.py         # Full table verification, M3 masking, near-dup & 5x3 nested CV
     ├── split_data.py                # Dataset chunking utility
     ├── code/                        # Upstream NyayaRAG inference & summarization scripts
     ├── CSVS/                        # Baseline CaseText Only predictions (results_chunk_1..4.csv)
@@ -99,10 +100,11 @@ LawLens/
    ```
 2. **Download the large dataset archives (excluded from Git due to GitHub's 100 MB limit):**
    See [NyayaRAG_Reproduction/data/README.md](NyayaRAG_Reproduction/data/README.md) for direct links to the [L-NLProc/NyayaRAG](https://huggingface.co/datasets/L-NLProc/NyayaRAG) dataset on Hugging Face (`3.CaseText_Statutes.zip`, `7.Facts Only.zip`, `8.Facts_Statutes_Precedents.zip`), and place them in `NyayaRAG_Reproduction/data/`.
-3. **Run the main 5-fold CV methodology & supplementary ablations:**
+3. **Run the main 5-fold CV methodology, supplementary ablations, and full audit/revision suite:**
    ```bash
    python run_methodology.py
    python extra_experiments.py --boot 2000
+   python verify_and_revise.py
    ```
 
 ---

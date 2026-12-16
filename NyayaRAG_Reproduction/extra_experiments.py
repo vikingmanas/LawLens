@@ -129,6 +129,70 @@ def mcnemar_exact(y, pred_a, pred_b):
     return only_a, only_b, min(1.0, p)
 
 
+def run_chronological_holdout(df_bin, pretok, cutoff_year: int = 2008, n_boot: int = 2000):
+    """Train on cases <= cutoff_year and test on strictly future cases > cutoff_year."""
+    y = df_bin["y_true"].astype(int).to_numpy()
+    years = df_bin["year"].to_numpy()
+    tr = np.where(years <= cutoff_year)[0]
+    va = np.where(years > cutoff_year)[0]
+
+    configs = [
+        ("B0 summary only", {"case"}, "case", 3.0),
+        ("B1: summary + sections", {"case", "sec"}, "case", 3.0),
+        ("B2: full hybrid", {"llm", "hand", "case", "sec", "cit", "knn"}, "case", 4.0),
+        ("B1-M2 (facts+issues+statute only)", {"case", "sec"}, "case_m2", 3.0),
+        ("C0: facts only", {"case"}, "facts", 3.0),
+        ("C: pre-ruling full", {"case", "sec", "cit", "knn_facts"}, "facts", 3.0),
+    ]
+
+    print(f"\n=== Chronological Hold-Out (train <= {cutoff_year}: n={len(tr)}, test > {cutoff_year}: n={len(va)}) ===")
+    rows = []
+    for name, blocks, case_key, l2 in configs:
+        tr_m, va_m = {}, {}
+
+        def fit(bname, key, max_features):
+            vec = rm.FastTfidf(max_features=max_features, min_df=3, ngram_max=2)
+            tr_m[bname] = vec.fit_transform([pretok[key][i] for i in tr])
+            va_m[bname] = vec.transform([pretok[key][i] for i in va])
+
+        if "llm" in blocks:
+            fit("llm", "llm", 800)
+        if {"case", "knn", "knn_facts"} & blocks:
+            fit("case", case_key, 1800)
+        if {"sec", "knn"} & blocks:
+            fit("sec", "sec", 900)
+        if "cit" in blocks:
+            fit("cit", "cited", 700)
+
+        ftr, fva = [], []
+        for b in ("llm", "case", "sec", "cit"):
+            if b in blocks:
+                ftr.append(tr_m[b]); fva.append(va_m[b])
+        if "hand" in blocks:
+            ftr.append(pretok["llm_hand"][tr]); fva.append(pretok["llm_hand"][va])
+        if "knn" in blocks:
+            emb_tr = np.hstack([tr_m["case"] * 0.7, tr_m["sec"] * 0.3])
+            emb_va = np.hstack([va_m["case"] * 0.7, va_m["sec"] * 0.3])
+            emb_tr /= np.maximum(np.linalg.norm(emb_tr, axis=1, keepdims=True), 1e-6)
+            emb_va /= np.maximum(np.linalg.norm(emb_va, axis=1, keepdims=True), 1e-6)
+            ftr.append(rm.compute_temporal_knn_features(emb_tr, y[tr], years[tr], emb_tr, years[tr], is_train_self=True))
+            fva.append(rm.compute_temporal_knn_features(emb_tr, y[tr], years[tr], emb_va, years[va], is_train_self=False))
+        if "knn_facts" in blocks:
+            ftr.append(rm.compute_temporal_knn_features(tr_m["case"], y[tr], years[tr], tr_m["case"], years[tr], is_train_self=True))
+            fva.append(rm.compute_temporal_knn_features(tr_m["case"], y[tr], years[tr], va_m["case"], years[va], is_train_self=False))
+
+        probs_va = rm.fit_predict_logreg_torch(
+            np.hstack(ftr).astype(np.float32), y[tr], np.hstack(fva).astype(np.float32), l2=l2
+        )
+        pred_va = (probs_va >= 0.5).astype(int)
+        m = rm.compute_metrics(y[va], pred_va)
+        ci_acc, ci_f1 = bootstrap_ci(y[va], pred_va, n_boot)
+        rows.append({"system": name, "n_train": int(len(tr)), "n_test": int(len(va)), **m, "acc_ci95": ci_acc, "macro_f1_ci95": ci_f1})
+        print(f"  {name:<42} {m['acc']:6.2f} {str(ci_acc):>16} {m['macro_f1']:8.2f}")
+
+    return {"cutoff_year": cutoff_year, "n_train": int(len(tr)), "n_test": int(len(va)), "results": rows}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=2000)
@@ -142,7 +206,15 @@ def main():
 
     # ---- 0. audit of summarized_text sections ----
     secs = [split_sections(t) for t in df_bin["summarized_text"]]
-    audit = {"n_binary": len(df_bin), "no_headers_parsed": sum(1 for s in secs if not s)}
+    empty_cnt = sum(1 for t in df_bin["summarized_text"] if len(t.strip()) <= 5)
+    no_hdr_cnt = sum(1 for s in secs if not s)
+    audit = {
+        "n_binary": len(df_bin),
+        "no_headers_parsed": no_hdr_cnt,
+        "empty_placeholder_summaries": empty_cnt,
+        "nonempty_unheadered_summaries": no_hdr_cnt - empty_cnt,
+        "missing_year_count": int((df_bin["year"] == 9999).sum()),
+    }
     for h in HEADERS:
         audit[h] = sum(1 for s in secs if h in s)
     print("\n=== Section audit (binary cases) ===")
@@ -180,6 +252,9 @@ def main():
         ("B0-M2 summary (facts+issues+statute only)", {"case"}, "case_m2", 3.0),
         ("B1-M1 (ruling+conclusion removed)", {"case", "sec"}, "case_m1", 3.0),
         ("B1-M2 (facts+issues+statute only)", {"case", "sec"}, "case_m2", 3.0),
+        ("C0: facts only", {"case"}, "facts", 3.0),
+        ("C1: facts + sections", {"case", "sec"}, "facts", 3.0),
+        ("C2: facts + sections + cited", {"case", "sec", "cit"}, "facts", 3.0),
     ]
     for name, blocks, case_key, l2 in extra:
         print(f"\n[extra] {name}")
@@ -213,7 +288,8 @@ def main():
 
     pairs = [("B1", "B2"), ("A", "B1"), ("B0 summary only", "B1"),
              ("B1", "B1-M1 (ruling+conclusion removed)"), ("B1", "B1-M2 (facts+issues+statute only)"),
-             ("B1-M2 (facts+issues+statute only)", "C")]
+             ("B1-M2 (facts+issues+statute only)", "C"),
+             ("C0: facts only", "C"), ("C1: facts + sections", "C")]
     tests = []
     print("\n=== Exact McNemar tests (two-sided) ===")
     for a, b in pairs:
@@ -221,9 +297,12 @@ def main():
         tests.append({"a": a, "b": b, "only_a_correct": only_a, "only_b_correct": only_b, "p_value": p})
         print(f"  {a}  vs  {b}:  only-first-correct={only_a}, only-second-correct={only_b}, p={p:.4g}")
 
+    # ---- 5: chronological temporal hold-out (train <= 2008, test >= 2009) ----
+    chrono = run_chronological_holdout(df_bin, pretok, cutoff_year=2008, n_boot=args.boot)
+
     os.makedirs("outputs", exist_ok=True)
     with open("outputs/extra_experiments.json", "w", encoding="utf-8") as f:
-        json.dump({"audit": audit, "results": table, "mcnemar": tests}, f, indent=2)
+        json.dump({"audit": audit, "results": table, "mcnemar": tests, "chronological_holdout": chrono}, f, indent=2)
     out = df_bin[["document_id", "y_true"]].copy()
     for k in probs:
         out[f"prob::{k}"] = probs[k]

@@ -17,10 +17,11 @@
 | [Phase5_Conclusion_and_First_Draft.docx](Phase5_Conclusion_and_First_Draft.docx) | Conclusion, project synthesis, and first draft of the paper |
 | [Algorithm_and_Execution_Results.docx](Algorithm_and_Execution_Results.docx) | Algorithm 3.1 specification and execution summary |
 
-## 2. Markdown Technical Reports (`.md`)
+## 2. IEEE Research Paper & Markdown Reports
 
 | Report | Scope |
 |---|---|
+| [LawLens_IEEE_Paper.tex](LawLens_IEEE_Paper.tex) | Clean IEEEtran conference/journal manuscript incorporating all verified audit results, leak-control masking, pre-ruling ablations, nested CV, multi-seed, near-duplicate grouping, and chronological hold-out |
 | [OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md](OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md) | Complete consolidated Phases 3–5 report in academic format |
 | [FULL_REPORT.md](FULL_REPORT.md) | Full technical report covering audit, fusion methodology, and chunk-wise analysis |
 | [PROJECT_FIRST_DRAFT.md](PROJECT_FIRST_DRAFT.md) | Research manuscript first draft |
@@ -33,7 +34,9 @@
 |---|---|
 | [methodology_eval_summary.json](methodology_eval_summary.json) | Main benchmark metrics for reproduced baselines and Stages A, B1, B2, C (`n = 4,770`) |
 | [proposed_methodology_predictions.csv](proposed_methodology_predictions.csv) | Out-of-fold predictions and probabilities across all 4,770 binary cases |
-| [extra_experiments.json](extra_experiments.json) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), feature-block ablations, 95% bootstrap CIs, and McNemar p-values |
-| [extra_experiments_predictions.csv](extra_experiments_predictions.csv) | Out-of-fold predictions for all supplementary experiments |
+| [extra_experiments.json](extra_experiments.json) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), pre-ruling ablations (`C0`–`C2`), feature-block ablations, 95% bootstrap CIs, McNemar p-values, and chronological hold-out (`>2008`) |
+| [extra_experiments_predictions.csv](extra_experiments_predictions.csv) | Out-of-fold predictions for supplementary experiments |
+| [verification_audit.json](verification_audit.json) | Recomputed audit counts (tag variants, `1,155` cue cases, CBI sample `1990_417`), Table III class-wise metrics, Table IV fold SDs, and per-chunk breakdown |
+| [revision_experiments.json](revision_experiments.json) | Sentence-level masking (`B0-M3`, `B1-M3`), near-duplicate group-aware CV (`cos >= 0.90`), 5-seed stability (`42–46`), and 5×3 nested CV |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).
