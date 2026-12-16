@@ -38,5 +38,7 @@
 | [extra_experiments_predictions.csv](extra_experiments_predictions.csv) | Out-of-fold predictions for supplementary experiments |
 | [verification_audit.json](verification_audit.json) | Recomputed audit counts (tag variants, `1,155` cue cases, CBI sample `1990_417`), Table III class-wise metrics, Table IV fold SDs, and per-chunk breakdown |
 | [revision_experiments.json](revision_experiments.json) | Sentence-level masking (`B0-M3`, `B1-M3`), near-duplicate group-aware CV (`cos >= 0.90`), 5-seed stability (`42–46`), and 5×3 nested CV |
+| [masked_llama31_m3_predictions.csv](masked_llama31_m3_predictions.csv) | Full Kaggle GPU re-run of prompted `Llama-3.1-8B-Instruct` on `M3` masked inputs (`n = 4,770`) |
+| [masked_llama31_m3_predictions_summary.json](masked_llama31_m3_predictions_summary.json) | Masked prompted LLM metrics (`50.94%` raw strict+NA→0; `55.20%` after Stage A calibration) |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

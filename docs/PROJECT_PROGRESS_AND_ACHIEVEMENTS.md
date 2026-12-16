@@ -94,6 +94,7 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
 - **Near-Duplicate & Group-Aware CV:** Only `10` pairs (`8` clusters, `17` cases) have cosine `>= 0.90` (`7` pairs / `11` cases at `>= 0.95`); `9` crossed folds in seed 42. Group-aware 5-fold CV yields **73.33%** (`B1`), **72.29%** (`B2`), and **58.13%** (`C`).
 - **Multi-Seed (Seeds `42–46`) & True $5 \times 3$ Nested CV:** 5-seed mean ± SD is **73.29 ± 0.34%** (`B1`), **72.05 ± 0.30%** (`B2`), **57.48 ± 0.51%** (`C`); $5 \times 3$ nested CV (inner tuning $\lambda \in \{1,2,3,4,8\}$) achieves **73.61%** (`B1`), **72.91%** (`B2`), and **58.34%** (`C`).
 - **Chronological Hold-Out (`train <= 2008`, `n = 3,954`; `test >= 2009`, `n = 816`):** `B0` = **72.79%**, `B1` = **73.53%**, `B2` = **74.75%**, `B1-M2` = **55.88%**, `C0` = **52.57%**, `C` = **51.59%**.
+- **Controlled GPU Re-Run of Prompted `Llama-3.1-8B-Instruct` on `M3` Masked Inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Malformed tag rate dropped to `4.84%` (`4,539 / 4,770` strictly parsed), yet raw accuracy collapsed to **50.94%** strict+NA→0 (**51.16%** strict parsed, **50.88%** recovered; **35.40%** macro-F1, **1.92%** Class-1 recall). Stage A calibration on these masked LLM outputs reached **55.20%** (`95% CI: [53.82, 56.60]`, macro-F1 **55.02%**), `13.00 pp` below unmasked Stage A (`68.20%`).
 - **Feature-Block Ablations on Stage B2 (`72.54%` Acc):**
   - `B2 minus case`: `69.69%` (largest drop, `-2.85` pp)
   - `B2 minus llm`: `71.97%`

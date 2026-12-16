@@ -56,6 +56,7 @@ Legal judgments are lengthy, structurally dense, and filled with statutory citat
 
 - **Section & prompt audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (traced directly to NyayaRAG Table 2's summarization prompt).
 - **Leak-control & sentence masking:** `B0 summary only` `73.61%`, `B1-M1` (ruling+conclusion removed) `59.96%`, `B1-M2` (facts+issues+statute+sections) `59.45%`, `B1-M3` (sentence-level outcome masked) `58.95%` (aligning with `Stage C` `58.09%`; `C0` facts-only `56.75%`, `C1` facts+sections `57.36%`, `C2` facts+sections+cited `56.48%`).
+- **Controlled GPU re-run on masked `M3` inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Re-running prompted 4-bit `Llama-3.1-8B-Instruct` on `M3` drops accuracy to **`50.94%`** (`35.40%` macro-F1, `1.92%` Class-1 recall), and Stage A calibration on those masked LLM outputs reaches **`55.20%`** (`-13.00 pp` vs. unmasked Stage A `68.20%`).
 - **Robustness & revision checks (`verify_and_revise.py`):** Group-aware CV keeping `cos >= 0.90` near-duplicates together (`B1 = 73.33%`, `B2 = 72.29%`, `C = 58.13%`), 5-seed CV (`B1 = 73.29 ± 0.34%`, `B2 = 72.05 ± 0.30%`, `C = 57.48 ± 0.51%`), 5×3 nested CV (`B1 = 73.61%`, `B2 = 72.91%`, `C = 58.34%`), chronological hold-out (`train <= 2008`, `test > 2008`, `n = 816`: `B1 = 73.53%`, `B2 = 74.75%`, `C = 51.59%`), and `|B2 (main) - B2 (block runner)| = 0.000 pp`.
 
 ---
