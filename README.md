@@ -82,6 +82,8 @@ LawLens/
     ├── run_methodology.py           # 5-fold CV evaluation for Stages A, B1, B2, C
     ├── extra_experiments.py         # Audit, leak-control masking, pre-ruling ablations & chronological split
     ├── verify_and_revise.py         # Full table verification, M3 masking, near-dup & 5x3 nested CV
+    ├── reviewer_experiments.py      # E1-E7, E14-E15 audit (keyword rule, ECE/Brier, Nadeau-Bengio, length control)
+    ├── kaggle_masked_llm_eval.py    # GPU re-run of Llama-3.1-8B-Instruct on masked inputs
     ├── split_data.py                # Dataset chunking utility
     ├── code/                        # Upstream NyayaRAG inference & summarization scripts
     ├── CSVS/                        # Baseline CaseText Only predictions (results_chunk_1..4.csv)

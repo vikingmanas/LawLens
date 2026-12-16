@@ -21,7 +21,7 @@
 
 | Report | Scope |
 |---|---|
-| [LawLens_IEEE_Paper.tex](LawLens_IEEE_Paper.tex) | Clean IEEEtran conference/journal manuscript incorporating all verified audit results, leak-control masking, pre-ruling ablations, nested CV, multi-seed, near-duplicate grouping, and chronological hold-out |
+| [LawLens_IEEE_Paper.tex](LawLens_IEEE_Paper.tex) | Rewritten IEEEtran manuscript addressing the seven-reviewer audit (label-space proof, trivial & LLM baselines, Brier/ECE/AUROC calibration, Nadeau--Bengio tests, length control, legal error analysis, and 4-item LJP checklist) |
 | [OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md](OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md) | Complete consolidated Phases 3–5 report in academic format |
 | [FULL_REPORT.md](FULL_REPORT.md) | Full technical report covering audit, fusion methodology, and chunk-wise analysis |
 | [PROJECT_FIRST_DRAFT.md](PROJECT_FIRST_DRAFT.md) | Research manuscript first draft |
@@ -40,5 +40,6 @@
 | [revision_experiments.json](revision_experiments.json) | Sentence-level masking (`B0-M3`, `B1-M3`), near-duplicate group-aware CV (`cos >= 0.90`), 5-seed stability (`42–46`), and 5×3 nested CV |
 | [masked_llama31_m3_predictions.csv](masked_llama31_m3_predictions.csv) | Full Kaggle GPU re-run of prompted `Llama-3.1-8B-Instruct` on `M3` masked inputs (`n = 4,770`) |
 | [masked_llama31_m3_predictions_summary.json](masked_llama31_m3_predictions_summary.json) | Masked prompted LLM metrics (`50.94%` raw strict+NA→0; `55.20%` after Stage A calibration) |
+| [reviewer_experiments.json](reviewer_experiments.json) | Full `E1–E7`, `E14–E15` verification suite (label-space proof, zero-learning keyword rules, Brier/ECE/AUROC + Platt, 5×5 Nadeau–Bengio + Holm, strict `<` chronological split, Jaccard `>=0.80` duplicates, length control, and case-type/decade error analysis) |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

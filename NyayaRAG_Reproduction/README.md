@@ -10,6 +10,7 @@ Self-contained reproduction and methodological extension of **NyayaRAG** (*Nigam
 | [extra_experiments.py](extra_experiments.py) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), pre-ruling ablations (`C0`–`C2`), feature-block ablations, 95% bootstrap CIs, exact McNemar tests, and chronological hold-out (`<=2008` / `>2008`) |
 | [verify_and_revise.py](verify_and_revise.py) | Recomputes every audit statistic, Table III, Table IV, and per-chunk row (`verification_audit.json`) + runs sentence masking (`M3`), near-duplicate group-aware CV, 5-seed CV, and 5×3 nested CV (`revision_experiments.json`) |
 | [kaggle_masked_llm_eval.py](kaggle_masked_llm_eval.py) | GPU script for Kaggle/Colab to re-run `Llama-3.1-8B-Instruct` on masked pre-ruling summaries (`M2`/`M3`) |
+| [reviewer_experiments.py](reviewer_experiments.py) | Runs `E1–E7`, `E14–E15` reviewer verification suite (label-space check, keyword rules, Brier/ECE/AUROC, 5×5 Nadeau–Bengio + Holm, strict `<` split, Jaccard duplicates, length control, error analysis) and exports `e8_masking_audit_sample_150.csv` |
 | [split_data.py](split_data.py) | Splits `SCI_56k_single_5k_summarised.json` into 4 chunks |
 | [code/](code/) | Upstream NyayaRAG inference and summarization scripts |
 | [CSVS/](CSVS/) | Baseline `CaseText Only` chunked inference predictions (`results_chunk_1..4.csv`) |

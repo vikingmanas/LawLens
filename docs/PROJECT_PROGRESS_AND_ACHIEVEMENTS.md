@@ -95,6 +95,14 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
 - **Multi-Seed (Seeds `42–46`) & True $5 \times 3$ Nested CV:** 5-seed mean ± SD is **73.29 ± 0.34%** (`B1`), **72.05 ± 0.30%** (`B2`), **57.48 ± 0.51%** (`C`); $5 \times 3$ nested CV (inner tuning $\lambda \in \{1,2,3,4,8\}$) achieves **73.61%** (`B1`), **72.91%** (`B2`), and **58.34%** (`C`).
 - **Chronological Hold-Out (`train <= 2008`, `n = 3,954`; `test >= 2009`, `n = 816`):** `B0` = **72.79%**, `B1` = **73.53%**, `B2` = **74.75%**, `B1-M2` = **55.88%**, `C0` = **52.57%**, `C` = **51.59%**.
 - **Controlled GPU Re-Run of Prompted `Llama-3.1-8B-Instruct` on `M3` Masked Inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Malformed tag rate dropped to `4.84%` (`4,539 / 4,770` strictly parsed), yet raw accuracy collapsed to **50.94%** strict+NA→0 (**51.16%** strict parsed, **50.88%** recovered; **35.40%** macro-F1, **1.92%** Class-1 recall). Stage A calibration on these masked LLM outputs reached **55.20%** (`95% CI: [53.82, 56.60]`, macro-F1 **55.02%**), `13.00 pp` below unmasked Stage A (`68.20%`).
+- **Seven-Reviewer Verification Suite (`reviewer_experiments.py` -> `reviewer_experiments.json`):**
+  - `E1` Label-space proof: For $p=0.4916$, $|\text{Acc}-\text{MacroR}| \le 0.84\text{ pp}$; 3 of 4 published NyayaRAG rows (`21.73–31.39 pp` gaps) cannot be binary `4,770` results.
+  - `E2` Trivial baselines: Majority class = **50.84%**; zero-learning keyword rule = **67.61%** (unmasked) vs. **50.84%** (`M3` masked).
+  - `E3`/`E4` Converged LR (`max_iter=300, tol=1e-6`), standardized dense features, calibration & 5×5 Nadeau–Bengio (`df=24`, Holm): `B0` ECE drops `0.1108 → 0.0396` and `B1` ECE drops `0.1067 → 0.0563` under Platt scaling; `B1 - B1-M3 = +15.07 pp` ($p_{\text{Holm}} = 7.4\times 10^{-14}$), while `C - C0 = +1.05 pp` ($p_{\text{Holm}} = 0.436$, not significant).
+  - `E5` Strict chronological split (`train <= 2005`, `test >= 2013`, $n=559$, strict `<`): `B1 = 74.42%`, `B2_std = 78.18%`, `B1-M3 = 54.92%`, `C = 50.98%`.
+  - `E6` 5-word shingle Jaccard `>= 0.80`: `5` pairs (`3` clusters, `7` cases); grouped CV `B1 = 73.14%`, `C = 57.65%`.
+  - `E7` Facts cue audit & length control: `1,035 / 4,770` (`21.7%`) `facts` contain outcome cues (removing them leaves `Stage C = 57.63%`); matched-length random span truncation (`134.9` mean words) retains **64.63%** vs. **57.76%** (`B0-M3`).
+  - `E14`/`E15` Decade acceptance shift (`35.9%` in 1960s to `66.6%` in 2020s), clean B2 ablation (`B2_std minus case` in both classifier & $k$-NN = **67.82%**), and 150-case human validation sheet (`e8_masking_audit_sample_150.csv`).
 - **Feature-Block Ablations on Stage B2 (`72.54%` Acc):**
   - `B2 minus case`: `69.69%` (largest drop, `-2.85` pp)
   - `B2 minus llm`: `71.97%`
