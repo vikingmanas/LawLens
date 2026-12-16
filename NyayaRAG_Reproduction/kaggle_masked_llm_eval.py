@@ -154,8 +154,8 @@ def main():
     ap.add_argument("--mode", choices=["m2", "m3"], default="m3")
     ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
     ap.add_argument("--batch-size", type=int, default=8)
-    ap.add_argument("--max-new-tokens", type=int, default=256)
-    ap.add_argument("--max-input-tokens", type=int, default=2048)
+    ap.add_argument("--max-new-tokens", type=int, default=180)
+    ap.add_argument("--max-input-tokens", type=int, default=1536)
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--end", type=int, default=None)
     ap.add_argument("--out", default=None)
@@ -199,12 +199,16 @@ def main():
 
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-    qcfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16)
+    major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
+    compute_dtype = torch.bfloat16 if major >= 8 else torch.float16
+    dev_map = {"": 0} if torch.cuda.is_available() else "auto"
+
+    qcfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=compute_dtype)
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    model = AutoModelForCausalLM.from_pretrained(args.model, device_map="auto", quantization_config=qcfg)
+    model = AutoModelForCausalLM.from_pretrained(args.model, device_map=dev_map, quantization_config=qcfg)
     model.eval()
 
     write_header = not os.path.exists(out_csv)
@@ -232,7 +236,9 @@ def main():
                     pad_token_id=tokenizer.eos_token_id,
                 )
             gen_ids = out_ids[:, in_len:]
-            decoded = tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
+            decoded = tokenizer.batch_decode(
+                gen_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            )
 
             for (_, row), pred_txt in zip(batch.iterrows(), decoded):
                 writer.writerow([row["document_id"], row["y_raw"], row["masked_text"], pred_txt])
