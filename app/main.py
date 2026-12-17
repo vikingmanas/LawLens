@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +21,25 @@ from .sample_pdf import build_sample_judgment_pdf
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+
+
+def _load_dotenv() -> None:
+    """Load key=value pairs from repo-root .env if present (gitignored)."""
+    env_path = BASE_DIR.parent / ".env"
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
+_load_dotenv()
 
 
 @dataclass
@@ -92,7 +112,16 @@ async def serve_home() -> FileResponse:
 
 @app.get("/api/health")
 async def health() -> Dict:
-    return {"status": "ok", "documents_loaded": len(DOCUMENTS)}
+    configured = "local"
+    if os.getenv("GROQ_API_KEY", "").strip():
+        configured = "groq"
+    elif os.getenv("GEMINI_API_KEY", "").strip():
+        configured = "gemini"
+    return {
+        "status": "ok",
+        "documents_loaded": len(DOCUMENTS),
+        "configured_provider": configured,
+    }
 
 
 @app.post("/api/upload")

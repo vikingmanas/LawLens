@@ -13,7 +13,8 @@ const state = {
   pdfDoc: null,
   currentPage: 1,
   scale: 1.25,
-  provider: localStorage.getItem("lawlens_provider") || "local",
+  provider: localStorage.getItem("lawlens_provider") || "auto",
+  serverProvider: "local",
   apiKey: localStorage.getItem("lawlens_api_key") || "",
 };
 
@@ -57,11 +58,28 @@ const els = {
 
 function updateProviderUI() {
   const names = { local: "Local", gemini: "Gemini", groq: "Groq" };
-  els.providerBadge.textContent = names[state.provider] || "Local";
+  if (state.provider === "auto") {
+    els.providerBadge.textContent =
+      state.serverProvider !== "local"
+        ? `${names[state.serverProvider]} (.env)`
+        : "Local";
+  } else {
+    els.providerBadge.textContent = names[state.provider] || "Local";
+  }
   els.providerSelect.value = state.provider;
   els.apiKeyInput.value = state.apiKey;
 }
 updateProviderUI();
+
+fetch("/api/health")
+  .then((r) => r.json())
+  .then((d) => {
+    if (d && d.configured_provider) {
+      state.serverProvider = d.configured_provider;
+      updateProviderUI();
+    }
+  })
+  .catch(() => {});
 
 /* TAB SWITCHING */
 document.querySelectorAll("[data-left-tab]").forEach((btn) => {
