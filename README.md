@@ -68,7 +68,7 @@ LawLens/
 ├── README.md                        # Project overview (this file)
 ├── .gitignore                       # Ignores virtualenvs, .env, HF cache, *.zip, and __pycache__
 ├── requirements.txt                 # Shared Python dependencies (app + research)
-├── lawlens_app/                     # Working Source-Grounded Legal PDF Q&A Web App (FastAPI + PDF.js)
+├── app/                             # Working Source-Grounded Legal PDF Q&A Web App (FastAPI + PDF.js)
 │   ├── README.md                    # App quick-start & API configuration
 │   ├── main.py                      # FastAPI backend (/api/upload, /api/load-sample, /api/ask)
 │   ├── pdf_processor.py             # PyMuPDF page/paragraph chunking + statute & M3 cue audit

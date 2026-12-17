@@ -1,4 +1,4 @@
-# LawLens Web Application (`lawlens_app/`)
+# LawLens Web Application (`app/`)
 
 Source-grounded legal PDF Question-Answering system with split-screen PDF viewing, clickable `[Page X, ¶Y]` citations, and Indian statute & post-ruling decision-cue auditing.
 
@@ -19,7 +19,7 @@ From the repository root (`LawLens/`):
 
 ```powershell
 pip install -r requirements.txt
-uvicorn lawlens_app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 Then open **http://127.0.0.1:8000** in your browser.
@@ -31,5 +31,5 @@ You can either paste a free **Gemini** or **Groq** API key inside the UI **Setti
 $env:GEMINI_API_KEY="your-key-here"
 # or
 $env:GROQ_API_KEY="your-key-here"
-uvicorn lawlens_app.main:app --reload
+uvicorn app.main:app --reload
 ```
