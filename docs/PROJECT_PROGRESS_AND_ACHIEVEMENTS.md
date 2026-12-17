@@ -117,22 +117,21 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
 
 ## 4. Repository Organization & Submission Deliverables
 
-- **`NyayaRAG_Reproduction/`**: Clean, self-contained reproduction workspace (`run_methodology.py`, `extra_experiments.py`, `split_data.py`, `code/`, `CSVS/`, `data/single_labels.json`, `data/README.md`, `outputs/`, `images/`, `requirements.txt`).
-- **`Professor_Submission/`**: All Galgotias University submission files (`Phase3_Methodology.docx`, `Phase4_Result_Analysis.docx`, `Phase5_Conclusion_and_First_Draft.docx`, `Algorithm_and_Execution_Results.docx`), Markdown reports (`OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md`, `FULL_REPORT.md`, `PROJECT_FIRST_DRAFT.md`, `GUIDE_SUMMARY.md`, `REPRODUCTION_REPORT.md`), and evaluation outputs (`methodology_eval_summary.json`, `proposed_methodology_predictions.csv`, `extra_experiments.json`, `extra_experiments_predictions.csv`).
-- **Academic Format Guardrails:** All `.docx` deliverables follow formal student-report conventions (Algorithm 3.1, Tables 4.1 & 5.1 with both baseline implementation and proposed stages, no informal implementation shortcuts).
+- **`app/`**: Working LawLens source-grounded legal PDF Q&A web application (`main.py`, `pdf_processor.py`, `retriever.py`, `llm_engine.py`, `sample_pdf.py`, `static/`, `README.md`) with split-screen PDF.js viewer, clickable `[Page X, ¶Y]` citations, refusal guard, Gemini/Groq/Local modes, and an M3 decision-cue & Indian statute audit tab.
+- **`NyayaRAG_Reproduction/`**: Clean, self-contained reproduction workspace (`run_methodology.py`, `extra_experiments.py`, `verify_and_revise.py`, `reviewer_experiments.py`, `kaggle_masked_llm_eval.py`, `kaggle_inlegalbert_eval.py`, `split_data.py`, `code/`, `CSVS/`, `data/single_labels.json`, `data/README.md`, `outputs/`, `images/`, `requirements.txt`).
+- **`Professor_Submission/`**: Conference-ready IEEEtran paper (`LawLens_IEEE_Paper.tex`), Galgotias University Word submissions (`Phase3_Methodology.docx`, `Phase4_Result_Analysis.docx`, `Phase5_Conclusion_and_First_Draft.docx`, `Algorithm_and_Execution_Results.docx`), Markdown reports, and all 12 verified JSON/CSV evaluation outputs.
+- **Academic Format Guardrails:** All `.docx` deliverables follow formal student-report conventions (Algorithm 3.1, Tables 4.1 & 5.1 with both baseline implementation and proposed stages).
 
 ---
 
-## 5. Next Milestones: `LawLens` Application & SCOPUS Research Paper
+## 5. Final Deliverable Status (`SoAI-191`)
 
-Because `SoAI-191` has **two linked deliverables** (*Project and Research Paper* targeting a **SCOPUS Conference / SCOPUS Journal**), our remaining work aligns both tracks:
+### Track A — Working `LawLens` Application (`app/`) — **COMPLETED**
+1. **PDF Ingestion & Structural Chunking:** Implemented in `app/pdf_processor.py` using PyMuPDF (`fitz`) with exact page, paragraph, and bounding-box tracking plus Indian statute & M3 decision-cue auditing.
+2. **Hybrid Vector Indexing & Retrieval:** Implemented in `app/retriever.py` combining sublinear TF-IDF cosine similarity, BM25, and statutory section boosting.
+3. **Source-Grounded LLM Generation:** Implemented in `app/llm_engine.py` supporting Gemini API, Groq API, and an offline Local Extractive Grounded fallback with a similarity refusal guard.
+4. **Interactive Split-Screen UI:** Implemented in `app/static/` with PDF.js rendering, bounding-box paragraph highlighting, clickable `[Page X, ¶Y]` badges, and a 1-click sample Supreme Court judgment generator.
 
-### Track A — Working `LawLens` Application (Engineering Deliverable)
-1. **PDF Ingestion & Structural Chunking:** Extract text from uploaded legal judgment PDFs while preserving **page numbers and paragraph indices**.
-2. **Vector Indexing & Retrieval:** Embed chunks and store them in a vector database (e.g., FAISS / ChromaDB) for semantic retrieval.
-3. **Source-Grounded LLM Generation:** Prompt/constrain the LLM to answer *only* from retrieved passages, returning structured **page + paragraph citations** alongside each answer (and optionally integrating judgment-prediction / statutory signals from our NyayaRAG work).
-4. **User Interface & Verification:** Provide a clean UI where users upload a PDF, ask questions, and click/inspect cited pages and paragraphs.
-5. **System Evaluation:** Benchmark citation precision, groundedness/faithfulness (hallucination reduction), and answer accuracy.
-
-### Track B — SCOPUS Conference / Journal Paper (Research Deliverable)
-1. Consolidate the empirical findings from `NyayaRAG_Reproduction/` (`run_methodology.py`, `extra_experiments.py` — 73.73% Stage B1, 72.54% Stage B2, leak-control masking, McNemar tests, and 5-fold CV) together with the `LawLens` source-grounded RAG Q&A architecture and evaluation into a complete SCOPUS-formatted manuscript.
+### Track B — SCOPUS Conference / Journal Paper (`Professor_Submission/LawLens_IEEE_Paper.tex`) — **CONFERENCE-READY**
+1. All P0 blockers and all 9 P1 reviewer experiments (`E1–E9`, including dual-annotator `E8` $\kappa = 1.00$ and 5-fold `E9` `InLegalBERT` `77.17% → 57.09%`), plus 4 P2 extensions (`E11`, `E12`, `E14`, `E15`) are completed, cross-checked against saved JSON/CSV outputs, and written into `LawLens_IEEE_Paper.tex`.
+2. **Final external checks before submission:** Compile `LawLens_IEEE_Paper.tex` in Overleaf, run university Turnitin/iThenticate similarity check, and (if submitting to a double-blind venue) anonymize `\author`, the GitHub URL, and `"LawLens"`.

@@ -20,7 +20,7 @@ STATUTE_PATTERNS = [
 RULING_CUE_PATTERNS = [
     re.compile(r"\bappeal\s+(?:is|stands|be)\s+(?:hereby\s+)?(?:allowed|accepted|dismissed|rejected)\b", re.I),
     re.compile(r"\b(?:conviction|sentence|order|judgment|decree|impugned\s+order)\s+(?:is|are|stands)\s+(?:hereby\s+)?(?:set\s+aside|quashed|upheld|affirmed|confirmed)\b", re.I),
-    re.compile(r"\b(?:we\s+find\s+no\s+merit|devoid\s+of\s+merit|matter\s+is\s+remanded|leave\s+granted)\b", re.I),
+    re.compile(r"\b(?:we\s+find\s+no\s+merit|devoid\s+of\s+merit|matter\s+is\s+remanded)\b", re.I),
     re.compile(r"\b(?:for\s+the\s+foregoing\s+reasons|in\s+the\s+result|accordingly,\s+the\s+appeal)\b", re.I),
 ]
 

@@ -141,18 +141,26 @@ class HybridLegalIndex:
         max_bm25 = float(np.max(bm25_scores))
         bm25_norm = bm25_scores / max_bm25 if max_bm25 > 0 else bm25_scores
 
-        # 3. Direct statute / section number boost
-        q_nums = set(re.findall(r"\b\d+[a-z]?\b", query.lower()))
+        # 3. Direct statute / section number & decision-intent boosts
+        q_low = query.lower()
+        q_nums = set(re.findall(r"\b\d+[a-z]?\b", q_low))
+        wants_decision = bool(re.search(r"\b(?:decision|verdict|ruling|conclusion|held|outcome|dismissed|allowed|acquitt)\b", q_low))
         boost = np.zeros(self.n_docs, dtype=np.float32)
-        if q_nums:
-            for idx, ch in enumerate(self.chunks):
+        len_factor = np.ones(self.n_docs, dtype=np.float32)
+        for idx, ch in enumerate(self.chunks):
+            wc = len(ch.text.split())
+            if wc < 18:
+                len_factor[idx] = max(0.35, wc / 18.0)
+            if q_nums:
                 ch_low = ch.text.lower()
                 hits = sum(1 for num in q_nums if re.search(rf"\b{re.escape(num)}\b", ch_low))
                 if hits:
-                    boost[idx] = min(0.15, 0.07 * hits)
+                    boost[idx] += min(0.15, 0.07 * hits)
+            if wants_decision and ch.has_ruling_cue:
+                boost[idx] += 0.14
 
         # Combined score in [0, 1]
-        combined = 0.55 * cos_scores + 0.45 * bm25_norm + boost
+        combined = (0.55 * cos_scores + 0.45 * bm25_norm) * len_factor + boost
         # Zero out chunks with zero lexical overlap
         zero_mask = (cos_scores <= 1e-6) & (bm25_scores <= 1e-6)
         combined[zero_mask] = 0.0

@@ -55,9 +55,10 @@ Legal judgments are lengthy, structurally dense, and filled with statutory citat
 | **Execution 4 (Stage C)** | Pre-Ruling (`Facts + Statutes + Cited + Temporal k-NN`) | 58.09 | 58.12 | 57.99 | 57.86 |
 
 - **Section & prompt audit (`n = 4,770`):** `85.7%` (`4,086`) contain `Ruling by Present Court (Decision)` and `92.9%` (`4,432`) contain `Conclusion` (traced directly to NyayaRAG Table 2's summarization prompt).
-- **Leak-control & sentence masking:** `B0 summary only` `73.61%`, `B1-M1` (ruling+conclusion removed) `59.96%`, `B1-M2` (facts+issues+statute+sections) `59.45%`, `B1-M3` (sentence-level outcome masked) `58.95%` (aligning with `Stage C` `58.09%`; `C0` facts-only `56.75%`, `C1` facts+sections `57.36%`, `C2` facts+sections+cited `56.48%`).
-- **Controlled GPU re-run on masked `M3` inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Re-running prompted 4-bit `Llama-3.1-8B-Instruct` on `M3` drops accuracy to **`50.94%`** (`35.40%` macro-F1, `1.92%` Class-1 recall), and Stage A calibration on those masked LLM outputs reaches **`55.20%`** (`-13.00 pp` vs. unmasked Stage A `68.20%`).
-- **Robustness & revision checks (`verify_and_revise.py`):** Group-aware CV keeping `cos >= 0.90` near-duplicates together (`B1 = 73.33%`, `B2 = 72.29%`, `C = 58.13%`), 5-seed CV (`B1 = 73.29 ± 0.34%`, `B2 = 72.05 ± 0.30%`, `C = 57.48 ± 0.51%`), 5×3 nested CV (`B1 = 73.61%`, `B2 = 72.91%`, `C = 58.34%`), chronological hold-out (`train <= 2008`, `test > 2008`, `n = 816`: `B1 = 73.53%`, `B2 = 74.75%`, `C = 51.59%`), and `|B2 (main) - B2 (block runner)| = 0.000 pp`.
+- **Zero-learning & neural leakage confirmation (`reviewer_experiments.py`, `kaggle_inlegalbert_eval.py`):** On unmasked summaries, a deterministic keyword rule reaches **`67.61%`** (dropping to the majority floor **`50.84%`** on `M3` masked inputs), linear probes drop from **`73.75%`** to **`58.99%`** (`B1-M3`, `p_Holm = 7.4e-14`; matched-length truncation stays at `64.63%`), and fine-tuned **`InLegalBERT`** (5-fold CV, 512 tokens) drops **`-20.08 pp`** from **`77.17%`** (AUROC `0.8528`) to **`57.09%`** (`M3`, AUROC `0.6031`) and **`55.74%`** (`facts`, AUROC `0.5738`).
+- **Dual-annotator human mask audit (`E8`, `n = 150`):** `100.0%` inter-annotator agreement (**Cohen's κ = 1.00**), confirming only `1.33%` (`2/150`) residual decision leakage after `M3` masking.
+- **Controlled GPU re-run on masked `M3` inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Re-running prompted 4-bit `Llama-3.1-8B-Instruct` on `M3` drops accuracy to **`50.94%`** (`35.40%` macro-F1, `1.92%` Class-1 recall), and Stage A-M calibration reaches **`55.05%`** (converged LR; `55.20%` baseline solver, `-12.92 pp` vs. unmasked Stage A).
+- **Robustness & chronological shift (`verify_and_revise.py`, `reviewer_experiments.py`):** Group-aware CV for near-duplicates (cosine `>= 0.90` and 5-shingle Jaccard `>= 0.80`), `5×5` repeated CV with Nadeau–Bengio corrected tests (`df = 24`, Holm), `5×3` nested CV, and strict chronological split (`train <= 2005`, `test >= 2013`, `n = 559`: `B1 = 74.42%`, `B2_std = 78.18%`, `B1-M3 = 54.92%`, `C = 50.98%`).
 
 ---
 
@@ -103,7 +104,24 @@ LawLens/
 
 ---
 
-## Getting Started (Reproducing Experiments)
+## Quick Start: Running the LawLens Web Application (`app/`)
+
+1. **Install dependencies from the repository root:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Start the FastAPI server:**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+3. **Open `http://127.0.0.1:8000`** in your browser:
+   - Click **Load Sample SCI Judgment** (or upload any legal PDF).
+   - Ask questions and click any **`[Page X, ¶Y]`** citation badge to highlight the exact paragraph in the split-screen PDF viewer.
+   - Optionally configure a free **Gemini** or **Groq** API key in **Settings** (or run 100% offline in Local Extractive Grounded mode).
+
+---
+
+## Getting Started (Reproducing Research Experiments)
 
 1. **Navigate to the reproduction workspace and install dependencies:**
    ```bash

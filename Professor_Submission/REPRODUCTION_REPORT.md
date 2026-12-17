@@ -1,7 +1,7 @@
 ﻿# NyayaRAG Reproduction Report & Proposed Methodology Results (>63% Accuracy Achieved)
 
 **Reference Paper:** *NyayaRAG: Realistic Legal Judgment Prediction with RAG under the Indian Common Law System* (Nigam et al., IJCNLP-AACL 2025 / [arXiv:2508.00709](https://arxiv.org/abs/2508.00709))  
-**Repository:** `c:\Users\manas\Desktop\NyayaRAG`  
+**Repository:** [LawLens / NyayaRAG_Reproduction](../NyayaRAG_Reproduction/)  
 **Evaluation Script:** [run_methodology.py](../NyayaRAG_Reproduction/run_methodology.py)  
 **Target Threshold:** Judgment Prediction Accuracy **> 63.00%** (**Achieved: 68.20% – 73.73%**)
 
