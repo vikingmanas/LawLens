@@ -66,8 +66,16 @@ Legal judgments are lengthy, structurally dense, and filled with statutory citat
 ```text
 LawLens/
 ├── README.md                        # Project overview (this file)
-├── .gitignore                       # Ignores virtualenvs, HF cache, *.zip, and __pycache__
-├── requirements.txt                 # Shared Python dependencies
+├── .gitignore                       # Ignores virtualenvs, .env, HF cache, *.zip, and __pycache__
+├── requirements.txt                 # Shared Python dependencies (app + research)
+├── lawlens_app/                     # Working Source-Grounded Legal PDF Q&A Web App (FastAPI + PDF.js)
+│   ├── README.md                    # App quick-start & API configuration
+│   ├── main.py                      # FastAPI backend (/api/upload, /api/load-sample, /api/ask)
+│   ├── pdf_processor.py             # PyMuPDF page/paragraph chunking + statute & M3 cue audit
+│   ├── retriever.py                 # Hybrid TF-IDF cosine + BM25 + statute-boost retriever
+│   ├── llm_engine.py                # Strict citation-grounded Gemini / Groq / Local fallback engine
+│   ├── sample_pdf.py                # 1-click sample Supreme Court judgment PDF generator
+│   └── static/                      # Split-screen PDF viewer + clickable [Page X, ¶Y] UI
 ├── docs/
 │   └── PROJECT_PROGRESS_AND_ACHIEVEMENTS.md  # Full Phase 1–5 progress, metrics & roadmap
 ├── Professor_Submission/            # Consolidated submission bundle for faculty review
@@ -84,6 +92,7 @@ LawLens/
     ├── verify_and_revise.py         # Full table verification, M3 masking, near-dup & 5x3 nested CV
     ├── reviewer_experiments.py      # E1-E7, E14-E15 audit (keyword rule, ECE/Brier, Nadeau-Bengio, length control)
     ├── kaggle_masked_llm_eval.py    # GPU re-run of Llama-3.1-8B-Instruct on masked inputs
+    ├── kaggle_inlegalbert_eval.py   # 5-fold InLegalBERT neural leakage benchmark (E9)
     ├── split_data.py                # Dataset chunking utility
     ├── code/                        # Upstream NyayaRAG inference & summarization scripts
     ├── CSVS/                        # Baseline CaseText Only predictions (results_chunk_1..4.csv)

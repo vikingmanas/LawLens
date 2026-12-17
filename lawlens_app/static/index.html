@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LawLens — Source-Grounded Legal PDF Q&amp;A</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">LL</div>
+      <div>
+        <h1>LawLens</h1>
+        <span class="subtitle">Source-Grounded Legal PDF Q&amp;A &amp; Leakage Audit</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="btn btn-primary upload-label">
+        <input type="file" id="pdfInput" accept=".pdf" hidden />
+        Upload Legal PDF
+      </label>
+      <button id="loadSampleBtn" class="btn btn-secondary">Load Sample SCI Judgment</button>
+      <button id="settingsBtn" class="btn btn-ghost" title="Configure Gemini / Groq API or Local Mode">
+        Settings (<span id="providerBadge">Local</span>)
+      </button>
+    </div>
+  </header>
+
+  <section id="statsBar" class="stats-bar hidden">
+    <div class="stat-pill"><strong id="docTitle">—</strong></div>
+    <div class="stat-pill">Pages: <strong id="statPages">0</strong></div>
+    <div class="stat-pill">Paragraphs: <strong id="statParas">0</strong></div>
+    <div class="stat-pill">Words: <strong id="statWords">0</strong></div>
+    <div class="stat-pill">Statutes: <strong id="statStatutes">0</strong></div>
+    <div class="stat-pill stat-warn" title="Paragraphs containing post-ruling decision language (NyayaRAG M3 audit)">
+      Decision Cues: <strong id="statCues">0</strong>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- LEFT PANE: PDF + PARAGRAPH INSPECTOR -->
+    <section class="pane left-pane">
+      <div class="pane-header">
+        <div class="tab-group">
+          <button class="tab-btn active" data-left-tab="pdf">PDF Viewer</button>
+          <button class="tab-btn" data-left-tab="paragraphs">Indexed Paragraphs</button>
+        </div>
+        <div id="pdfControls" class="pdf-controls hidden">
+          <button id="prevPageBtn" class="btn-icon" title="Previous Page">&larr;</button>
+          <span id="pageIndicator">Page 1 / 1</span>
+          <button id="nextPageBtn" class="btn-icon" title="Next Page">&rarr;</button>
+        </div>
+      </div>
+
+      <div id="leftEmpty" class="empty-state">
+        <div class="empty-icon">&#9878;</div>
+        <h2>Upload a Legal Document to Begin</h2>
+        <p>
+          LawLens splits your PDF into page- and paragraph-indexed chunks so every answer is
+          strictly grounded in the uploaded record with clickable <code>[Page X, &para;Y]</code> citations.
+        </p>
+        <div class="empty-actions">
+          <button id="emptySampleBtn" class="btn btn-primary">Try Sample Supreme Court Judgment</button>
+        </div>
+      </div>
+
+      <div id="pdfViewPane" class="pane-body hidden">
+        <div id="activeCitationBanner" class="citation-banner hidden"></div>
+        <div class="canvas-wrap">
+          <canvas id="pdfCanvas"></canvas>
+          <div id="highlightBox" class="highlight-box hidden"></div>
+        </div>
+      </div>
+
+      <div id="paragraphsViewPane" class="pane-body hidden">
+        <div id="paragraphsList" class="paragraphs-list"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Q&A CHAT + LEGAL AUDIT -->
+    <section class="pane right-pane">
+      <div class="pane-header">
+        <div class="tab-group">
+          <button class="tab-btn active" data-right-tab="chat">Source-Grounded Q&amp;A</button>
+          <button class="tab-btn" data-right-tab="audit">Legal &amp; Leakage Audit</button>
+        </div>
+        <span class="badge-guard">Zero-Hallucination Guard ON</span>
+      </div>
+
+      <div id="chatTab" class="chat-container">
+        <div id="chatMessages" class="chat-messages">
+          <div class="msg msg-system">
+            <div class="msg-body">
+              Upload any court judgment, contract, or legal PDF (or click <strong>Load Sample SCI Judgment</strong>) and ask a question.
+              Click any <code>[Page X, &para;Y]</code> citation badge to jump directly to the exact source paragraph.
+            </div>
+          </div>
+        </div>
+
+        <div id="quickPrompts" class="quick-prompts hidden">
+          <button class="chip">What are the key facts of this case?</button>
+          <button class="chip">Which statutory sections are cited?</button>
+          <button class="chip">Why was the Section 65B(4) certificate rejected?</button>
+          <button class="chip">What was the final decision of the Court?</button>
+        </div>
+
+        <form id="askForm" class="chat-input-bar">
+          <input
+            type="text"
+            id="questionInput"
+            placeholder="Ask a question grounded in the uploaded PDF..."
+            disabled
+            autocomplete="off"
+          />
+          <button type="submit" id="askBtn" class="btn btn-primary" disabled>Ask</button>
+        </form>
+      </div>
+
+      <div id="auditTab" class="pane-body hidden">
+        <div class="audit-section">
+          <h3>Detected Indian Statutes &amp; Provisions</h3>
+          <p class="muted">Automatically extracted across all paragraphs of the uploaded PDF.</p>
+          <div id="auditStatutes" class="tag-cloud">Upload a PDF to inspect statutes.</div>
+        </div>
+        <div class="audit-section">
+          <h3>Decision-Text / Outcome-Cue Audit (NyayaRAG M3 Rules)</h3>
+          <p class="muted">
+            Flags paragraphs containing post-ruling verdict phrases (e.g., <em>appeal dismissed</em>,
+            <em>set aside</em>, <em>upheld</em>). Click any flagged paragraph to inspect it in the document.
+          </p>
+          <div id="auditCues" class="audit-cues-list">Upload a PDF to run the decision-cue audit.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>LLM Grounding Provider</h3>
+        <button id="closeSettingsBtn" class="btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Provider Mode</span>
+          <select id="providerSelect">
+            <option value="local">Local Extractive Grounded (Free, 100% Offline)</option>
+            <option value="gemini">Google Gemini API (gemini-2.0-flash)</option>
+            <option value="groq">Groq API (llama-3.3-70b-versatile)</option>
+          </select>
+        </label>
+        <label class="field" id="apiKeyField">
+          <span>API Key (stored only in your browser)</span>
+          <input type="password" id="apiKeyInput" placeholder="Paste Gemini or Groq API key..." />
+        </label>
+        <p class="muted small">
+          If an API key is blank or fails, LawLens automatically falls back to Local Extractive Grounded mode
+          so answers remain strictly cited and never hallucinate.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -4,3 +4,8 @@ torch
 tqdm
 huggingface_hub
 python-docx
+fastapi
+uvicorn
+pymupdf
+python-multipart
+httpx
