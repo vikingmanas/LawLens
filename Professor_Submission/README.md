@@ -42,5 +42,7 @@
 | [masked_llama31_m3_predictions_summary.json](masked_llama31_m3_predictions_summary.json) | Masked prompted LLM metrics (`50.94%` raw strict+NA→0; `55.20%` after Stage A calibration) |
 | [reviewer_experiments.json](reviewer_experiments.json) | Full `E1–E8`, `E14–E15` verification suite (label-space proof, zero-learning keyword rules, Brier/ECE/AUROC + Platt, 5×5 Nadeau–Bengio + Holm, strict `<` chronological split, Jaccard `>=0.80` duplicates, length control, `E8` human mask validation, and case-type/decade error analysis) |
 | [e8_masking_audit_sample_150_annotated.csv](e8_masking_audit_sample_150_annotated.csv) | Completed 150-case dual-annotator `M3` masking audit (`1.33%` residual leak, `100.0%` agreement, $\kappa = 1.00$) |
+| [inlegalbert_e9_summary.json](inlegalbert_e9_summary.json) | `E9` 5-fold CV `InLegalBERT` metrics (`unmasked = 77.17%`, `m3 = 57.09%`, `facts = 55.74%`, plus Brier/ECE-15/AUROC) |
+| [inlegalbert_e9_predictions.csv](inlegalbert_e9_predictions.csv) | Out-of-fold probabilities for `InLegalBERT` across `unmasked`, `m3`, and `facts` (`n = 4,770`) |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

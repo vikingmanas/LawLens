@@ -103,6 +103,7 @@ Implemented in `run_methodology.py` under strict **5-fold Stratified Cross-Valid
   - `E6` 5-word shingle Jaccard `>= 0.80`: `5` pairs (`3` clusters, `7` cases); grouped CV `B1 = 73.14%`, `C = 57.65%`.
   - `E7` Facts cue audit & length control: `1,035 / 4,770` (`21.7%`) `facts` contain outcome cues (removing them leaves `Stage C = 57.63%`); matched-length random span truncation (`134.9` mean words) retains **64.63%** vs. **57.76%** (`B0-M3`).
   - `E14`/`E15` Decade acceptance shift (`35.9%` in 1960s to `66.6%` in 2020s), clean B2 ablation (`B2_std minus case` in both classifier & $k$-NN = **67.82%**), and 150-case human validation (`e8_masking_audit_sample_150_annotated.csv`: `1.33%` residual leak = `2/150` cases `2023_163` & `1996_788`, `100.0%` agreement, Cohen's $\kappa = 1.00$).
+  - `E9` `InLegalBERT` 5-fold CV (`kaggle_inlegalbert_eval.py`, `512` tokens, `3` epochs): `unmasked = 77.17%` (`AUROC 0.8528`, `Brier 0.1580`), `m3 = 57.09%` (`-20.08 pp`, `AUROC 0.6031`), `facts = 55.74%` (`AUROC 0.5738`).
 - **Feature-Block Ablations on Stage B2 (`72.54%` Acc):**
   - `B2 minus case`: `69.69%` (largest drop, `-2.85` pp)
   - `B2 minus llm`: `71.97%`
