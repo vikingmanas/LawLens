@@ -28,9 +28,13 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import gc
 import glob
 import json
 import os
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import re
 import urllib.request
 import zipfile
@@ -386,7 +390,7 @@ def main() -> None:
     )
     ap.add_argument("--input-mode", choices=["unmasked", "m3"], default="unmasked")
     ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
-    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--max-new-tokens", type=int, default=96)
     ap.add_argument("--max-input-tokens", type=int, default=2560)
     ap.add_argument("--start", type=int, default=0)
@@ -402,10 +406,13 @@ def main() -> None:
     os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
 
     if args.merge:
-        parts = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in args.merge]
+        df_order = load_binary_dataset(Path("data"))[["document_id"]].copy()
+        df_order["_ord"] = np.arange(len(df_order))
+        parts = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in args.merge if os.path.exists(p)]
         merged = pd.concat(parts, ignore_index=True).drop_duplicates(subset=["document_id"], keep="first")
+        merged = merged.merge(df_order, on="document_id", how="left").sort_values("_ord").drop(columns=["_ord"])
         merged.to_csv(out_csv, index=False)
-        print(f"Merged {len(args.merge)} part files -> {out_csv} ({len(merged)} unique rows)")
+        print(f"Merged {len(parts)} part files -> {out_csv} ({len(merged)} unique rows)")
         evaluate_predictions(out_csv, args.config, args.input_mode)
         return
 
@@ -435,11 +442,16 @@ def main() -> None:
         done_ids = set(prev["document_id"])
         print(f"Resuming from {out_csv}: {len(done_ids)} cases already completed.")
 
-    todo = subset[~subset["document_id"].isin(done_ids)].reset_index(drop=True)
+    todo = subset[~subset["document_id"].isin(done_ids)].copy().reset_index(drop=True)
     if len(todo) == 0:
         print("All cases in slice already completed.")
         evaluate_predictions(out_csv, args.config, args.input_mode)
         return
+
+    # Pre-build prompts and sort by length to minimize left-padding waste & VRAM spikes
+    todo["_prompt"] = [build_prompt(args.config, row, args.input_mode) for _, row in todo.iterrows()]
+    todo["_plen"] = todo["_prompt"].str.len()
+    todo = todo.sort_values("_plen").reset_index(drop=True)
 
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
@@ -447,13 +459,58 @@ def main() -> None:
     compute_dtype = torch.bfloat16 if major >= 8 else torch.float16
     dev_map = {"": 0} if torch.cuda.is_available() else "auto"
 
-    qcfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=compute_dtype)
+    qcfg = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=compute_dtype,
+    )
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    model = AutoModelForCausalLM.from_pretrained(args.model, device_map=dev_map, quantization_config=qcfg)
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model,
+        device_map=dev_map,
+        quantization_config=qcfg,
+        low_cpu_mem_usage=True,
+    )
     model.eval()
+
+    def generate_oom_safe(prompts_list: list[str]) -> list[str]:
+        """Generate batch; on CUDA OOM automatically clear cache and bisect down to batch=1."""
+        try:
+            enc = tokenizer(
+                prompts_list,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+                max_length=args.max_input_tokens,
+            ).to(model.device)
+            in_len = enc["input_ids"].shape[1]
+            with torch.inference_mode():
+                out_ids = model.generate(
+                    **enc,
+                    max_new_tokens=args.max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=tokenizer.eos_token_id,
+                    use_cache=True,
+                )
+            gen_ids = out_ids[:, in_len:]
+            decoded = tokenizer.batch_decode(
+                gen_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            )
+            del enc, out_ids, gen_ids
+            return decoded
+        except RuntimeError as exc:
+            if "out of memory" not in str(exc).lower() or len(prompts_list) <= 1:
+                raise
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            mid = max(1, len(prompts_list) // 2)
+            print(f"[OOM-Guard] Bisecting batch {len(prompts_list)} -> {mid} + {len(prompts_list) - mid}", flush=True)
+            return generate_oom_safe(prompts_list[:mid]) + generate_oom_safe(prompts_list[mid:])
 
     write_header = not os.path.exists(out_csv)
     with open(out_csv, "a", newline="", encoding="utf-8") as f:
@@ -463,30 +520,13 @@ def main() -> None:
 
         for i in tqdm(range(0, len(todo), args.batch_size), desc=f"E10 {args.config} ({args.input_mode})"):
             batch = todo.iloc[i : i + args.batch_size]
-            prompts = [build_prompt(args.config, row, args.input_mode) for _, row in batch.iterrows()]
-            enc = tokenizer(
-                prompts,
-                return_tensors="pt",
-                padding=True,
-                truncation=True,
-                max_length=args.max_input_tokens,
-            ).to(model.device)
-            in_len = enc["input_ids"].shape[1]
-            with torch.no_grad():
-                out_ids = model.generate(
-                    **enc,
-                    max_new_tokens=args.max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=tokenizer.eos_token_id,
-                )
-            gen_ids = out_ids[:, in_len:]
-            decoded = tokenizer.batch_decode(
-                gen_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False
-            )
+            decoded = generate_oom_safe(batch["_prompt"].tolist())
 
             for (_, row), pred_txt in zip(batch.iterrows(), decoded):
                 writer.writerow([row["document_id"], row["y_raw"], args.config, args.input_mode, pred_txt])
             f.flush()
+            if (i // max(1, args.batch_size)) % 25 == 0 and torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
     evaluate_predictions(out_csv, args.config, args.input_mode)
 
