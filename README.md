@@ -98,6 +98,7 @@ LawLens/
     ├── reviewer_experiments.py      # E1-E7, E14-E15 audit (keyword rule, ECE/Brier, Nadeau-Bengio, length control)
     ├── e13_generalization_audit.py  # E13 3-class (4,962), multi-doc (4,930) & external PredEx (2,801) audit
     ├── kaggle_masked_llm_eval.py    # GPU re-run of Llama-3.1-8B-Instruct on masked inputs
+    ├── kaggle_e10_eval.py           # E10 fixed-code GPU re-run of remaining 3 NyayaRAG prompt configs
     ├── kaggle_inlegalbert_eval.py   # 5-fold InLegalBERT neural leakage benchmark (E9)
     ├── split_data.py                # Dataset chunking utility
     ├── code/                        # Upstream NyayaRAG inference & summarization scripts
