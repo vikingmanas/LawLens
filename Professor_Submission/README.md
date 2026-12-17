@@ -45,6 +45,7 @@
 | [e8_masking_audit_sample_150_annotated.csv](e8_masking_audit_sample_150_annotated.csv) | Completed 150-case dual-annotator `M3` masking audit (`1.33%` residual leak, `100.0%` agreement, $\kappa = 1.00$) |
 | [inlegalbert_e9_summary.json](inlegalbert_e9_summary.json) | `E9` 5-fold CV `InLegalBERT` metrics (`unmasked = 77.17%`, `m3 = 57.09%`, `facts = 55.74%`, plus Brier/ECE-15/AUROC) |
 | [inlegalbert_e9_predictions.csv](inlegalbert_e9_predictions.csv) | Out-of-fold probabilities for `InLegalBERT` across `unmasked`, `m3`, and `facts` (`n = 4,770`) |
+| [e13_generalization_audit.json](e13_generalization_audit.json) | `E13` generalization & external replication (`14/15` paper experiments): 3-class `n = 4,962` (`71.20% → 55.22%`, `-15.98 pp`), multi-document `n = 4,930` section audit (`83.94%` Ruling, `91.44%` Conclusion), and external `PredEx` `n = 2,801` contrast (`60.37%` expert pre-ruling ceiling) |
 | [lawlens_app_evaluation.json](lawlens_app_evaluation.json) | Objective 5 evaluation of the `LawLens` PDF Q&A app (12-question direct/paraphrased/unanswerable suite): `Hit@1 = 87.5%`, `Hit@3 = 100.0%`, `MRR = 0.9375`; `100.0%` Grounded Answer Rate, `100.0%` Citation Presence, `100.0%` Citation Validity, and `100.0%` Unanswerable Refusal Rate in both `local` and live `groq (openai/gpt-oss-120b)` modes |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

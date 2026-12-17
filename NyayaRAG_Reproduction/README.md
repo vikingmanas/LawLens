@@ -12,6 +12,7 @@ Self-contained reproduction and methodological extension of **NyayaRAG** (*Nigam
 | [kaggle_masked_llm_eval.py](kaggle_masked_llm_eval.py) | GPU script for Kaggle/Colab to re-run `Llama-3.1-8B-Instruct` on masked pre-ruling summaries (`M2`/`M3`) |
 | [kaggle_inlegalbert_eval.py](kaggle_inlegalbert_eval.py) | GPU script for Kaggle/Colab to fine-tune `law-ai/InLegalBERT` (5-fold CV) on `unmasked`, `m3`, and `facts` (`E9`) |
 | [reviewer_experiments.py](reviewer_experiments.py) | Runs `E1–E7`, `E14–E15` reviewer verification suite (label-space check, keyword rules, Brier/ECE/AUROC, 5×5 Nadeau–Bengio + Holm, strict `<` split, Jaccard duplicates, length control, error analysis) and exports `e8_masking_audit_sample_150.csv` |
+| [e13_generalization_audit.py](e13_generalization_audit.py) | Runs `E13` generalization & external replication: 3-class `n = 4,962` (`E13-A`), multi-document `n = 4,930` section audit (`E13-B`), and external `L-NLProc/PredEx` `n = 2,801` contrast (`E13-C`) |
 | [split_data.py](split_data.py) | Splits `SCI_56k_single_5k_summarised.json` into 4 chunks |
 | [code/](code/) | Upstream NyayaRAG inference and summarization scripts |
 | [CSVS/](CSVS/) | Baseline `CaseText Only` chunked inference predictions (`results_chunk_1..4.csv`) |

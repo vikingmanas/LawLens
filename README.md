@@ -59,6 +59,7 @@ Legal judgments are lengthy, structurally dense, and filled with statutory citat
 - **Dual-annotator human mask audit (`E8`, `n = 150`):** `100.0%` inter-annotator agreement (**Cohen's κ = 1.00**), confirming only `1.33%` (`2/150`) residual decision leakage after `M3` masking.
 - **Controlled GPU re-run on masked `M3` inputs (`kaggle_masked_llm_eval.py`, `n = 4,770`):** Re-running prompted 4-bit `Llama-3.1-8B-Instruct` on `M3` drops accuracy to **`50.94%`** (`35.40%` macro-F1, `1.92%` Class-1 recall), and Stage A-M calibration reaches **`55.05%`** (converged LR; `55.20%` baseline solver, `-12.92 pp` vs. unmasked Stage A).
 - **Robustness & chronological shift (`verify_and_revise.py`, `reviewer_experiments.py`):** Group-aware CV for near-duplicates (cosine `>= 0.90` and 5-shingle Jaccard `>= 0.80`), `5×5` repeated CV with Nadeau–Bengio corrected tests (`df = 24`, Holm), `5×3` nested CV, and strict chronological split (`train <= 2005`, `test >= 2013`, `n = 559`: `B1 = 74.42%`, `B2_std = 78.18%`, `B1-M3 = 54.92%`, `C = 50.98%`).
+- **Generalization & external replication (`e13_generalization_audit.py`, `E13`):** 3-class `n = 4,962` drops **`-15.98 pp`** (`71.20% → 55.22%`; keyword `64.99% → 48.87%`); NyayaRAG multi-document partition (`n = 4,930`) exhibits **`83.94%`** *Ruling* and **`91.44%`** *Conclusion* leakage; and external expert-segmented **PredEx** (`n = 2,801`) converges at **`60.37%`** (`AUROC 0.644`), matching NyayaRAG's masked/pre-ruling ceiling.
 
 ---
 
@@ -95,6 +96,7 @@ LawLens/
     ├── extra_experiments.py         # Audit, leak-control masking, pre-ruling ablations & chronological split
     ├── verify_and_revise.py         # Full table verification, M3 masking, near-dup & 5x3 nested CV
     ├── reviewer_experiments.py      # E1-E7, E14-E15 audit (keyword rule, ECE/Brier, Nadeau-Bengio, length control)
+    ├── e13_generalization_audit.py  # E13 3-class (4,962), multi-doc (4,930) & external PredEx (2,801) audit
     ├── kaggle_masked_llm_eval.py    # GPU re-run of Llama-3.1-8B-Instruct on masked inputs
     ├── kaggle_inlegalbert_eval.py   # 5-fold InLegalBERT neural leakage benchmark (E9)
     ├── split_data.py                # Dataset chunking utility
