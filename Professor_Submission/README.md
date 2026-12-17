@@ -40,6 +40,7 @@
 | [revision_experiments.json](revision_experiments.json) | Sentence-level masking (`B0-M3`, `B1-M3`), near-duplicate group-aware CV (`cos >= 0.90`), 5-seed stability (`42–46`), and 5×3 nested CV |
 | [masked_llama31_m3_predictions.csv](masked_llama31_m3_predictions.csv) | Full Kaggle GPU re-run of prompted `Llama-3.1-8B-Instruct` on `M3` masked inputs (`n = 4,770`) |
 | [masked_llama31_m3_predictions_summary.json](masked_llama31_m3_predictions_summary.json) | Masked prompted LLM metrics (`50.94%` raw strict+NA→0; `55.20%` after Stage A calibration) |
-| [reviewer_experiments.json](reviewer_experiments.json) | Full `E1–E7`, `E14–E15` verification suite (label-space proof, zero-learning keyword rules, Brier/ECE/AUROC + Platt, 5×5 Nadeau–Bengio + Holm, strict `<` chronological split, Jaccard `>=0.80` duplicates, length control, and case-type/decade error analysis) |
+| [reviewer_experiments.json](reviewer_experiments.json) | Full `E1–E8`, `E14–E15` verification suite (label-space proof, zero-learning keyword rules, Brier/ECE/AUROC + Platt, 5×5 Nadeau–Bengio + Holm, strict `<` chronological split, Jaccard `>=0.80` duplicates, length control, `E8` human mask validation, and case-type/decade error analysis) |
+| [e8_masking_audit_sample_150_annotated.csv](e8_masking_audit_sample_150_annotated.csv) | Completed 150-case dual-annotator `M3` masking audit (`1.33%` residual leak, `100.0%` agreement, $\kappa = 1.00$) |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

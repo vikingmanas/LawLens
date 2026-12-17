@@ -1018,5 +1018,17 @@
         "m3_excerpt": "Facts: The case involves the sale of Replenishment Licence (REP licence) and Duty Entitlement Passbook (DEPB) under the Import and Export Policy. The taxing authorities in some of the states subjected the transfer of REP licences and DEPB to sales tax. The imposition of tax was challenged before the respective High Cou"
       }
     ]
+  },
+  "E8_human_mask_validation": {
+    "n_sample": 150,
+    "annotator1_leaks": 2,
+    "annotator2_leaks": 2,
+    "residual_leak_pct": 1.33,
+    "raw_agreement_pct": 100.0,
+    "cohen_kappa": 1.0,
+    "flagged_document_ids": [
+      "2023_163",
+      "1996_788"
+    ]
   }
 }
