@@ -426,6 +426,15 @@ body {
 
 .chat-input-bar input:focus { outline: 2px solid #d97706; border-color: transparent; }
 
+.scope-disclaimer {
+  padding: 5px 14px 7px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
 /* AUDIT TAB */
 .audit-section { margin-bottom: 20px; }
 .audit-section h3 { margin: 0 0 4px; font-size: 0.98rem; }

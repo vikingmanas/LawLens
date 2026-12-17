@@ -12,6 +12,7 @@
 
 | Document | Description |
 |---|---|
+| [Phase1_2_Problem_Identification_and_Literature_Review.docx](Phase1_2_Problem_Identification_and_Literature_Review.docx) | Problem Identification (Phase 1) and Literature Review of 10 legal QA/hallucination/RAG studies (Phase 2) |
 | [Phase3_Methodology.docx](Phase3_Methodology.docx) | Reproduction audit, feature design, leak-free temporal retrieval, and Algorithm 3.1 |
 | [Phase4_Result_Analysis.docx](Phase4_Result_Analysis.docx) | Tables 4.1–4.4 comparing paper baselines, reproduced baseline, and Stages A, B1, B2, C |
 | [Phase5_Conclusion_and_First_Draft.docx](Phase5_Conclusion_and_First_Draft.docx) | Conclusion, project synthesis, and first draft of the paper |
@@ -44,5 +45,6 @@
 | [e8_masking_audit_sample_150_annotated.csv](e8_masking_audit_sample_150_annotated.csv) | Completed 150-case dual-annotator `M3` masking audit (`1.33%` residual leak, `100.0%` agreement, $\kappa = 1.00$) |
 | [inlegalbert_e9_summary.json](inlegalbert_e9_summary.json) | `E9` 5-fold CV `InLegalBERT` metrics (`unmasked = 77.17%`, `m3 = 57.09%`, `facts = 55.74%`, plus Brier/ECE-15/AUROC) |
 | [inlegalbert_e9_predictions.csv](inlegalbert_e9_predictions.csv) | Out-of-fold probabilities for `InLegalBERT` across `unmasked`, `m3`, and `facts` (`n = 4,770`) |
+| [lawlens_app_evaluation.json](lawlens_app_evaluation.json) | Objective 5 evaluation of the `LawLens` PDF Q&A app (12-question direct/paraphrased/unanswerable suite): `Hit@1 = 87.5%`, `Hit@3 = 100.0%`, `MRR = 0.9375`; `100.0%` Grounded Answer Rate, `100.0%` Citation Presence, `100.0%` Citation Validity, and `100.0%` Unanswerable Refusal Rate in both `local` and live `groq (openai/gpt-oss-120b)` modes |
 
 > **Runnable code & datasets:** See [../NyayaRAG_Reproduction/](../NyayaRAG_Reproduction/).

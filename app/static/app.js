@@ -372,7 +372,7 @@ function renderAssistantAnswer(data) {
   // Turn [Page X, ¶Y] into clickable citation buttons
   let htmlAnswer = escapeHtml(data.answer).replace(/\n/g, "<br/>");
   htmlAnswer = htmlAnswer.replace(
-    /\[Page\s+(\d+),\s*(?:¶|&para;|P|Para\.?)\s*(\d+)\]/gi,
+    /[【\[]Page\s+(\d+),\s*(?:¶|&para;|P|Para\.?)\s*(\d+)[】\]]/gi,
     (_, p, para) =>
       `<button type="button" class="cite-btn" data-page="${p}" data-para="${para}">[Page ${p}, &para;${para}]</button>`
   );

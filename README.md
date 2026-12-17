@@ -73,16 +73,19 @@ LawLens/
 │   ├── README.md                    # App quick-start & API configuration
 │   ├── main.py                      # FastAPI backend (/api/upload, /api/load-sample, /api/ask)
 │   ├── pdf_processor.py             # PyMuPDF page/paragraph chunking + statute & M3 cue audit
-│   ├── retriever.py                 # Hybrid TF-IDF cosine + BM25 + statute-boost retriever
-│   ├── llm_engine.py                # Strict citation-grounded Gemini / Groq / Local fallback engine
+│   ├── retriever.py                 # Hybrid TF-IDF cosine + saturating BM25 + legal synonym expansion
+│   ├── llm_engine.py                # Strict citation-grounded Gemini / Groq / Local fallback + refusal guard
 │   ├── sample_pdf.py                # 1-click sample Supreme Court judgment PDF generator
+│   ├── evaluate_lawlens.py          # Objective 5 QA retrieval, citation & refusal evaluation suite
+│   ├── evaluation_results.json      # Verified 12-question benchmark results (Local & live Groq)
 │   └── static/                      # Split-screen PDF viewer + clickable [Page X, ¶Y] UI
 ├── docs/
 │   └── PROJECT_PROGRESS_AND_ACHIEVEMENTS.md  # Full Phase 1–5 progress, metrics & roadmap
 ├── Professor_Submission/            # Consolidated submission bundle for faculty review
 │   ├── README.md                    # Index of all submission deliverables
 │   ├── LawLens_IEEE_Paper.tex       # Clean IEEEtran conference/journal manuscript
-│   ├── *.docx                       # Formal Phase 3–5 Word reports & Algorithm 3.1
+│   ├── Phase1_2_*.docx              # Phase 1 & 2 Problem Identification + Literature Review
+│   ├── Phase3..5_*.docx / Alg*.docx # Formal Phase 3–5 Word reports & Algorithm 3.1
 │   ├── *.md                         # Markdown technical reports & first draft
 │   └── *.json / *.csv               # Verified benchmark, audit & revision result files
 └── NyayaRAG_Reproduction/           # Self-contained research reproduction & experiments
@@ -118,6 +121,11 @@ LawLens/
    - Click **Load Sample SCI Judgment** (or upload any legal PDF).
    - Ask questions and click any **`[Page X, ¶Y]`** citation badge to highlight the exact paragraph in the split-screen PDF viewer.
    - Optionally configure a free **Gemini** or **Groq** API key in **Settings** (or run 100% offline in Local Extractive Grounded mode).
+4. **Run the Objective 5 QA & Citation Evaluation benchmark:**
+   ```bash
+   python -m app.evaluate_lawlens
+   ```
+   Verified results (`app/evaluation_results.json`): `Hit@1 = 87.5%`, `Hit@3 = 100.0%`, `MRR = 0.9375`; `100.0%` Grounded Answer Rate, `100.0%` Citation Presence, `100.0%` Citation Validity, and `100.0%` Unanswerable Refusal Rate in both Local and live Groq (`openai/gpt-oss-120b`) modes.
 
 ---
 

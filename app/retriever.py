@@ -22,6 +22,43 @@ STOPWORDS = {
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 
+# Indian legal semantic synonym groups (handles paraphrased queries — Phase 1 Table 1.1)
+LEGAL_SYNONYMS: List[Tuple[str, ...]] = [
+    ("verdict", "decision", "ruling", "judgment", "outcome", "result", "held", "conclusion", "order"),
+    ("dismissed", "rejected", "upheld", "acquitted", "acquittal", "affirmed", "failed", "lose", "lost"),
+    ("allowed", "accepted", "overturned", "quashed", "reversed", "set", "aside", "win", "won", "succeeded"),
+    ("convicted", "conviction", "guilty", "sentenced", "imprisonment", "punishment", "jail", "prison"),
+    ("appellant", "petitioner", "state", "prosecution", "complainant"),
+    ("respondent", "accused", "defendant", "defense", "defence"),
+    ("electronic", "digital", "server", "computer", "logs", "hard", "drive", "65b"),
+    ("certificate", "certification", "affidavit", "admissibility", "admissible", "inadmissible"),
+    ("forge", "forged", "forgery", "fake", "fraud", "dishonest", "siphoned", "transfer", "vouchers"),
+    ("signature", "signatures", "handwriting", "expert", "specimen"),
+    ("statute", "statutes", "section", "sections", "provision", "provisions", "act", "ipc", "crpc", "article"),
+    ("facts", "background", "allegations", "incident", "fir", "complaint"),
+    ("issue", "issues", "question", "questions", "dispute", "consideration"),
+    ("money", "funds", "crores", "rupees", "fine", "recovery", "financial"),
+    ("custody", "seized", "chain", "evidence", "proof"),
+    ("late", "belated", "delay", "delayed", "contemporaneous", "time"),
+]
+
+_SYN_LOOKUP: Dict[str, List[str]] = {}
+for _grp in LEGAL_SYNONYMS:
+    for _w in _grp:
+        _SYN_LOOKUP[_w] = [x for x in _grp if x != _w]
+
+
+def expand_query_tokens(tokens: List[str]) -> Dict[str, float]:
+    """Return weighted query terms: exact terms=1.0, legal synonyms=0.45."""
+    weights: Dict[str, float] = {}
+    for t in tokens:
+        weights[t] = 1.0
+    for t in tokens:
+        for syn in _SYN_LOOKUP.get(t, []):
+            if syn not in weights:
+                weights[syn] = 0.45
+    return weights
+
 
 def tokenize(text: str) -> List[str]:
     raw = TOKEN_RE.findall(text.lower())
@@ -110,13 +147,20 @@ class HybridLegalIndex:
         if not q_toks:
             return []
 
-        # 1. Cosine similarity on sublinear TF-IDF vectors
+        weighted_terms = expand_query_tokens(q_toks)
+
+        # 1. Cosine similarity on sublinear TF-IDF vectors (exact + legal synonyms)
         q_ngs = Counter(ngrams(q_toks))
         q_vec = np.zeros(len(self.vocab), dtype=np.float32)
         for ng, cnt in q_ngs.items():
             col = self.vocab.get(ng)
             if col is not None:
                 q_vec[col] = (1.0 + math.log(cnt)) * self.idf[col]
+        for syn, w in weighted_terms.items():
+            if w < 1.0:
+                col = self.vocab.get(syn)
+                if col is not None and q_vec[col] == 0.0:
+                    q_vec[col] = w * self.idf[col]
 
         q_norm = float(np.linalg.norm(q_vec))
         if q_norm > 0:
@@ -125,10 +169,10 @@ class HybridLegalIndex:
         else:
             cos_scores = np.zeros(self.n_docs, dtype=np.float32)
 
-        # 2. BM25 score
+        # 2. BM25 score (exact + weighted legal synonyms)
         k1, b = 1.5, 0.75
         bm25_scores = np.zeros(self.n_docs, dtype=np.float32)
-        for term in set(q_toks):
+        for term, term_w in weighted_terms.items():
             idf = self.bm25_idf.get(term, 0.0)
             if idf <= 0:
                 continue
@@ -136,15 +180,15 @@ class HybridLegalIndex:
                 tf = self.doc_tf[idx].get(term, 0)
                 if tf > 0:
                     dl = float(self.doc_lens[idx])
-                    bm25_scores[idx] += idf * (tf * (k1 + 1.0)) / (tf + k1 * (1.0 - b + b * dl / self.avgdl))
+                    bm25_scores[idx] += term_w * idf * (tf * (k1 + 1.0)) / (tf + k1 * (1.0 - b + b * dl / self.avgdl))
 
-        max_bm25 = float(np.max(bm25_scores))
-        bm25_norm = bm25_scores / max_bm25 if max_bm25 > 0 else bm25_scores
+        # Saturating BM25 normalization so a single weak term cannot rescale to 1.0
+        bm25_norm = bm25_scores / (bm25_scores + 3.0)
 
         # 3. Direct statute / section number & decision-intent boosts
         q_low = query.lower()
         q_nums = set(re.findall(r"\b\d+[a-z]?\b", q_low))
-        wants_decision = bool(re.search(r"\b(?:decision|verdict|ruling|conclusion|held|outcome|dismissed|allowed|acquitt)\b", q_low))
+        wants_decision = bool(re.search(r"\b(?:decision|verdict|ruling|conclusion|held|outcome|dismissed|allowed|acquitt|win|won|lose|lost)\b", q_low))
         boost = np.zeros(self.n_docs, dtype=np.float32)
         len_factor = np.ones(self.n_docs, dtype=np.float32)
         for idx, ch in enumerate(self.chunks):

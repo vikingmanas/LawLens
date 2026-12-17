@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 from typing import Dict, List, Optional, Tuple
@@ -9,13 +10,30 @@ from typing import Dict, List, Optional, Tuple
 import httpx
 
 from .pdf_processor import ParagraphChunk
+from .retriever import expand_query_tokens, tokenize
 
 SYSTEM_PROMPT = """You are LawLens, a strictly source-grounded legal research assistant.
 Rules you MUST follow without exception:
 1. Answer ONLY using the numbered source paragraphs provided below. Never use outside legal knowledge, assumptions, or unverified citations.
-2. Every factual or legal claim MUST include an inline citation in the exact format [Page X, ¶Y] matching the provided source headers.
+2. Every factual or legal claim MUST include an inline citation in the exact format [Page X, ¶Y] using ASCII square brackets matching the provided source headers.
 3. If the provided paragraphs do not contain enough information to answer the question, respond clearly: "Not found in the uploaded document." and state what related information (if any) appears.
 4. Keep the answer concise, structured, and faithful to the exact wording of the court record."""
+
+GENERIC_LEGAL_FRAMING = {
+    "court", "supreme", "high", "judgment", "judgement", "order", "ordered", "case",
+    "section", "act", "law", "legal", "mentioned", "stated", "said", "according",
+    "document", "judge", "appeal", "did", "was", "were", "what", "who", "how",
+    "why", "many", "much", "any",
+}
+
+
+def _normalize_citations(text: str) -> str:
+    return (
+        text.replace("\u202f", " ")
+        .replace("\u00a0", " ")
+        .replace("【", "[")
+        .replace("】", "]")
+    )
 
 
 def _build_context(retrieved: List[Tuple[ParagraphChunk, float]]) -> str:
@@ -71,7 +89,7 @@ async def _call_gemini(query: str, context: str, api_key: str, model: str) -> st
     if not candidates:
         raise ValueError("Empty response from Gemini API.")
     parts = candidates[0].get("content", {}).get("parts", [])
-    return "".join(p.get("text", "") for p in parts).strip()
+    return _normalize_citations("".join(p.get("text", "") for p in parts).strip())
 
 
 async def _call_groq(query: str, context: str, api_key: str, model: str) -> str:
@@ -86,12 +104,52 @@ async def _call_groq(query: str, context: str, api_key: str, model: str) -> str:
             {"role": "user", "content": f"SOURCE PARAGRAPHS:\n{context}\n\nQUESTION:\n{query}"},
         ],
     }
+    data = None
     async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(url, headers=headers, json=payload)
-        resp.raise_for_status()
-        data = resp.json()
+        for attempt in range(3):
+            resp = await client.post(url, headers=headers, json=payload)
+            if resp.status_code == 429 and attempt < 2:
+                await asyncio.sleep(3.0 * (attempt + 1))
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            break
     text = data["choices"][0]["message"]["content"].strip()
-    return text.replace("\u202f", " ").replace("\u00a0", " ")
+    return _normalize_citations(text)
+
+
+def _passes_grounding_guard(
+    query: str, retrieved: List[Tuple[ParagraphChunk, float]], min_score: float
+) -> bool:
+    if not retrieved or retrieved[0][1] < min_score:
+        return False
+
+    top_text = " ".join(ch.text for ch, _ in retrieved[:3])
+    top_vocab = set(tokenize(top_text))
+    content_toks = [t for t in tokenize(query) if t not in GENERIC_LEGAL_FRAMING]
+
+    # Check explicit numeric tokens (e.g., "Section 74") against top-3 retrieved text
+    q_nums = re.findall(r"\b\d+[a-z]?\b", query.lower())
+    if q_nums:
+        top_low = top_text.lower()
+        if not any(re.search(rf"\b{re.escape(num)}\b", top_low) for num in q_nums):
+            return False
+
+    if not content_toks:
+        return True
+
+    exact_hits = sum(1 for t in content_toks if t in top_vocab)
+    syn_hits = 0
+    for t in content_toks:
+        if t in top_vocab:
+            continue
+        syns = expand_query_tokens([t])
+        if any(s in top_vocab for s in syns):
+            syn_hits += 1
+
+    if exact_hits == 0 and syn_hits == 0:
+        return False
+    return True
 
 
 async def generate_grounded_answer(
@@ -100,10 +158,10 @@ async def generate_grounded_answer(
     provider: str = "auto",
     api_key: Optional[str] = None,
     model: Optional[str] = None,
-    min_score: float = 0.08,
+    min_score: float = 0.16,
 ) -> Dict:
     """Generate a strictly cited answer or refuse if retrieval confidence is below threshold."""
-    if not retrieved or retrieved[0][1] < min_score:
+    if not _passes_grounding_guard(query, retrieved, min_score=min_score):
         return {
             "answer": (
                 "Not found in the uploaded document. No paragraph met the minimum grounding "
