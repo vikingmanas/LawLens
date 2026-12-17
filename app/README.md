@@ -6,7 +6,7 @@ Source-grounded legal PDF Question-Answering system with split-screen PDF viewin
 - **Page & Paragraph Indexing (`pdf_processor.py`):** Uses PyMuPDF (`fitz`) to extract every paragraph with exact page number, paragraph index, and PDF bounding-box coordinates.
 - **Hybrid Legal Retrieval (`retriever.py`):** Combines sublinear TF-IDF cosine similarity, BM25, and statutory section number boosting.
 - **Strictly Source-Grounded Q&A (`llm_engine.py`):**
-  - Supports **Google Gemini API** (`gemini-2.0-flash`), **Groq API** (`llama-3.3-70b-versatile`), and a zero-API **Local Extractive Grounded** fallback mode.
+  - Supports **Google Gemini API** (`gemini-2.0-flash`), **Groq API** (`openai/gpt-oss-120b`), and a zero-API **Local Extractive Grounded** fallback mode.
   - Enforces a similarity refusal guard (*"Not found in the uploaded document."*) to prevent hallucinations on unsupported queries.
 - **Split-Screen Interactive UI (`static/`):**
   - Left pane renders the actual PDF via PDF.js and draws a highlight box around the exact cited paragraph when any `[Page X, ¶Y]` badge is clicked.

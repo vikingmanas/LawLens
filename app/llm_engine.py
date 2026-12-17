@@ -90,7 +90,8 @@ async def _call_groq(query: str, context: str, api_key: str, model: str) -> str:
         resp = await client.post(url, headers=headers, json=payload)
         resp.raise_for_status()
         data = resp.json()
-    return data["choices"][0]["message"]["content"].strip()
+    text = data["choices"][0]["message"]["content"].strip()
+    return text.replace("\u202f", " ").replace("\u00a0", " ")
 
 
 async def generate_grounded_answer(
@@ -143,9 +144,10 @@ async def generate_grounded_answer(
             warning = f"Gemini API error ({exc.__class__.__name__}); fell back to Local Grounded Mode."
 
     elif effective_provider == "groq" and groq_key:
+        groq_model = model or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
         try:
-            ans = await _call_groq(query, context, groq_key, model or "llama-3.3-70b-versatile")
-            return {"answer": ans, "grounded": True, "provider_used": f"groq ({model or 'llama-3.3-70b-versatile'})", "warning": None}
+            ans = await _call_groq(query, context, groq_key, groq_model)
+            return {"answer": ans, "grounded": True, "provider_used": f"groq ({groq_model})", "warning": None}
         except Exception as exc:
             warning = f"Groq API error ({exc.__class__.__name__}); fell back to Local Grounded Mode."
 
