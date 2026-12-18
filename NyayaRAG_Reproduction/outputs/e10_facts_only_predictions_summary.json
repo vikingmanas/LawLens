@@ -1,0 +1,64 @@
+{
+  "config": "facts_only",
+  "input_mode": "unmasked",
+  "total_evaluated": 4770,
+  "strict_parsed_n": 3871,
+  "malformed_pct": 18.85,
+  "strict_parsed": {
+    "n": 3871,
+    "acc": 53.5,
+    "macro_p": 53.42,
+    "macro_r": 53.41,
+    "macro_f1": 53.39,
+    "r0": 56.82,
+    "r1": 50.0
+  },
+  "strict_na0": {
+    "n": 4770,
+    "acc": 52.6,
+    "macro_p": 52.55,
+    "macro_r": 52.39,
+    "macro_f1": 51.77,
+    "r0": 64.62,
+    "r1": 40.17
+  },
+  "recovered": {
+    "n": 4770,
+    "acc": 53.08,
+    "macro_p": 53.04,
+    "macro_r": 53.03,
+    "macro_f1": 53.01,
+    "r0": 56.12,
+    "r1": 49.94
+  },
+  "original_script_audit": {
+    "1.CaseText_only/inference_single.py": {
+      "ast_parses": true,
+      "uses_char_slice_len_prompt": true,
+      "uses_sampling_do_sample_true": false,
+      "append_mode_duplicate_header": true
+    },
+    "2.CaseText_Statutes/inference_single.py": {
+      "ast_parses": false,
+      "syntax_error_line": 145,
+      "syntax_error_msg": "invalid syntax"
+    },
+    "5.CaseText_Statutes_Precedents/inference_single.py": {
+      "ast_parses": true,
+      "uses_char_slice_len_prompt": true,
+      "uses_sampling_do_sample_true": true,
+      "append_mode_duplicate_header": true
+    },
+    "6.Facts/inference_single.py": {
+      "ast_parses": true,
+      "uses_char_slice_len_prompt": true,
+      "uses_sampling_do_sample_true": true,
+      "append_mode_duplicate_header": true
+    },
+    "4.CaseText_Previous_Similar_Cases/inference_mult.py": {
+      "ast_parses": false,
+      "syntax_error_line": 1,
+      "syntax_error_msg": "invalid syntax"
+    }
+  }
+}

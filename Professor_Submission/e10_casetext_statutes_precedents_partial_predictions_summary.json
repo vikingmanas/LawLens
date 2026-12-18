@@ -1,0 +1,35 @@
+{
+  "config": "casetext_statutes_precedents",
+  "input_mode": "unmasked",
+  "total_evaluated": 2082,
+  "strict_parsed_n": 1471,
+  "malformed_pct": 29.35,
+  "strict_parsed": {
+    "n": 1471,
+    "acc": 63.29,
+    "macro_p": 64.31,
+    "macro_r": 63.56,
+    "macro_f1": 62.89,
+    "r0": 51.73,
+    "r1": 75.38
+  },
+  "strict_na0": {
+    "n": 2082,
+    "acc": 60.09,
+    "macro_p": 60.06,
+    "macro_r": 59.9,
+    "macro_f1": 59.83,
+    "r0": 66.14,
+    "r1": 53.66
+  },
+  "recovered": {
+    "n": 2082,
+    "acc": 63.98,
+    "macro_p": 64.86,
+    "macro_r": 64.29,
+    "macro_f1": 63.72,
+    "r0": 53.92,
+    "r1": 74.65
+  },
+  "original_script_audit": {}
+}
