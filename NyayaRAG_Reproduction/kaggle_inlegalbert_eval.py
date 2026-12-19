@@ -146,6 +146,7 @@ def run_regime(
     batch_size: int,
     lr: float,
     max_len: int,
+    seed: int = SEED,
 ) -> tuple[dict, np.ndarray]:
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
@@ -167,9 +168,9 @@ def run_regime(
     oof_probs = np.zeros(len(y), dtype=np.float32)
     fold_accs = []
 
-    for fold_idx, (tr, va) in enumerate(stratified_kfold_indices(y, k=5, seed=SEED), 1):
-        torch.manual_seed(SEED + fold_idx)
-        np.random.seed(SEED + fold_idx)
+    for fold_idx, (tr, va) in enumerate(stratified_kfold_indices(y, k=5, seed=seed), 1):
+        torch.manual_seed(seed * 100 + fold_idx)
+        np.random.seed(seed * 100 + fold_idx)
 
         model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2).to(device)
         tr_loader = DataLoader(TextDataset([texts[i] for i in tr], y[tr]), batch_size=batch_size, shuffle=True, collate_fn=collate_fn)
@@ -227,6 +228,7 @@ def main():
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--seeds", nargs="+", type=int, default=[42], help="One or more CV seeds (e.g. --seeds 42 43 44)")
     ap.add_argument("--out-dir", default="outputs")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -256,14 +258,36 @@ def main():
     summary = {}
     pred_df = pd.DataFrame({"document_id": df_bin["document_id"], "y_true": y})
     for rname, texts in corpus.items():
-        print(f"\n=== Fine-tuning {args.model} on regime: {rname} ===", flush=True)
-        m, probs = run_regime(rname, texts, y, args.model, args.epochs, args.batch_size, args.lr, args.max_len)
-        summary[rname] = m
-        pred_df[f"prob_{rname}"] = probs
-        print(f"  => {rname}: Acc={m['acc']}%, Macro-F1={m['macro_f1']}%, Brier={m['brier']}", flush=True)
+        if len(args.seeds) == 1:
+            s0 = args.seeds[0]
+            print(f"\n=== Fine-tuning {args.model} on regime: {rname} (seed={s0}) ===", flush=True)
+            m, probs = run_regime(rname, texts, y, args.model, args.epochs, args.batch_size, args.lr, args.max_len, seed=s0)
+            summary[rname] = m
+            pred_df[f"prob_{rname}"] = probs
+            print(f"  => {rname}: Acc={m['acc']}%, Macro-F1={m['macro_f1']}%, Brier={m['brier']}", flush=True)
+        else:
+            per_seed = {}
+            accs, f1s = [], []
+            for s in args.seeds:
+                print(f"\n=== Fine-tuning {args.model} on regime: {rname} (seed={s}) ===", flush=True)
+                m, probs = run_regime(rname, texts, y, args.model, args.epochs, args.batch_size, args.lr, args.max_len, seed=s)
+                per_seed[str(s)] = m
+                accs.append(m["acc"])
+                f1s.append(m["macro_f1"])
+                pred_df[f"prob_{rname}_s{s}"] = probs
+            summary[rname] = {
+                "seeds": args.seeds,
+                "acc_mean": round(float(np.mean(accs)), 2),
+                "acc_sd": round(float(np.std(accs, ddof=1)), 2),
+                "macro_f1_mean": round(float(np.mean(f1s)), 2),
+                "macro_f1_sd": round(float(np.std(f1s, ddof=1)), 2),
+                "per_seed": per_seed,
+            }
+            print(f"  => {rname} ({len(args.seeds)} seeds): Acc={summary[rname]['acc_mean']}+/-{summary[rname]['acc_sd']}%", flush=True)
 
-    sum_path = os.path.join(args.out_dir, "inlegalbert_e9_summary.json")
-    csv_path = os.path.join(args.out_dir, "inlegalbert_e9_predictions.csv")
+    suffix = "_multiseed" if len(args.seeds) > 1 else "_e9"
+    sum_path = os.path.join(args.out_dir, f"inlegalbert{suffix}_summary.json")
+    csv_path = os.path.join(args.out_dir, f"inlegalbert{suffix}_predictions.csv")
     with open(sum_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     pred_df.to_csv(csv_path, index=False)

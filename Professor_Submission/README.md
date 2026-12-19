@@ -18,11 +18,12 @@
 | [Phase5_Conclusion_and_First_Draft.docx](Phase5_Conclusion_and_First_Draft.docx) | Conclusion, project synthesis, and first draft of the paper |
 | [Algorithm_and_Execution_Results.docx](Algorithm_and_Execution_Results.docx) | Algorithm 3.1 specification and execution summary |
 
-## 2. IEEE Research Paper & Markdown Reports
+## 2. Research Papers (ICAIL 2027 ACM & University IEEE) & Markdown Reports
 
 | Report | Scope |
 |---|---|
-| [LawLens_IEEE_Paper.tex](LawLens_IEEE_Paper.tex) | Rewritten IEEEtran manuscript addressing the seven-reviewer audit (label-space proof, trivial & LLM baselines, Brier/ECE/AUROC calibration, Nadeau--Bengio tests, length control, legal error analysis, and 4-item LJP checklist) |
+| [LawLens_ICAIL2027_ACM.tex](LawLens_ICAIL2027_ACM.tex) | **Double-anonymized ACM `sigconf` manuscript for ICAIL 2027** ($\le 10$ pages incl. 43 references, thoroughly developed AI \& Law / ICAIL / JURIX related work, split dataset & calibration tables, 5-of-6 single-partition label-space proof, empirical 41.72% tag-rate breakdown, `float64` consistency, and anonymous repository link) |
+| [LawLens_IEEE_Paper.tex](LawLens_IEEE_Paper.tex) | Named university/professor IEEEtran archive version synced with all verified experiments |
 | [OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md](OFFICIAL_PROJECT_REPORT_PHASES_3_4_5.md) | Complete consolidated Phases 3–5 report in academic format |
 | [FULL_REPORT.md](FULL_REPORT.md) | Full technical report covering audit, fusion methodology, and chunk-wise analysis |
 | [PROJECT_FIRST_DRAFT.md](PROJECT_FIRST_DRAFT.md) | Research manuscript first draft |

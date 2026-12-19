@@ -1765,5 +1765,69 @@
         "transformers==5.27.1"
       ]
     }
+  },
+  "icail_v3_additions": {
+    "nyayarag_table3_six_single_rows": [
+      {
+        "name": "Facts Only",
+        "acc": 51.13,
+        "macro_r": 51.3,
+        "gap_pp": 0.17,
+        "binary_4770_feasible": true
+      },
+      {
+        "name": "CaseText Only",
+        "acc": 62.27,
+        "macro_r": 30.88,
+        "gap_pp": 31.39,
+        "binary_4770_feasible": false
+      },
+      {
+        "name": "CaseText + Statutes",
+        "acc": 67.07,
+        "macro_r": 44.55,
+        "gap_pp": 22.52,
+        "binary_4770_feasible": false
+      },
+      {
+        "name": "CaseText + Precedents",
+        "acc": 61.73,
+        "macro_r": 41.35,
+        "gap_pp": 20.38,
+        "binary_4770_feasible": false
+      },
+      {
+        "name": "CaseText + Statutes + Precedents",
+        "acc": 64.71,
+        "macro_r": 42.98,
+        "gap_pp": 21.73,
+        "binary_4770_feasible": false
+      },
+      {
+        "name": "Facts + Statutes + Precedents",
+        "acc": 50.58,
+        "macro_r": 33.56,
+        "gap_pp": 17.02,
+        "binary_4770_feasible": false
+      }
+    ],
+    "fixed_casetext_only_tag_breakdown": {
+      "n_binary": 4770,
+      "strict_canonical_PREDICTION_digit": 2780,
+      "typo_PREDICATION_digit": 1644,
+      "typo_PREDICCTION_digit": 341,
+      "typo_PREDICITION_digit": 1,
+      "explicit_digit_after_PRED_header_total": 4766,
+      "explicit_digit_after_PRED_header_pct": 99.92,
+      "other_unparsed": 4
+    },
+    "float64_ablations": {
+      "stage_c_facts_clean_acc": 57.9,
+      "stage_c_facts_clean_macro_f1": 57.7,
+      "b2_std_minus_case_acc": 67.8,
+      "b2_std_minus_case_macro_f1": 67.78,
+      "b2_std_minus_sec_acc": 71.89,
+      "b2_std_minus_sec_macro_f1": 71.85
+    }
   }
 }
