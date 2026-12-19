@@ -830,6 +830,8 @@ def main():
         }
 
     # Pick 3 illustrative error cases where B1 is right (via leaked ruling) but B1-M3 and C fail
+    # Redact sexual-offence / POCSO-category excerpts pursuant to Nipun Saxena (2018), POCSO s.23(2), BNS s.72
+    _SENSITIVE_RE = re.compile(r"\b(rape|sexual\s+intercourse|pocso|section\s+376|modesty)\b", re.I)
     qual_idx = [
         i for i in range(len(y))
         if (pred_b1[i] == y[i]) and (pred_m3[i] != y[i]) and (pred_c[i] != y[i]) and len(texts_m3[i].split()) >= 80
@@ -843,7 +845,11 @@ def main():
             "p_B1": round(float(raw_b1[i]), 3),
             "p_B1_M3": round(float(raw_m3[i]), 3),
             "p_C": round(float(raw_c[i]), 3),
-            "m3_excerpt": texts_m3[i][:320],
+            "m3_excerpt": (
+                "[REDACTED pursuant to Nipun Saxena v. Union of India (2018), POCSO Act s.23(2), and BNS s.72 (formerly IPC s.228A): POCSO-category criminal appeal; identifying facts removed.]"
+                if _SENSITIVE_RE.search(texts_m3[i])
+                else texts_m3[i][:320]
+            ),
         }
         for i in qual_idx
     ]

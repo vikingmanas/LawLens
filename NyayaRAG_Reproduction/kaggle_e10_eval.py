@@ -169,6 +169,34 @@ def build_prompt(config: str, row: pd.Series, input_mode: str = "unmasked") -> s
     raw_case = mask_m3(row["summarized_text"]) if input_mode == "m3" else row["summarized_text"]
     case_text = truncate_words(raw_case, 450)
 
+    if config == "casetext_only":
+        # Exact prompt from code/1.CaseText_only/inference_single.py (P0-1 / B13 like-for-like control)
+        full_case = truncate_words(raw_case, 800)
+        return f"""
+        You are a legal expert tasked with making a judgment about whether an appeal should be accepted or rejected based on the provided summary of the case. Your task is to evaluate whether the appeal should be accepted (1) or rejected (0) based on the case proceedings provided below.
+
+        ### Example 1:
+        Case proceedings: "The defendant was convicted for assaulting a police officer during a protest. The incident was recorded on CCTV footage. Witnesses testified that the defendant acted in self-defense after being pushed by the officer."
+        ##PREDICTION: 0
+        ##EXPLANATION: The appeal is rejected because the defendant's actions were a direct response to police aggression, and there is no sufficient evidence to prove excessive use of force by the defendant.
+
+        ### Example 2:
+        Case proceedings: "The defendant was accused of embezzling funds from a charity. An audit revealed the misappropriation of large sums of money. The defendant was unable to provide any valid financial records to counter the audit findings."
+        ##PREDICTION: 1
+        ##EXPLANATION: The appeal is accepted because the defendant failed to provide credible evidence to support their claim, and the audit evidence strongly suggests fraudulent activity.
+
+        ### Now, evaluate the following case:
+        
+        Case proceedings: {full_case}
+        
+        Provide your judgment by strictly following this format:
+
+           ##PREDICTION: [Insert your prediction here]
+           ##EXPLANATION: [Insert your reasoning here that led you to your prediction.]
+           
+        Strictly do not include anything outside this format. Strictly follow the provided format. Do not generate placeholders like [Insert your prediction here]. Just provide the final judgment and explanation. Do not hallucinate/repeat the same sentence again and again
+        """
+
     if config == "facts_only":
         # Exact prompt from code/6.Facts/inference_single.py
         raw_facts = mask_m3(row["facts_text"]) if input_mode == "m3" else row["facts_text"]
@@ -385,7 +413,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--config",
-        choices=["facts_only", "casetext_statutes", "casetext_statutes_precedents"],
+        choices=["casetext_only", "facts_only", "casetext_statutes", "casetext_statutes_precedents"],
         required=True,
     )
     ap.add_argument("--input-mode", choices=["unmasked", "m3"], default="unmasked")
