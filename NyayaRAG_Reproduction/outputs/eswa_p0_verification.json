@@ -1602,5 +1602,168 @@
       "n10": 34,
       "p": 0.0007
     }
+  },
+  "P0_1_B13_fixed_casetext_only": {
+    "casetext_only_fixed_summary": {
+      "config": "casetext_only",
+      "input_mode": "unmasked",
+      "total_evaluated": 4770,
+      "strict_parsed_n": 2780,
+      "malformed_pct": 41.72,
+      "strict_parsed": {
+        "n": 2780,
+        "acc": 63.53,
+        "macro_p": 64.46,
+        "macro_r": 61.0,
+        "macro_f1": 59.86,
+        "r0": 84.72,
+        "r1": 37.28
+      },
+      "strict_na0": {
+        "n": 4770,
+        "acc": 55.62,
+        "macro_p": 60.06,
+        "macro_r": 55.03,
+        "macro_f1": 48.92,
+        "r0": 90.31,
+        "r1": 19.74
+      },
+      "recovered": {
+        "n": 4770,
+        "acc": 61.64,
+        "macro_p": 64.42,
+        "macro_r": 61.24,
+        "macro_f1": 59.22,
+        "r0": 84.54,
+        "r1": 37.95
+      },
+      "original_script_audit": {
+        "1.CaseText_only/inference_single.py": {
+          "ast_parses": true,
+          "uses_char_slice_len_prompt": true,
+          "uses_sampling_do_sample_true": false,
+          "append_mode_duplicate_header": true
+        },
+        "2.CaseText_Statutes/inference_single.py": {
+          "ast_parses": false,
+          "syntax_error_line": 145,
+          "syntax_error_msg": "invalid syntax"
+        },
+        "5.CaseText_Statutes_Precedents/inference_single.py": {
+          "ast_parses": true,
+          "uses_char_slice_len_prompt": true,
+          "uses_sampling_do_sample_true": true,
+          "append_mode_duplicate_header": true
+        },
+        "6.Facts/inference_single.py": {
+          "ast_parses": true,
+          "uses_char_slice_len_prompt": true,
+          "uses_sampling_do_sample_true": true,
+          "append_mode_duplicate_header": true
+        },
+        "4.CaseText_Previous_Similar_Cases/inference_mult.py": {
+          "ast_parses": false,
+          "syntax_error_line": 1,
+          "syntax_error_msg": "invalid syntax"
+        }
+      }
+    },
+    "casetext_only_fixed_rec_ci95": [
+      60.25,
+      62.96
+    ],
+    "casetext_only_fixed_na0_ci95": [
+      54.15,
+      56.94
+    ],
+    "casetext_only_m3_na0_ci95": [
+      49.54,
+      52.33
+    ],
+    "m3_recovered_metrics": {
+      "n": 4770,
+      "acc": 50.880503144654085,
+      "macro_p": 50.98169972303288,
+      "macro_r": 50.074297144615656,
+      "macro_f1": 35.43556962499908,
+      "tn": 2380,
+      "fp": 45,
+      "fn": 2298,
+      "tp": 47
+    },
+    "mcnemar_fixed_unmasked_vs_m3_recovered": {
+      "acc_a": 61.64,
+      "acc_b": 50.88,
+      "diff_pp": 10.75,
+      "diff_ci95": [
+        9.35,
+        12.14
+      ],
+      "a_right_b_wrong_n10": 892,
+      "a_wrong_b_right_n01": 379,
+      "exact_two_sided_p": 4.5559122845450877e-48
+    },
+    "mcnemar_fixed_unmasked_vs_m3_strict_na0": {
+      "acc_a": 55.62,
+      "acc_b": 50.94,
+      "diff_pp": 4.68,
+      "diff_ci95": [
+        3.5,
+        5.72
+      ],
+      "a_right_b_wrong_n10": 480,
+      "a_wrong_b_right_n01": 257,
+      "exact_two_sided_p": 1.715366643144366e-16
+    },
+    "mcnemar_fixed_unmasked_vs_facts_only_recovered": {
+      "acc_a": 61.64,
+      "acc_b": 53.08,
+      "diff_pp": 8.55,
+      "diff_ci95": [
+        6.65,
+        10.4
+      ],
+      "a_right_b_wrong_n10": 1276,
+      "a_wrong_b_right_n01": 868,
+      "exact_two_sided_p": 1.1834663502728714e-18
+    },
+    "mcnemar_fixed_unmasked_vs_buggy_unmasked_recovered": {
+      "acc_a": 61.64,
+      "acc_b": 52.49,
+      "diff_pp": 9.14,
+      "diff_ci95": [
+        7.76,
+        10.5
+      ],
+      "a_right_b_wrong_n10": 795,
+      "a_wrong_b_right_n01": 359,
+      "exact_two_sided_p": 1.9524394729538429e-38
+    },
+    "stage_a_fixed_unmasked_probe": {
+      "n": 4770,
+      "acc": 67.59,
+      "bal_acc": 67.46,
+      "macro_f1": 67.34,
+      "brier": 0.2084,
+      "logloss": 0.6071,
+      "ece15": 0.0292,
+      "aece15": 0.0279,
+      "auroc": 0.7367,
+      "mean_prob": 0.4916,
+      "acc_ci95": [
+        66.29,
+        68.89
+      ]
+    },
+    "kaggle_gpu_environment": {
+      "llama_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "packages": [
+        "accelerate==1.16.0",
+        "bitsandbytes==0.51.0",
+        "sentence-transformers==5.7.0",
+        "torch==2.11.0+cu130",
+        "transformers==5.27.1"
+      ]
+    }
   }
 }
