@@ -216,8 +216,9 @@ Table~\ref{tab:headline} presents the main comparison on the identical $n = 4{,}
 \label{tab:headline}
 \centering
 \renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
 System / Configuration & Input Regime & Acc.\ (\%) [95\% CI] & M-F1 (\%) & Brier & ECE-15 & aECE-15 & AUROC \\
@@ -227,35 +228,36 @@ Keyword rule (unmasked / M3) & Post-ruling / Masked & 67.61 [66.25, 68.97] / 50.
 Disjoint keyword rule (unmasked / M3) & Post-ruling / Masked & 52.81 / 50.96 & 42.41 / 36.09 & --- & --- & --- & --- \\
 Keyword rule (\texttt{facts} field) & Pre-ruling \texttt{facts} & 52.14 & 41.67 & --- & --- & --- & --- \\
 \midrule
-Prompted 8B (CaseText Only, buggy, NA$\rightarrow$0 / rec.) & Post-ruling summary & 51.55 / 52.49 & 38.35 / 40.66 & --- & --- & --- & --- \\
+Prompted 8B (CaseText Only, buggy, NA$\rightarrow$0/rec.) & Post-ruling summary & 51.55 / 52.49 & 38.35 / 40.66 & --- & --- & --- & --- \\
 Prompted 8B (CaseText Only, fixed, rec.) & Post-ruling summary & 61.64 [60.25, 62.96] & 59.22 & --- & --- & --- & --- \\
-Prompted 8B (M3 masked, fixed, rec. / NA$\rightarrow$0) & Sentence-masked summary & 50.88 [49.45, 52.29] / 50.94 & 35.44 / 35.40 & --- & --- & --- & --- \\
+Prompted 8B (M3 masked, fixed, rec./NA$\rightarrow$0) & Sentence-masked & 50.88 [49.45, 52.29] / 50.94 & 35.44 / 35.40 & --- & --- & --- & --- \\
 Prompted 8B (Facts Only, fixed, rec.) & Pre-ruling \texttt{facts} & 53.08 [51.70, 54.44] & 53.01 & --- & --- & --- & --- \\
 Prompted 8B (CaseText+Stat, fixed, rec.) & Post-ruling + statutes & 65.28 [64.00, 66.67] & 65.22 & --- & --- & --- & --- \\
 Prompted 8B (+Prec, fixed, rec.) & Post-ruling + stat + prec & 64.44 [63.04, 65.74] & 64.03 & --- & --- & --- & --- \\
-Stage A (unmasked LLM probe, orig.\ / fixed) & Post-ruling LLM output & 68.05 / 67.59 [66.29, 68.89] & 68.04 / 67.34 & 0.2067 & 0.0353 & 0.0352 & 0.744 \\
+Stage A (LLM probe, orig.\ / fixed) & Post-ruling LLM output & 68.05 / 67.59 [66.29, 68.89] & 68.04 / 67.34 & 0.2067 & 0.0353 & 0.0352 & 0.744 \\
 Stage A-M (M3 masked LLM probe) & Masked LLM output & 55.01 [53.58, 56.39] & 54.79 & 0.2452 & 0.0208 & 0.0223 & 0.582 \\
 \midrule
 B0: summary only & Post-ruling summary & 73.63 [72.35, 74.89] & 73.40 & 0.1924 & 0.1110 & 0.1150 & 0.812 \\
 B1: summary + \texttt{sections} & Post-ruling + statutes & \textbf{73.71} [72.45, 74.99] & \textbf{73.57} & 0.1912 & 0.1065 & 0.1109 & 0.809 \\
 B2\_std: full hybrid & Post-ruling + all views & 72.43 [71.13, 73.71] & 72.40 & \textbf{0.1852} & 0.0321 & 0.0302 & 0.796 \\
-B0 length control (10 seeds, 134.9 words) & Random-truncated summary & 65.71$\pm$0.60 & 64.50$^\dagger$ & --- & --- & --- & --- \\
-B1-M1: no ruling/conclusion & Header-masked + statutes & 59.96 & 59.86 & --- & --- & --- & --- \\
-B1-M2: facts/issues/statute & Header-masked + statutes & 59.45 [58.03, 60.84] & 59.38 & 0.2381 & 0.0170 & 0.0304 & 0.625 \\
-B1-M3: sentence-masked & Sentence-masked + statutes & 58.97 [57.57, 60.36] & 58.89 & 0.2383 & 0.0133 & 0.0221 & 0.623 \\
-B0-M3: summary sentence-masked & Sentence-masked summary & 57.76 [56.33, 59.20] & 57.59 & --- & --- & --- & --- \\
+B0 length control (10 seeds, 134.9 words) & Random-truncated & 65.71$\pm$0.60 & 64.50$^\dagger$ & --- & --- & --- & --- \\
+B1-M1: no ruling/conclusion & Header-masked + stat & 59.96 & 59.86 & --- & --- & --- & --- \\
+B1-M2: facts/issues/statute & Header-masked + stat & 59.45 [58.03, 60.84] & 59.38 & 0.2381 & 0.0170 & 0.0304 & 0.625 \\
+B1-M3: sentence-masked & Sentence-masked + stat & 58.97 [57.57, 60.36] & 58.89 & 0.2383 & 0.0133 & 0.0221 & 0.623 \\
+B0-M3: summary sentence-masked & Sentence-masked & 57.76 [56.33, 59.20] & 57.59 & --- & --- & --- & --- \\
 \midrule
 InLegalBERT (unmasked summary) & Post-ruling summary & \textbf{77.17} [75.91, 78.39] & \textbf{77.14} & \textbf{0.1580} & 0.0589 & --- & \textbf{0.853} \\
-InLegalBERT (M3 masked) & Sentence-masked summary & 57.09 [55.79, 58.45] & 57.04 & 0.2456 & 0.0577 & --- & 0.603 \\
+InLegalBERT (M3 masked) & Sentence-masked & 57.09 [55.79, 58.45] & 57.04 & 0.2456 & 0.0577 & --- & 0.603 \\
 InLegalBERT (pre-ruling \texttt{facts}) & Pre-ruling \texttt{facts} & 55.74 [54.38, 57.09] & 55.36 & 0.2474 & 0.0446 & --- & 0.574 \\
 \midrule
 C0: pre-ruling \texttt{facts} only & Pre-ruling \texttt{facts} & 56.73 [55.24, 58.16] & 56.23 & 0.2435 & 0.0199 & 0.0243 & 0.586 \\
-C: pre-ruling full (+ $k$-NN) & Pre-ruling + stat + cit + $k$-NN & 57.95 [56.48, 59.31] & 57.73 & 0.2402 & 0.0207 & 0.0326 & 0.609 \\
+C: pre-ruling full (+ $k$-NN) & Pre-ruling + stat+cit+$k$-NN & 57.95 [56.48, 59.31] & 57.73 & 0.2402 & 0.0207 & 0.0326 & 0.609 \\
 C (cues stripped from \texttt{facts}) & Cue-stripped pre-ruling & 57.63 & 57.43 & --- & --- & --- & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \par\vspace{3pt}
-\parbox{0.96\textwidth}{\scriptsize Linear probe rows report converged \texttt{float64} L-BFGS (identical to \texttt{scikit-learn} to 0.00~pp). Fixed CaseText Only strict+NA$\rightarrow$0 scores 55.62\% [54.15, 56.94] (48.92\% M-F1). Stage~A Brier/ECE/AUROC shown for orig.\ run (fixed Stage~A: Brier 0.2084, ECE-15 0.0292, aECE-15 0.0279, AUROC 0.737). $^\dagger$Seed-42 M-F1 (64.63\% Acc). \textit{Context only (non-comparable label space, 4,962 docs):} Published NyayaRAG~\cite{nigam2025} reports Facts Only 51.13\% (M-F1 50.68\%), CaseText Only 62.27\% (29.45\%), CaseText+Statutes 67.07\% (44.32\%), and CaseText+Statutes+Precedents 64.71\% (42.78\%).}
+\parbox{\textwidth}{\scriptsize Linear probe rows report converged \texttt{float64} L-BFGS (identical to \texttt{scikit-learn} to 0.00~pp). Fixed CaseText Only strict+NA$\rightarrow$0 scores 55.62\% [54.15, 56.94] (48.92\% M-F1). Stage~A Brier/ECE/AUROC shown for orig.\ run (fixed Stage~A: Brier 0.2084, ECE-15 0.0292, aECE-15 0.0279, AUROC 0.737). $^\dagger$Seed-42 M-F1 (64.63\% Acc). \textit{Context only (non-comparable label space, 4,962 docs):} Published NyayaRAG~\cite{nigam2025} reports Facts Only 51.13\% (M-F1 50.68\%), CaseText Only 62.27\% (29.45\%), CaseText+Statutes 67.07\% (44.32\%), and CaseText+Statutes+Precedents 64.71\% (42.78\%).}
 \end{table*}
 
 Four clear findings emerge:
