@@ -1,0 +1,273 @@
+{
+  "upstream": {
+    "audit_date_utc": "2026-12-20",
+    "hf_dataset_id": "L-NLProc/NyayaRAG",
+    "hf_commit_sha": "dae849c5d63785bc7ab482bac5da51dbb38a02ad",
+    "hf_last_modified": "2025-11-03 12:48:47+00:00",
+    "hf_card_data": {
+      "license": "apache-2.0"
+    },
+    "hf_tags": [
+      "license:apache-2.0",
+      "region:us"
+    ],
+    "local_git_sha": "7eb7a6e06ac6082c0a90286544e0a2a622874cea"
+  },
+  "fallback": {
+    "casetext_only|unmasked": {
+      "n": 4770,
+      "counts": {
+        "header_digit": 4766,
+        "default_0": 4
+      },
+      "strict_canonical_n": 2780,
+      "recovered_acc_recomputed": 61.64,
+      "acc_header_digit_only": 61.64,
+      "n_header_digit": 4766
+    },
+    "casetext_statutes_precedents|unmasked": {
+      "n": 4770,
+      "counts": {
+        "header_digit": 4732,
+        "default_0": 37,
+        "verdict_words": 1
+      },
+      "strict_canonical_n": 3623,
+      "recovered_acc_recomputed": 64.44,
+      "acc_header_digit_only": 64.64,
+      "n_header_digit": 4732
+    },
+    "casetext_statutes|unmasked": {
+      "n": 4770,
+      "counts": {
+        "header_digit": 4718,
+        "default_0": 52
+      },
+      "strict_canonical_n": 3387,
+      "recovered_acc_recomputed": 65.28,
+      "acc_header_digit_only": 65.39,
+      "n_header_digit": 4718
+    },
+    "facts_only|unmasked": {
+      "n": 4770,
+      "counts": {
+        "header_digit": 4696,
+        "default_0": 74
+      },
+      "strict_canonical_n": 3871,
+      "recovered_acc_recomputed": 53.08,
+      "acc_header_digit_only": 53.22,
+      "n_header_digit": 4696
+    }
+  },
+  "label_bound": [
+    {
+      "row": "Facts Only",
+      "gap_pp": 0.17,
+      "binary_prevalence_required": "p <= 49.8% or p >= 50.2%",
+      "feasible_at_p_0.4916": true
+    },
+    {
+      "row": "CaseText Only",
+      "gap_pp": 31.39,
+      "binary_prevalence_required": "p <= 18.6% or p >= 81.4%",
+      "feasible_at_p_0.4916": false
+    },
+    {
+      "row": "CaseText + Statutes",
+      "gap_pp": 22.52,
+      "binary_prevalence_required": "p <= 27.5% or p >= 72.5%",
+      "feasible_at_p_0.4916": false
+    },
+    {
+      "row": "CaseText + Precedents",
+      "gap_pp": 20.38,
+      "binary_prevalence_required": "p <= 29.6% or p >= 70.4%",
+      "feasible_at_p_0.4916": false
+    },
+    {
+      "row": "CaseText + Statutes + Precedents",
+      "gap_pp": 21.73,
+      "binary_prevalence_required": "p <= 28.3% or p >= 71.7%",
+      "feasible_at_p_0.4916": false
+    },
+    {
+      "row": "Facts + Statutes + Precedents",
+      "gap_pp": 17.02,
+      "binary_prevalence_required": "p <= 33.0% or p >= 67.0%",
+      "feasible_at_p_0.4916": false
+    }
+  ],
+  "era": {
+    "1950s-1970s": {
+      "n": 1292,
+      "accepted_pct": 37.38,
+      "ruling_header_pct": 89.01,
+      "accepted_pct_with_ruling_header": 37.39,
+      "accepted_pct_without_ruling_header": 37.32,
+      "n_without_ruling_header": 142,
+      "empty_placeholder_pct": 1.55
+    },
+    "1980s-2000s": {
+      "n": 2805,
+      "accepted_pct": 51.52,
+      "ruling_header_pct": 83.6,
+      "accepted_pct_with_ruling_header": 53.01,
+      "accepted_pct_without_ruling_header": 43.91,
+      "n_without_ruling_header": 460,
+      "empty_placeholder_pct": 5.95
+    },
+    "2010s-2020s": {
+      "n": 673,
+      "accepted_pct": 61.96,
+      "ruling_header_pct": 87.82,
+      "accepted_pct_with_ruling_header": 62.77,
+      "accepted_pct_without_ruling_header": 56.1,
+      "n_without_ruling_header": 82,
+      "empty_placeholder_pct": 2.97
+    }
+  },
+  "truncation_inlegalbert": {
+    "summary": {
+      "mean_subword_tokens": 379.0,
+      "median": 360,
+      "pct_over_512": 15.2
+    },
+    "m3_summary": {
+      "mean_subword_tokens": 178.1,
+      "median": 159,
+      "pct_over_512": 1.57
+    },
+    "facts": {
+      "mean_subword_tokens": 415.1,
+      "median": 342,
+      "pct_over_512": 35.37
+    },
+    "sections": {
+      "mean_subword_tokens": 461.4,
+      "median": 489,
+      "pct_over_512": 48.13
+    }
+  },
+  "disposition_sensitivity": {
+    "proxy": "regex on the summary's own Ruling/Conclusion text (automatic; not legal annotation)",
+    "accepted_flagged_remand": 127,
+    "accepted_flagged_partial": 139,
+    "accepted_flagged_any": 254,
+    "n_after_exclusion": 4516,
+    "accepted_pct_after_exclusion": 46.3,
+    "B0_unmasked": {
+      "all": {
+        "n": 4770,
+        "acc": 73.63,
+        "bal_acc": 73.49,
+        "auroc": 0.8115
+      },
+      "excluding_remand_partial": {
+        "n": 4516,
+        "acc": 73.07,
+        "bal_acc": 71.99,
+        "auroc": 0.8071
+      }
+    },
+    "B0_M3": {
+      "all": {
+        "n": 4770,
+        "acc": 57.76,
+        "bal_acc": 57.67,
+        "auroc": 0.6063
+      },
+      "excluding_remand_partial": {
+        "n": 4516,
+        "acc": 58.1,
+        "bal_acc": 56.66,
+        "auroc": 0.6012
+      }
+    },
+    "C0_facts": {
+      "all": {
+        "n": 4770,
+        "acc": 56.71,
+        "bal_acc": 56.55,
+        "auroc": 0.5851
+      },
+      "excluding_remand_partial": {
+        "n": 4516,
+        "acc": 57.71,
+        "bal_acc": 56.19,
+        "auroc": 0.5868
+      }
+    },
+    "gap_unmasked_minus_m3_all_pp": 15.82,
+    "gap_unmasked_minus_m3_excl_pp": 15.33
+  },
+  "leakage_strata": {
+    "explicit_cue_present_pct": 65.83,
+    "B0_tfidf": {
+      "cue_present": {
+        "n": 3140,
+        "acc": 77.55,
+        "bal_acc": 77.61,
+        "auroc": 0.8415
+      },
+      "cue_absent": {
+        "n": 1630,
+        "acc": 66.07,
+        "bal_acc": 65.04,
+        "auroc": 0.7266
+      }
+    },
+    "InLegalBERT_unmasked": {
+      "cue_present": {
+        "n": 3140,
+        "acc": 80.67,
+        "bal_acc": 80.73,
+        "auroc": 0.8684
+      },
+      "cue_absent": {
+        "n": 1630,
+        "acc": 70.43,
+        "bal_acc": 70.62,
+        "auroc": 0.8019
+      }
+    },
+    "mean_words_removed_text": 222.9,
+    "leakage_text_only_model": {
+      "n": 4770,
+      "acc": 74.53,
+      "bal_acc": 74.4,
+      "auroc": 0.82
+    }
+  },
+  "retrieval": {
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2 (ChromaDB default), cosine, top-3",
+    "index": "4,770 released single-document summaries (upstream indexes 56k summaries incl. these)",
+    "n": 4770,
+    "n_nonempty": 4563,
+    "self_in_top3_pct": 95.72,
+    "self_in_top3_pct_nonempty": 100.0,
+    "self_rank1_pct": 95.53,
+    "queries_with_later_case_in_top3_pct": 66.04,
+    "later_year_share_of_nonself_neighbours_pct": 49.57,
+    "same_year_share_of_nonself_neighbours_pct": 5.41,
+    "label_vote_unfiltered_incl_self": {
+      "n": 4770,
+      "acc": 76.67,
+      "bal_acc": 76.65,
+      "auroc": 0.8342
+    },
+    "label_vote_self_excluded_strictly_earlier": {
+      "n": 4770,
+      "acc": 54.26,
+      "bal_acc": 54.15,
+      "auroc": 0.551
+    }
+  },
+  "annotation_sheets": {
+    "sheet1_rows": 300,
+    "sheet2_rows": 100,
+    "facts_cue_sentence_pool": 1293,
+    "sheet3_rows": 200,
+    "sexual_offence_cases_excluded": 62
+  }
+}
