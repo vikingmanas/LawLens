@@ -56,8 +56,17 @@ def load_causal_llm(model_id: str):
 
 
 def run_tok750(df: pd.DataFrame, out_dir: Path) -> None:
+    # Run the 4 non-digit cases from 96-token CaseText Only + 100 stratified random cases
+    ct_csv = Path("outputs/e10_casetext_only_predictions.csv")
+    non_digit_ids = set()
+    if ct_csv.exists():
+        cdf = pd.read_csv(ct_csv, dtype=str, keep_default_na=False)
+        hdr_re = re.compile(r"##\s*PRED[A-Z_]*\s*:\s*\**\s*\[?\s*([01])", re.I)
+        non_digit_ids = set(cdf[~cdf["llama31_pred"].str.contains(hdr_re)]["document_id"])
     rng = np.random.default_rng(42)
-    idx = np.sort(rng.choice(len(df), size=300, replace=False))
+    rand_idx = rng.choice(len(df), size=100, replace=False)
+    nd_idx = np.where(df["document_id"].isin(non_digit_ids))[0]
+    idx = np.unique(np.concatenate([nd_idx, rand_idx]))
     sub = df.iloc[idx].reset_index(drop=True)
     tok, mdl = load_causal_llm("meta-llama/Llama-3.1-8B-Instruct")
     preds_96, preds_750 = [], []
@@ -72,7 +81,7 @@ def run_tok750(df: pd.DataFrame, out_dir: Path) -> None:
         preds_750.append(parse_recovered(txt_750))
         preds_96.append(parse_recovered(txt_96))
     agree = float(np.mean(np.array(preds_750) == np.array(preds_96)) * 100.0)
-    res = {"n": len(sub), "agreement_96_vs_750_pct": round(agree, 2), "acc_96": compute_metrics(sub["y_raw"].astype(int).to_numpy(), np.array(preds_96, dtype=int))["acc"], "acc_750": compute_metrics(sub["y_raw"].astype(int).to_numpy(), np.array(preds_750, dtype=int))["acc"]}
+    res = {"n": len(sub), "n_non_digit": len(nd_idx), "agreement_96_vs_750_pct": round(agree, 2), "acc_96": compute_metrics(sub["y_raw"].astype(int).to_numpy(), np.array(preds_96, dtype=int))["acc"], "acc_750": compute_metrics(sub["y_raw"].astype(int).to_numpy(), np.array(preds_750, dtype=int))["acc"]}
     (out_dir / "tok750_check.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(res)
 
@@ -106,21 +115,29 @@ def run_logprob(df: pd.DataFrame, out_dir: Path) -> None:
 
 
 def run_qwen(df: pd.DataFrame, out_dir: Path) -> None:
+    from sklearn.metrics import balanced_accuracy_score
+
     tok, mdl = load_causal_llm("Qwen/Qwen2.5-7B-Instruct")
+    id0 = tok.encode("0", add_special_tokens=False)[-1]
+    id1 = tok.encode("1", add_special_tokens=False)[-1]
     y = df["y_raw"].astype(int).to_numpy()
     res = {}
     for mode in ("unmasked", "m3"):
-        preds = []
-        for i in tqdm(range(0, len(df), 8), desc=f"qwen_{mode}"):
-            batch = df.iloc[i : i + 8]
-            prompts = [build_prompt("casetext_only", r, mode) for _, r in batch.iterrows()]
-            enc = tok(prompts, return_tensors="pt", padding=True, truncation=True, max_length=2048).to(mdl.device)
-            in_len = enc["input_ids"].shape[1]
+        probs = []
+        for _, row in tqdm(df.iterrows(), total=len(df), desc=f"qwen_logprob_{mode}"):
+            prompt = build_prompt("casetext_only", row, mode) + "\n##PREDICTION: "
+            enc = tok(prompt, return_tensors="pt", truncation=True, max_length=2048).to(mdl.device)
             with torch.inference_mode():
-                out = mdl.generate(**enc, max_new_tokens=96, do_sample=False, pad_token_id=tok.eos_token_id)
-            decs = tok.batch_decode(out[:, in_len:], skip_special_tokens=True)
-            preds.extend(parse_recovered(d) for d in decs)
-        res[mode] = compute_metrics(y, np.array(preds, dtype=int))
+                logits = mdl(**enc).logits[0, -1]
+            p1 = torch.softmax(torch.stack([logits[id0].float(), logits[id1].float()]), dim=0)[1].item()
+            probs.append(p1)
+        probs_arr = np.array(probs)
+        preds = (probs_arr >= 0.5).astype(int)
+        m = compute_metrics(y, preds)
+        m["bal_acc"] = round(float(balanced_accuracy_score(y, preds) * 100), 2)
+        m["auroc"] = round(float(roc_auc_score(y, probs_arr)), 4)
+        res[mode] = m
+        pd.DataFrame({"document_id": df["document_id"], "y_true": y, "p1_digit": probs_arr}).to_csv(out_dir / f"qwen_logprob_{mode}.csv", index=False)
     (out_dir / "qwen25_ct_summary.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(json.dumps(res, indent=2))
 
