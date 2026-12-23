@@ -1,0 +1,1326 @@
+{
+  "corpus": {
+    "n_documents": 10,
+    "total_pages": 51,
+    "total_paragraphs": 211,
+    "total_words": 23422,
+    "documents": [
+      {
+        "case_id": "predex_0010",
+        "label": 1,
+        "words": 3033,
+        "pages": 7,
+        "paragraphs": 27,
+        "statutes_detected": 5,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0016",
+        "label": 1,
+        "words": 1809,
+        "pages": 4,
+        "paragraphs": 17,
+        "statutes_detected": 17,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0035",
+        "label": 0,
+        "words": 2021,
+        "pages": 4,
+        "paragraphs": 19,
+        "statutes_detected": 9,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0039",
+        "label": 1,
+        "words": 3152,
+        "pages": 7,
+        "paragraphs": 29,
+        "statutes_detected": 20,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0043",
+        "label": 1,
+        "words": 1976,
+        "pages": 4,
+        "paragraphs": 16,
+        "statutes_detected": 11,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0053",
+        "label": 0,
+        "words": 2736,
+        "pages": 6,
+        "paragraphs": 25,
+        "statutes_detected": 9,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0091",
+        "label": 0,
+        "words": 2863,
+        "pages": 6,
+        "paragraphs": 25,
+        "statutes_detected": 16,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0092",
+        "label": 0,
+        "words": 1647,
+        "pages": 4,
+        "paragraphs": 15,
+        "statutes_detected": 7,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0095",
+        "label": 1,
+        "words": 1948,
+        "pages": 4,
+        "paragraphs": 19,
+        "statutes_detected": 10,
+        "ruling_cues": 0
+      },
+      {
+        "case_id": "predex_0152",
+        "label": 0,
+        "words": 2237,
+        "pages": 5,
+        "paragraphs": 19,
+        "statutes_detected": 10,
+        "ruling_cues": 0
+      }
+    ]
+  },
+  "retrieval_ablation": {
+    "tfidf_only": {
+      "n_answerable": 30,
+      "hit_at_1_pct": 80.0,
+      "hit_at_3_pct": 90.0,
+      "hit_at_5_pct": 96.67,
+      "mrr": 0.8667
+    },
+    "bm25_only": {
+      "n_answerable": 30,
+      "hit_at_1_pct": 80.0,
+      "hit_at_3_pct": 90.0,
+      "hit_at_5_pct": 96.67,
+      "mrr": 0.8594
+    },
+    "hybrid_lawlens": {
+      "n_answerable": 30,
+      "hit_at_1_pct": 80.0,
+      "hit_at_3_pct": 90.0,
+      "hit_at_5_pct": 96.67,
+      "mrr": 0.8594
+    }
+  },
+  "generation": {
+    "local": {
+      "summary": {
+        "answerable_questions": 30,
+        "unanswerable_questions": 10,
+        "answerable_grounded_rate_pct": 100.0,
+        "citation_presence_rate_pct": 100.0,
+        "citation_validity_rate_pct": 100.0,
+        "expected_paragraph_cited_rate_pct": 90.0,
+        "unanswerable_refusal_rate_pct": 50.0,
+        "fallback_warnings": 0
+      },
+      "per_question": [
+        {
+          "id": "0010_Q1",
+          "case_id": "predex_0010",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶4",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_Q2",
+          "case_id": "predex_0010",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶4",
+            "Page 2, ¶1",
+            "Page 1, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_Q3",
+          "case_id": "predex_0010",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶2",
+            "Page 6, ¶2",
+            "Page 7, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_U1",
+          "case_id": "predex_0010",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0016_Q1",
+          "case_id": "predex_0016",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4",
+            "Page 1, ¶3",
+            "Page 1, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_Q2",
+          "case_id": "predex_0016",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 3, ¶1",
+            "Page 2, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_Q3",
+          "case_id": "predex_0016",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶5",
+            "Page 3, ¶1",
+            "Page 1, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_U1",
+          "case_id": "predex_0016",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶2"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0035_Q1",
+          "case_id": "predex_0035",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶5",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0035_Q2",
+          "case_id": "predex_0035",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4",
+            "Page 1, ¶2",
+            "Page 2, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0035_Q3",
+          "case_id": "predex_0035",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶2",
+            "Page 1, ¶4",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": false
+        },
+        {
+          "id": "0035_U1",
+          "case_id": "predex_0035",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0039_Q1",
+          "case_id": "predex_0039",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 6, ¶2",
+            "Page 1, ¶5",
+            "Page 6, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_Q2",
+          "case_id": "predex_0039",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶4",
+            "Page 5, ¶3",
+            "Page 4, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_Q3",
+          "case_id": "predex_0039",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶3",
+            "Page 5, ¶5",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_U1",
+          "case_id": "predex_0039",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 7, ¶1",
+            "Page 6, ¶3",
+            "Page 2, ¶2"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0043_Q1",
+          "case_id": "predex_0043",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶4",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0043_Q2",
+          "case_id": "predex_0043",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶3",
+            "Page 1, ¶2",
+            "Page 2, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0043_Q3",
+          "case_id": "predex_0043",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶3",
+            "Page 4, ¶1",
+            "Page 3, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0043_U1",
+          "case_id": "predex_0043",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶5",
+            "Page 4, ¶4",
+            "Page 4, ¶2"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0053_Q1",
+          "case_id": "predex_0053",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 1, ¶4",
+            "Page 2, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0053_Q2",
+          "case_id": "predex_0053",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶1",
+            "Page 1, ¶5",
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0053_Q3",
+          "case_id": "predex_0053",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶2",
+            "Page 4, ¶3",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": false
+        },
+        {
+          "id": "0053_U1",
+          "case_id": "predex_0053",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0091_Q1",
+          "case_id": "predex_0091",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 2, ¶3",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_Q2",
+          "case_id": "predex_0091",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4",
+            "Page 4, ¶1",
+            "Page 3, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_Q3",
+          "case_id": "predex_0091",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶2",
+            "Page 2, ¶3",
+            "Page 5, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_U1",
+          "case_id": "predex_0091",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 5, ¶2",
+            "Page 3, ¶3"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0092_Q1",
+          "case_id": "predex_0092",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶5",
+            "Page 3, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0092_Q2",
+          "case_id": "predex_0092",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶1",
+            "Page 2, ¶4",
+            "Page 2, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0092_Q3",
+          "case_id": "predex_0092",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶2",
+            "Page 3, ¶3",
+            "Page 4, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0092_U1",
+          "case_id": "predex_0092",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0095_Q1",
+          "case_id": "predex_0095",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4",
+            "Page 1, ¶5",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_Q2",
+          "case_id": "predex_0095",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶4",
+            "Page 1, ¶5",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_Q3",
+          "case_id": "predex_0095",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶4",
+            "Page 4, ¶1",
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_U1",
+          "case_id": "predex_0095",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶1",
+            "Page 4, ¶5"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0152_Q1",
+          "case_id": "predex_0152",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶3",
+            "Page 3, ¶3",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": false
+        },
+        {
+          "id": "0152_Q2",
+          "case_id": "predex_0152",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶4",
+            "Page 4, ¶1",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0152_Q3",
+          "case_id": "predex_0152",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶4",
+            "Page 4, ¶1",
+            "Page 5, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0152_U1",
+          "case_id": "predex_0152",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        }
+      ]
+    },
+    "groq": {
+      "summary": {
+        "answerable_questions": 30,
+        "unanswerable_questions": 10,
+        "answerable_grounded_rate_pct": 96.67,
+        "citation_presence_rate_pct": 93.33,
+        "citation_validity_rate_pct": 93.33,
+        "expected_paragraph_cited_rate_pct": 90.0,
+        "unanswerable_refusal_rate_pct": 100.0,
+        "fallback_warnings": 1
+      },
+      "per_question": [
+        {
+          "id": "0010_Q1",
+          "case_id": "predex_0010",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_Q2",
+          "case_id": "predex_0010",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_Q3",
+          "case_id": "predex_0010",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶2",
+            "Page 6, ¶2",
+            "Page 7, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0010_U1",
+          "case_id": "predex_0010",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0016_Q1",
+          "case_id": "predex_0016",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_Q2",
+          "case_id": "predex_0016",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶3",
+            "Page 2, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_Q3",
+          "case_id": "predex_0016",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0016_U1",
+          "case_id": "predex_0016",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [
+            "Page 2, ¶2"
+          ],
+          "gold_cited": null
+        },
+        {
+          "id": "0035_Q1",
+          "case_id": "predex_0035",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0035_Q2",
+          "case_id": "predex_0035",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0035_Q3",
+          "case_id": "predex_0035",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶5",
+            "Page 2, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0035_U1",
+          "case_id": "predex_0035",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0039_Q1",
+          "case_id": "predex_0039",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_Q2",
+          "case_id": "predex_0039",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 3, ¶2",
+            "Page 3, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_Q3",
+          "case_id": "predex_0039",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶3",
+            "Page 5, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0039_U1",
+          "case_id": "predex_0039",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0043_Q1",
+          "case_id": "predex_0043",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0043_Q2",
+          "case_id": "predex_0043",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶3",
+            "Page 1, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0043_Q3",
+          "case_id": "predex_0043",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [],
+          "gold_cited": false
+        },
+        {
+          "id": "0043_U1",
+          "case_id": "predex_0043",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0053_Q1",
+          "case_id": "predex_0053",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0053_Q2",
+          "case_id": "predex_0053",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0053_Q3",
+          "case_id": "predex_0053",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶4",
+            "Page 4, ¶1",
+            "Page 4, ¶2"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0053_U1",
+          "case_id": "predex_0053",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0091_Q1",
+          "case_id": "predex_0091",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (HTTPStatusError); fell back to Local Grounded Mode.",
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 2, ¶3",
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_Q2",
+          "case_id": "predex_0091",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_Q3",
+          "case_id": "predex_0091",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶2",
+            "Page 5, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0091_U1",
+          "case_id": "predex_0091",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0092_Q1",
+          "case_id": "predex_0092",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶5"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0092_Q2",
+          "case_id": "predex_0092",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶3"
+          ],
+          "gold_cited": false
+        },
+        {
+          "id": "0092_Q3",
+          "case_id": "predex_0092",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶2",
+            "Page 3, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0092_U1",
+          "case_id": "predex_0092",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0095_Q1",
+          "case_id": "predex_0095",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_Q2",
+          "case_id": "predex_0095",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶1"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_Q3",
+          "case_id": "predex_0095",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶1",
+            "Page 4, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0095_U1",
+          "case_id": "predex_0095",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        },
+        {
+          "id": "0152_Q1",
+          "case_id": "predex_0152",
+          "kind": "factual",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": false
+        },
+        {
+          "id": "0152_Q2",
+          "case_id": "predex_0152",
+          "kind": "statutory",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 4, ¶4"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0152_Q3",
+          "case_id": "predex_0152",
+          "kind": "holding",
+          "answerable": true,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "grounded": true,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶2",
+            "Page 5, ¶1",
+            "Page 5, ¶3"
+          ],
+          "gold_cited": true
+        },
+        {
+          "id": "0152_U1",
+          "case_id": "predex_0152",
+          "kind": "unanswerable",
+          "answerable": false,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "grounded": false,
+          "refused": true,
+          "emitted_citations": [],
+          "gold_cited": null
+        }
+      ]
+    }
+  }
+}

@@ -249,9 +249,10 @@ async def predict_outcome(req: PredictRequest) -> Dict:
             else "No explicit M3 verdict phrase detected in input text."
         )
         result["explanation"] = (
-            f"Converged float64 Stage B1 (CaseText + Statutes, uncalibrated logistic score) predicts {result['label']} "
+            f"OOF Platt-calibrated float64 Stage B1 (CaseText + Statutes, ECE-15=0.0230) predicts {result['label']} "
             f"(P(Accepted)={result['accepted_probability']*100:.1f}%, "
-            f"P(Rejected)={result['rejected_probability']*100:.1f}%). {cue_note}"
+            f"P(Rejected)={result['rejected_probability']*100:.1f}%; "
+            f"raw uncalibrated P(Acc)={result.get('raw_accepted_probability', result['accepted_probability'])*100:.1f}%). {cue_note}"
         )
 
     result["ruling_cue_detected"] = has_cue

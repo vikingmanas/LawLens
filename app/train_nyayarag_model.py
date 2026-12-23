@@ -85,11 +85,22 @@ def main() -> None:
 
     verification_path = REPRO_DIR / "outputs" / "eswa_p0_verification.json"
     verification = json.loads(verification_path.read_text(encoding="utf-8"))
-    b1 = verification["P0_3_oof_calibration"]["Stage B1 (summary+sec)"]["raw"]
+    b1_all = verification["P0_3_oof_calibration"]["Stage B1 (summary+sec)"]
+    b1 = b1_all["raw"]
+    import reviewer_experiments as rexp  # noqa: E402
+    import pandas as pd  # noqa: E402
+
+    paired_df = pd.read_csv(REPRO_DIR / "outputs" / "stage_b1_vs_e10_paired_predictions.csv")
+    platt_a, platt_b = rexp.fit_platt_scaler(
+        paired_df["b1_prob"].to_numpy(), paired_df["y_true"].to_numpy(), is_prob=True
+    )
     metadata = {
-        "method": "NyayaRAG Stage B1: CaseText + Statutes fusion",
+        "method": "NyayaRAG Stage B1: OOF Platt-calibrated CaseText + Statutes fusion",
         "fit_cases": int(len(df)),
-        "fit_note": "Full-corpus deployment fit; not an evaluation score.",
+        "fit_note": "Full-corpus deployment fit with OOF Platt calibrator; research scores remain 5-fold OOF.",
+        "platt_a": round(float(platt_a), 6),
+        "platt_b": round(float(platt_b), 6),
+        "oof_platt_calibration_metrics": b1_all["oof_platt"],
         "cross_validation_metrics": {
             key: b1[key] for key in ("n", "acc", "macro_f1", "bal_acc", "auroc") if key in b1
         },
