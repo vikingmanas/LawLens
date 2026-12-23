@@ -139,12 +139,12 @@ As a practical verification workspace (\texttt{http://127.0.0.1:8000}) rather th
 \section{Experimental Results and Analysis}
 
 \subsection{In-Distribution Leakage Audit and Multi-Family Collapse (RQ2)}
-Figure~\ref{fig:vscode} shows our VS Code workspace (\texttt{eswa\ub p0\ub fixes.py} and an earlier terminal snapshot of \texttt{print\ub paper\ub metrics.py}; updated script alignment is detailed in the caption). Table~\ref{tab:headline} reports full $n = 4{,}770$ 5-fold CV metrics, 3-seed calibration statistics, and input-matched paired tests.
+Figure~\ref{fig:vscode} shows our VS Code workspace with the \texttt{float64} L-BFGS solver (\texttt{eswa\ub p0\ub fixes.py}) and live terminal output from \texttt{print\ub paper\ub metrics.py}. Table~\ref{tab:headline} reports full $n = 4{,}770$ 5-fold CV metrics, 3-seed calibration statistics, and input-matched paired tests.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.95\textwidth]{vscode_verified_metrics.png}
-\caption{VS Code workspace snapshot showing \texttt{eswa\ub p0\ub fixes.py} (top) and an earlier PowerShell run of \texttt{print\ub paper\ub metrics.py} (bottom) captured prior to Step~5 multi-seed/1,536-token runs, OOF Platt serialization into \texttt{stage\ub b1\ub metadata.json} (hence displaying raw uncalibrated \texttt{P(Acc)=15.4\%} rather than calibrated \texttt{3.0\%}), and the 10-SCI PDF suite (displaying the 1-PDF demo). Note that the legacy terminal header labeled diagnostic probes \texttt{Proposed LawLens} and printed only validation-adjusted chronological \texttt{Stage~C} (\texttt{62.79\%}); the updated \texttt{print\ub paper\ub metrics.py} in commit \texttt{ed1f6eb} prints diagnostic labels, unadjusted chronological \texttt{C0} (\texttt{49.73\%}, $-5.90$~pp), the \texttt{65.12\%} majority floor, 3-seed/1,536-token InLegalBERT, calibrated probabilities, and 10-SCI metrics.}
+\caption{VS Code snapshot showing the \texttt{float64} L-BFGS solver (\texttt{fit\ub predict\ub lr\ub f64} in \texttt{eswa\ub p0\ub fixes.py}, top) and PowerShell execution of \texttt{print\ub paper\ub metrics.py} (bottom), reproducing in-distribution 5-fold CV probes (including 3-seed and 1,536-token InLegalBERT), strict $\ge 2013$ chronological evaluation (both unadjusted \texttt{C0 = 49.73\%}, $-5.91$~pp from rounded entries / $-5.90$~pp unrounded, $p=0.0407$, and validation-prior \texttt{C0 = 60.64\%} alongside the \texttt{65.12\%} majority floor), 5-fold OOF Platt calibration (\texttt{ECE-15: 0.1065} $\rightarrow$ \texttt{0.0230}), live CPU Stage~B1 verification (\texttt{Cal P(Acc)=3.0\%}, \texttt{Raw=15.4\%}), and the 10-SCI PDF benchmark.}
 \label{fig:vscode}
 \end{figure*}
 
