@@ -146,6 +146,47 @@ def run_app_llm_smoke(out_dir: Path) -> dict:
     return summary
 
 
+def save_gpu_environment_info(out_dir: Path, token: str | None = None) -> dict:
+    """Archive exact GPU package versions and HF model revision SHAs (Reviewer C12)."""
+    import platform
+    import subprocess
+    import transformers
+
+    env_info: dict = {
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "cuda_version": torch.version.cuda,
+        "cuda_device_count": torch.cuda.device_count(),
+        "gpu_names": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
+        "transformers": transformers.__version__,
+    }
+    for pkg in ("bitsandbytes", "accelerate", "huggingface_hub", "numpy", "pandas", "scikit-learn"):
+        try:
+            import importlib.metadata as im
+            env_info[pkg] = im.version(pkg)
+        except Exception:
+            env_info[pkg] = "unknown"
+
+    try:
+        from huggingface_hub import HfApi
+        api = HfApi(token=token)
+        for mid in (MODEL_ID, "law-ai/InLegalBERT"):
+            try:
+                env_info[f"hf_sha_{mid}"] = api.model_info(mid).sha
+            except Exception as exc:
+                env_info[f"hf_sha_{mid}"] = f"unavailable ({exc})"
+    except Exception:
+        pass
+
+    (out_dir / "kaggle_gpu_versions.json").write_text(json.dumps(env_info, indent=2), encoding="utf-8")
+    try:
+        frz = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
+        (out_dir / "kaggle_gpu_versions.txt").write_text(frz, encoding="utf-8")
+    except Exception:
+        pass
+    return env_info
+
+
 def generate_batch(
     model,
     tokenizer,
@@ -154,7 +195,7 @@ def generate_batch(
     do_sample: bool,
     temperature: float = 0.2,
     top_p: float = 0.9,
-    max_new_tokens: int = 80,
+    max_new_tokens: int = 64,
 ) -> list[str]:
     outputs: list[str] = []
     device = next(model.parameters()).device
@@ -211,9 +252,11 @@ def main() -> None:
     idx1 = rng.choice(df.index[df["y_raw"] == "1"].to_numpy(), size=args.n_cases - half, replace=False)
     sub = df.loc[np.sort(np.concatenate([idx0, idx1]))].reset_index(drop=True)
     y_true = sub["y_raw"].astype(int).to_numpy()
-    prompts = [e10.build_prompt(row, "casetext_statutes", "unmasked") for _, row in sub.iterrows()]
+    prompts = [e10.build_prompt("casetext_statutes", row, "unmasked") for _, row in sub.iterrows()]
 
     token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_HUB_TOKEN")
+    env_info = save_gpu_environment_info(out_dir, token=token)
+    print("Archived GPU versions:", json.dumps(env_info, indent=2), flush=True)
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=token)
     tokenizer.padding_side = "left"
     if tokenizer.pad_token is None:
@@ -241,7 +284,11 @@ def main() -> None:
     # (C) Unquantized fp16 model across dual T4 GPUs (device_map="auto")
     print("\nLoading unquantized float16 Llama-3.1-8B-Instruct across GPUs...", flush=True)
     m16 = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID, torch_dtype=torch.float16, device_map="auto", token=token
+        MODEL_ID,
+        torch_dtype=torch.float16,
+        device_map="auto",
+        low_cpu_mem_usage=True,
+        token=token,
     )
     m16.eval()
     out_16g = generate_batch(m16, tokenizer, prompts, args.batch_size_fp16, do_sample=False)
