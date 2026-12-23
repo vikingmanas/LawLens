@@ -127,5 +127,5 @@ Place the three upstream `L-NLProc/NyayaRAG` (commit `dae849c5`) archives below 
 | Archive Filename | Size (Bytes) | SHA-256 Checksum |
 |---|---:|---|
 | `3.CaseText_Statutes.zip` | `13,850,344` | `6d9dfb4b39d21fe2a08c05234a8246dee7ad3a9dd92763b66ec674777dd24b04` |
-| `7.Facts Only.zip` | `12,032,623` | `495546a13eeda01a26f41c4ca71eaa28f1067291a57897c68f68e58b54b4eab` |
+| `7.Facts Only.zip` | `12,032,623` | `495546a13eeda01a26f41c4ca71eaa28f1067291a57897c608f68e58b54b4eab` |
 | `8.Facts_Statutes_Precedents.zip` | `35,551,479` | `36499d944b0b128e61601c9a9f49fae603150edd993e861e334e77149d282e24` |
