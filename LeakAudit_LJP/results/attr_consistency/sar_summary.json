@@ -1,0 +1,12 @@
+{
+  "variant": "consistency",
+  "arch": "mlp",
+  "n_evaluated_with_mixed_sents": 198,
+  "median_sar": 0.9602,
+  "iqr_25_75": [
+    0.8765,
+    1.0494
+  ],
+  "mean_sar": 0.9645,
+  "pct_sar_gt_1_5": 0.0
+}

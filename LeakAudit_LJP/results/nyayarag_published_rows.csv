@@ -1,0 +1,7 @@
+name,acc,macro_recall
+Facts Only [NyayaRAG Table 3],0.5113,0.513
+CaseText Only [NyayaRAG Table 3],0.6227,0.3088
+CaseText + Statutes [NyayaRAG Table 3],0.6707,0.4455
+CaseText + Precedents [NyayaRAG Table 3],0.6173,0.4135
+CaseText + Statutes + Precedents [NyayaRAG Table 3],0.6471,0.4298
+Facts + Statutes + Precedents [NyayaRAG Table 3],0.5058,0.3356

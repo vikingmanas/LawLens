@@ -8,3 +8,6 @@ data/.cache/
 *.zip
 .env
 app/storage/
+LeakAudit_LJP/data/*.csv
+LeakAudit_LJP/data/*.parquet
+LeakAudit_LJP/work/

@@ -1,0 +1,41 @@
+{
+  "dataset": "nyayarag_single",
+  "n": 4770,
+  "k": 5,
+  "1_unfiltered_leaked_index": {
+    "k": 5,
+    "self_hit_top1_pct": 95.56,
+    "future_neighbor_pct": 48.13,
+    "same_year_neighbor_pct": 4.89,
+    "knn_vote_acc": 92.43,
+    "knn_vote_bal_acc": 92.4,
+    "knn_vote_auroc": 0.9807
+  },
+  "2_self_excluded_leaked_index_no_time_filter": {
+    "k": 5,
+    "self_hit_top1_pct": 0.0,
+    "future_neighbor_pct": 48.23,
+    "same_year_neighbor_pct": 4.8,
+    "knn_vote_acc": 60.08,
+    "knn_vote_bal_acc": 60.07,
+    "knn_vote_auroc": 0.6426
+  },
+  "3_self_excluded_leaked_index_strict_earlier": {
+    "k": 5,
+    "self_hit_top1_pct": 0.0,
+    "future_neighbor_pct": 0.0,
+    "same_year_neighbor_pct": 0.0,
+    "knn_vote_acc": 58.6,
+    "knn_vote_bal_acc": 58.47,
+    "knn_vote_auroc": 0.6165
+  },
+  "4_clean_osd_masked_index_strict_earlier": {
+    "k": 5,
+    "self_hit_top1_pct": 0.0,
+    "future_neighbor_pct": 0.0,
+    "same_year_neighbor_pct": 0.0,
+    "knn_vote_acc": 54.95,
+    "knn_vote_bal_acc": 54.79,
+    "knn_vote_auroc": 0.5667
+  }
+}

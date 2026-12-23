@@ -1,0 +1,126 @@
+{
+  "dataset": "nyayarag_single",
+  "regime": "LLM summary (post-ruling prompt)",
+  "scorer": "tfidf",
+  "runtime_sec": 288.2,
+  "peak_ram_mb": 252.8,
+  "dli_summary": {
+    "n": 4770,
+    "accepted_pct": 49.16,
+    "c_doc_pct": 92.43,
+    "any_flag_doc_pct": 94.15,
+    "kw_bal_acc_raw": 66.81,
+    "kw_bal_acc_masked": 50.0,
+    "probe_acc_raw": 73.63,
+    "probe_acc_masked": 59.27,
+    "probe_acc_drop_pp": 14.36,
+    "probe_bal_acc_raw": 73.5,
+    "probe_bal_acc_masked": 59.18,
+    "probe_bal_acc_drop_pp": 14.32,
+    "probe_auroc_raw": 0.8119,
+    "probe_auroc_masked": 0.6222,
+    "probe_auroc_drop": 0.1897,
+    "g_kw": 0.3361,
+    "g_probe": 0.3794,
+    "dli": 0.5277,
+    "dli_ci95": [
+      0.515,
+      0.5405
+    ],
+    "tier": "HIGH (Severe Decision Leakage)",
+    "mean_pre_retention": 0.9977
+  },
+  "pre_ruling_field_leak_pct": 13.04,
+  "temporal_drift": {
+    "year_min": 1950,
+    "year_max": 2024,
+    "q25_year": 1978,
+    "q75_year": 2007,
+    "early_accepted_pct": 37.04,
+    "late_accepted_pct": 57.3,
+    "drift_pp": 20.25
+  },
+  "reported_rows_validation": [
+    {
+      "name": "Facts Only [NyayaRAG Table 3]",
+      "acc_pct": 51.13,
+      "macro_recall_pct": 51.3,
+      "abs_gap_pp": 0.17,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": true,
+      "verdict": "PASS (Binary-consistent)"
+    },
+    {
+      "name": "CaseText Only [NyayaRAG Table 3]",
+      "acc_pct": 62.27,
+      "macro_recall_pct": 30.88,
+      "abs_gap_pp": 31.39,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": false,
+      "verdict": "FAIL: |Acc - MacroR| = 31.39 pp > 0.84 pp bound"
+    },
+    {
+      "name": "CaseText + Statutes [NyayaRAG Table 3]",
+      "acc_pct": 67.07,
+      "macro_recall_pct": 44.55,
+      "abs_gap_pp": 22.52,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": false,
+      "verdict": "FAIL: |Acc - MacroR| = 22.52 pp > 0.84 pp bound"
+    },
+    {
+      "name": "CaseText + Precedents [NyayaRAG Table 3]",
+      "acc_pct": 61.73,
+      "macro_recall_pct": 41.35,
+      "abs_gap_pp": 20.38,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": false,
+      "verdict": "FAIL: |Acc - MacroR| = 20.38 pp > 0.84 pp bound"
+    },
+    {
+      "name": "CaseText + Statutes + Precedents [NyayaRAG Table 3]",
+      "acc_pct": 64.71,
+      "macro_recall_pct": 42.98,
+      "abs_gap_pp": 21.73,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": false,
+      "verdict": "FAIL: |Acc - MacroR| = 21.73 pp > 0.84 pp bound"
+    },
+    {
+      "name": "Facts + Statutes + Precedents [NyayaRAG Table 3]",
+      "acc_pct": 50.58,
+      "macro_recall_pct": 33.56,
+      "abs_gap_pp": 17.02,
+      "binary_bound_pp": 0.84,
+      "binary_feasible": false,
+      "verdict": "FAIL: |Acc - MacroR| = 17.02 pp > 0.84 pp bound"
+    }
+  ],
+  "checklist": [
+    {
+      "item": "1. Pre-decision input purity (DLI < 0.08 and doc-leak < 10%)",
+      "status": "FAIL",
+      "detail": "DLI = 0.528 (0.515..0.540), doc-leak = 92.43%"
+    },
+    {
+      "item": "2. Post-mask zero-learning keyword floor (|BalAcc_kw_masked - 50%| <= 2 pp)",
+      "status": "PASS",
+      "detail": "Keyword BalAcc: raw 66.81% -> masked 50.0%"
+    },
+    {
+      "item": "3. Pre-ruling field contamination check",
+      "status": "WARN",
+      "detail": "13.04% of pre_ruling records contain outcome cues"
+    },
+    {
+      "item": "4. Temporal label-shift check (|late - early Accepted %| <= 10 pp)",
+      "status": "WARN",
+      "detail": "Early (37.04%) -> Late (57.3%), drift = +20.25 pp"
+    },
+    {
+      "item": "5. Algebraic label-space feasibility of reported metrics",
+      "status": "FAIL",
+      "detail": "1/6 reported rows feasible on binary set"
+    }
+  ]
+}

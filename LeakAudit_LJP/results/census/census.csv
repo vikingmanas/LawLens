@@ -1,0 +1,7 @@
+dataset,regime,n,accepted_pct,c_doc_pct,any_flag_doc_pct,kw_bal_acc_raw,kw_bal_acc_masked,probe_acc_raw,probe_acc_masked,probe_acc_drop_pp,probe_bal_acc_raw,probe_bal_acc_masked,probe_bal_acc_drop_pp,probe_auroc_raw,probe_auroc_masked,probe_auroc_drop,g_kw,g_probe,dli,dli_ci95,tier
+nyayarag_single,LLM summary (post-ruling prompt),4770,49.16,92.43,94.15,66.81,50.0,73.63,59.27,14.36,73.5,59.18,14.32,0.8119,0.6222,0.1897,0.3361,0.3794,0.5277,"[0.5112, 0.5402]",HIGH (Severe Decision Leakage)
+nyayarag_multi,LLM summary (multi-petition),3629,47.86,92.45,94.21,66.7,50.0,74.4,59.85,14.55,73.89,59.37,14.52,0.8205,0.6213,0.1992,0.334,0.3984,0.5337,"[0.5184, 0.5501]",HIGH (Severe Decision Leakage)
+predex_leaked,PredEx + decision-bearing final rationale,2801,49.48,3.13,36.52,51.68,50.0,60.87,60.59,0.28,60.82,60.54,0.28,0.6484,0.6468,0.0016,0.0335,0.0032,0.0222,"[0.0158, 0.0289]",LOW (Clean Pre-Ruling)
+ildc_single,End-masked SCI judgment,5000,36.82,2.14,16.74,52.47,50.0,67.22,66.98,0.24,57.39,57.05,0.34,0.7248,0.7179,0.0069,0.0493,0.0138,0.0285,"[0.0234, 0.0341]",LOW (Clean Pre-Ruling)
+predex,Expert-segmented pre-ruling text,2801,49.48,3.05,38.41,51.64,50.0,60.3,60.26,0.04,60.25,60.22,0.03,0.6434,0.6421,0.0013,0.0328,0.0026,0.0215,"[0.0152, 0.0282]",LOW (Clean Pre-Ruling)
+tathyanyaya,Fact-only SCI benchmark,2389,47.72,8.14,29.05,50.83,50.0,60.03,59.98,0.05,59.58,59.56,0.02,0.6321,0.6306,0.0015,0.0166,0.003,0.0313,"[0.0253, 0.0376]",LOW (Clean Pre-Ruling)

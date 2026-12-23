@@ -1,0 +1,86 @@
+version: "1.0.0-frozen"
+jurisdiction: "Supreme Court of India (Appellate Civil, Criminal, Constitutional, Tax, Service)"
+annotation_rule: >
+  Label 1 only if the sentence states or clearly implies the present Court's own final
+  decision in this case (direction +1 = appellant wins / allowed; 0 = appellant loses /
+  dismissed; -1 = decision revealed but direction mixed or neutral). Exclude lower-court
+  procedural history, party contentions, and abstract statutory statements.
+
+positive_disposition_families:
+  appeal_allowed:
+    direction: 1
+    patterns:
+      - '\b(?:the\s+|this\s+|these\s+|present\s+|instant\s+|criminal\s+|civil\s+)?appeals?\s+(?:is|are|was|were|stands?|stood|be|hereby)\s+(?:partly\s+|partially\s+)?(?:allowed|accepted|succeeded?)\b'
+      - '\b(?:supreme\s+court|present\s+court|this\s+court|the\s+court)\s+(?:partly\s+|partially\s+)?(?:allowed|accepted)\s+the\s+(?:criminal\s+|civil\s+)?appeals?\b'
+      - '\bwrit\s+petitions?\s+(?:is|are|was|were|stands?)\s+(?:partly\s+)?allowed\b'
+      - '\bleave\s+granted[,;.\s]+(?:and\s+)?(?:the\s+)?appeals?\s+(?:is|are|was|were)\s+allowed\b'
+      - '\bappeals?\s+succeeds?\s+and\s+(?:is|are)\s+allowed\b'
+  impugned_order_reversed:
+    direction: 1
+    patterns:
+      - '\b(?:impugned\s+)?(?:judgment|judgement|order|decree|conviction)(?:\s+and\s+(?:order|sentence))?(?:\s+of\s+the\s+high\s+court)?\s+(?:is|are|was|were|stands?)\s+(?:hereby\s+)?(?:set\s+aside|quashed|reversed)\b'
+      - '\b(?:we|this\s+court|present\s+court|supreme\s+court|the\s+court)\s+(?:hereby\s+)?(?:set\s+aside|quashed|reversed)\s+the\s+(?:impugned\s+|high\s+court''?s?\s+)?(?:judgment|judgement|order|conviction|decree)\b'
+  relief_acquittal_remand:
+    direction: 1
+    patterns:
+      - '\b(?:appellant|accused)\s+(?:is|are|was|were)\s+(?:hereby\s+)?acquitted\b'
+      - '\bsentence\s+(?:awarded\s+to\s+the\s+appellant\s+)?(?:is|was|stands)\s+reduced\s+to\s+the\s+period\s+already\s+undergone\b'
+      - '\b(?:matter|case)\s+(?:is|was)\s+(?:hereby\s+)?remanded\s+(?:back\s+)?to\s+the\s+(?:high\s+court|trial\s+court|tribunal)\b'
+
+negative_disposition_families:
+  appeal_dismissed:
+    direction: 0
+    patterns:
+      - '\b(?:the\s+|this\s+|these\s+|present\s+|instant\s+|criminal\s+|civil\s+)?appeals?\s+(?:is|are|was|were|stands?|stood|be|hereby)\s+(?:dismissed|rejected)\b'
+      - '\b(?:supreme\s+court|present\s+court|this\s+court|the\s+court)\s+(?:dismissed|rejected)\s+the\s+(?:criminal\s+|civil\s+)?(?:appeals?|petitions?)\b'
+      - '\b(?:the\s+|this\s+)?appeals?\s+fails?\s+and\s+(?:is|are)\s+(?:accordingly\s+|hereby\s+)?dismissed\b'
+      - '\bspecial\s+leave\s+petitions?\s+(?:is|are|was|were|stands?)\s+dismissed\b'
+      - '\bslp\s+(?:is|was|stands)\s+dismissed\b'
+      - '\bwrit\s+petitions?\s+(?:is|are|was|were|stands?)\s+dismissed\b'
+  no_merit_or_infirmity:
+    direction: 0
+    patterns:
+      - '\b(?:we\s+|the\s+court\s+|supreme\s+court\s+)?(?:find|found|see|saw)\s+no\s+(?:merit|substance|infirmity|illegality|perversity|reason\s+to\s+interfere|ground\s+to\s+interfere)\b'
+      - '\bappeals?\s+(?:is|are|was|were)\s+(?:wholly\s+)?(?:devoid\s+of\s+merit|without\s+merit|meritless)\b'
+      - '\bno\s+case\s+(?:is|was)\s+made\s+out\s+for\s+interference\b'
+  lower_judgment_upheld:
+    direction: 0
+    patterns:
+      - '\b(?:impugned\s+)?(?:judgment|judgement|order|conviction)(?:\s+and\s+(?:order|sentence))?(?:\s+of\s+the\s+high\s+court)?\s+(?:is|are|was|were|stands?)\s+(?:hereby\s+)?(?:upheld|affirmed|confirmed|maintained)\b'
+      - '\b(?:we|this\s+court|present\s+court|supreme\s+court|the\s+court)\s+(?:upheld|affirmed|confirmed|uphold|affirm|confirm)\s+the\s+(?:impugned\s+|high\s+court''?s?\s+)?(?:judgment|judgement|order|conviction|decision)\b'
+
+neutral_disposition_families:
+  disposed_neutral:
+    direction: -1
+    patterns:
+      - '\b(?:accordingly|in\s+the\s+result|consequently)[,\s]+(?:the\s+|these\s+)?(?:appeals?|matters?|petitions?)\s+(?:is|are|stands?)\s+disposed\s+of\b'
+      - '\bno\s+order\s+as\s+to\s+costs\b'
+      - '##\s*pred[a-z_]*\s*:'
+
+exclusion_guards:
+  party_contention_guard:
+    description: "Excludes sentences merely reporting counsel submissions or prayers"
+    patterns:
+      - '\b(?:appellant|petitioner|respondent|counsel|learned\s+counsel|senior\s+counsel|advocate)\s+(?:contends?|contended|submits?|submitted|argues?|argued|urges?|urged|prays?|prayed|seeks?|sought)\s+that\b'
+      - '\bwhether\s+the\s+(?:high\s+court|trial\s+court|appeal|impugned)\b'
+  lower_court_history_guard:
+    description: "Excludes sentences strictly describing what Trial Court, High Court, or Tribunal held earlier unless present Court also rules"
+    present_court_override: '\b(?:present\s+court|this\s+court|supreme\s+court|we\s+(?:hold|find|allow|dismiss|set\s+aside|uphold|affirm)|accordingly|in\s+conclusion|ruling\s+by\s+present\s+court)\b'
+    patterns:
+      - '\b(?:trial\s+court|sessions?\s+court|sessions?\s+judge|magistrate|high\s+court|division\s+bench|single\s+judge|appellate\s+tribunal|labour\s+court|industrial\s+tribunal|national\s+commission|district\s+forum)\b[^.]{0,60}\b(?:allowed|dismissed|rejected|set\s+aside|upheld|affirmed|confirmed|convicted|acquitted|remanded|quashed)\b'
+      - '\baggrieved\s+by\s+the\s+(?:impugned\s+)?(?:dismissal|order|judgment|conviction|acquittal|decree)\b'
+      - '\b(?:preferred|filed)\s+(?:this|the\s+present|these|an?)\s+(?:criminal\s+|civil\s+)?appeals?\s+against\b'
+  statutory_principle_guard:
+    description: "Excludes abstract descriptions of statutory provisions"
+    patterns:
+      - '^section\s+\d+[a-z]?\s+of\s+the\b.*\b(?:provides|states|applies|defines)\b'
+
+post_ruling_headers:
+  - 'Ruling by Present Court (Decision)'
+  - 'Conclusion'
+  - 'Ratio of the decision'
+
+pre_ruling_headers:
+  - 'Facts'
+  - 'Issues'
+  - 'Statute'

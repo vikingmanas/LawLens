@@ -1,0 +1,71 @@
+{
+  "dataset": "predex_leaked",
+  "regime": "PredEx + decision-bearing final rationale",
+  "scorer": "tfidf",
+  "runtime_sec": 39989.47,
+  "peak_ram_mb": 255.4,
+  "dli_summary": {
+    "n": 1000,
+    "accepted_pct": 48.6,
+    "c_doc_pct": 3.07,
+    "any_flag_doc_pct": 36.5,
+    "kw_bal_acc_raw": 52.18,
+    "kw_bal_acc_masked": 50.0,
+    "probe_acc_raw": 58.9,
+    "probe_acc_masked": 58.0,
+    "probe_acc_drop_pp": 0.9,
+    "probe_bal_acc_raw": 58.54,
+    "probe_bal_acc_masked": 57.64,
+    "probe_bal_acc_drop_pp": 0.9,
+    "probe_auroc_raw": 0.6133,
+    "probe_auroc_masked": 0.6116,
+    "probe_auroc_drop": 0.0017,
+    "g_kw": 0.0435,
+    "g_probe": 0.0034,
+    "dli": 0.0256,
+    "dli_ci95": [
+      0.0161,
+      0.0369
+    ],
+    "tier": "LOW (Clean Pre-Ruling)",
+    "mean_pre_retention": 0.9924
+  },
+  "pre_ruling_field_leak_pct": 37.4,
+  "temporal_drift": {
+    "year_min": 1950,
+    "year_max": 2022,
+    "q25_year": 1965,
+    "q75_year": 2009,
+    "early_accepted_pct": 41.94,
+    "late_accepted_pct": 65.57,
+    "drift_pp": 23.64
+  },
+  "reported_rows_validation": [],
+  "checklist": [
+    {
+      "item": "1. Pre-decision input purity (DLI < 0.08 and doc-leak < 10%)",
+      "status": "PASS",
+      "detail": "DLI = 0.026 (0.016..0.037), doc-leak = 3.07%"
+    },
+    {
+      "item": "2. Post-mask zero-learning keyword floor (|BalAcc_kw_masked - 50%| <= 2 pp)",
+      "status": "PASS",
+      "detail": "Keyword BalAcc: raw 52.18% -> masked 50.0%"
+    },
+    {
+      "item": "3. Pre-ruling field contamination check",
+      "status": "WARN",
+      "detail": "37.4% of pre_ruling records contain outcome cues"
+    },
+    {
+      "item": "4. Temporal label-shift check (|late - early Accepted %| <= 10 pp)",
+      "status": "WARN",
+      "detail": "Early (41.94%) -> Late (65.57%), drift = +23.64 pp"
+    },
+    {
+      "item": "5. Algebraic label-space feasibility of reported metrics",
+      "status": "N/A",
+      "detail": "No external rows provided"
+    }
+  ]
+}

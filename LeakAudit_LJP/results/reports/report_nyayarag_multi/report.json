@@ -1,0 +1,71 @@
+{
+  "dataset": "nyayarag_multi",
+  "regime": "LLM summary (multi-petition)",
+  "scorer": "tfidf",
+  "runtime_sec": 293.66,
+  "peak_ram_mb": 192.7,
+  "dli_summary": {
+    "n": 3629,
+    "accepted_pct": 47.86,
+    "c_doc_pct": 92.45,
+    "any_flag_doc_pct": 94.21,
+    "kw_bal_acc_raw": 66.7,
+    "kw_bal_acc_masked": 50.0,
+    "probe_acc_raw": 74.4,
+    "probe_acc_masked": 59.85,
+    "probe_acc_drop_pp": 14.55,
+    "probe_bal_acc_raw": 73.89,
+    "probe_bal_acc_masked": 59.37,
+    "probe_bal_acc_drop_pp": 14.52,
+    "probe_auroc_raw": 0.8205,
+    "probe_auroc_masked": 0.6213,
+    "probe_auroc_drop": 0.1992,
+    "g_kw": 0.334,
+    "g_probe": 0.3984,
+    "dli": 0.5337,
+    "dli_ci95": [
+      0.5184,
+      0.5507
+    ],
+    "tier": "HIGH (Severe Decision Leakage)",
+    "mean_pre_retention": 0.9967
+  },
+  "pre_ruling_field_leak_pct": 12.54,
+  "temporal_drift": {
+    "year_min": 1950,
+    "year_max": 2024,
+    "q25_year": 1978,
+    "q75_year": 2006,
+    "early_accepted_pct": 34.79,
+    "late_accepted_pct": 57.02,
+    "drift_pp": 22.23
+  },
+  "reported_rows_validation": [],
+  "checklist": [
+    {
+      "item": "1. Pre-decision input purity (DLI < 0.08 and doc-leak < 10%)",
+      "status": "FAIL",
+      "detail": "DLI = 0.534 (0.518..0.551), doc-leak = 92.45%"
+    },
+    {
+      "item": "2. Post-mask zero-learning keyword floor (|BalAcc_kw_masked - 50%| <= 2 pp)",
+      "status": "PASS",
+      "detail": "Keyword BalAcc: raw 66.7% -> masked 50.0%"
+    },
+    {
+      "item": "3. Pre-ruling field contamination check",
+      "status": "WARN",
+      "detail": "12.54% of pre_ruling records contain outcome cues"
+    },
+    {
+      "item": "4. Temporal label-shift check (|late - early Accepted %| <= 10 pp)",
+      "status": "WARN",
+      "detail": "Early (34.79%) -> Late (57.02%), drift = +22.23 pp"
+    },
+    {
+      "item": "5. Algebraic label-space feasibility of reported metrics",
+      "status": "N/A",
+      "detail": "No external rows provided"
+    }
+  ]
+}

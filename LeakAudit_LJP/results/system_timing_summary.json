@@ -1,0 +1,95 @@
+{
+  "total_pipeline_sec": 44933.26,
+  "runs": [
+    {
+      "dataset": "nyayarag_single",
+      "n": 4770,
+      "dli": 0.5277,
+      "tier": "HIGH (Severe Decision Leakage)",
+      "runtime_sec": 288.2,
+      "peak_ram_mb": 252.8,
+      "checklist_Statuses": [
+        "FAIL",
+        "PASS",
+        "WARN",
+        "WARN",
+        "FAIL"
+      ]
+    },
+    {
+      "dataset": "nyayarag_multi",
+      "n": 3629,
+      "dli": 0.5337,
+      "tier": "HIGH (Severe Decision Leakage)",
+      "runtime_sec": 293.66,
+      "peak_ram_mb": 192.7,
+      "checklist_Statuses": [
+        "FAIL",
+        "PASS",
+        "WARN",
+        "WARN",
+        "N/A"
+      ]
+    },
+    {
+      "dataset": "predex_leaked",
+      "n": 1000,
+      "dli": 0.0256,
+      "tier": "LOW (Clean Pre-Ruling)",
+      "runtime_sec": 39989.47,
+      "peak_ram_mb": 255.4,
+      "checklist_Statuses": [
+        "PASS",
+        "PASS",
+        "WARN",
+        "WARN",
+        "N/A"
+      ]
+    },
+    {
+      "dataset": "ildc_single",
+      "n": 1000,
+      "dli": 0.0073,
+      "tier": "LOW (Clean Pre-Ruling)",
+      "runtime_sec": 53.85,
+      "peak_ram_mb": 103.9,
+      "checklist_Statuses": [
+        "PASS",
+        "PASS",
+        "N/A",
+        "WARN",
+        "N/A"
+      ]
+    },
+    {
+      "dataset": "predex",
+      "n": 1000,
+      "dli": 0.0257,
+      "tier": "LOW (Clean Pre-Ruling)",
+      "runtime_sec": 124.86,
+      "peak_ram_mb": 215.0,
+      "checklist_Statuses": [
+        "PASS",
+        "PASS",
+        "N/A",
+        "WARN",
+        "N/A"
+      ]
+    },
+    {
+      "dataset": "tathyanyaya",
+      "n": 2389,
+      "dli": 0.0313,
+      "tier": "LOW (Clean Pre-Ruling)",
+      "runtime_sec": 81.14,
+      "peak_ram_mb": 181.4,
+      "checklist_Statuses": [
+        "PASS",
+        "PASS",
+        "N/A",
+        "WARN",
+        "N/A"
+      ]
+    }
+  ]
+}

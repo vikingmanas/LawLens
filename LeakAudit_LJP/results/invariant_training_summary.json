@@ -1,0 +1,190 @@
+{
+  "arch": "mlp",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "variants": {
+    "leaked": {
+      "unmasked_bal_acc": {
+        "mean": 69.14,
+        "sd": 0.49
+      },
+      "masked_bal_acc": {
+        "mean": 54.6,
+        "sd": 0.36
+      },
+      "masked_auroc": {
+        "mean": 0.5694,
+        "sd": 0.0046
+      },
+      "counterfactual_bal_acc": {
+        "mean": 26.77,
+        "sd": 0.3
+      },
+      "leak_sensitivity_abs_dp": {
+        "mean": 0.2169,
+        "sd": 0.0018
+      },
+      "cf_flip_rate_pct": {
+        "mean": 29.66,
+        "sd": 0.87
+      }
+    },
+    "masked": {
+      "unmasked_bal_acc": {
+        "mean": 59.97,
+        "sd": 0.93
+      },
+      "masked_bal_acc": {
+        "mean": 55.77,
+        "sd": 0.66
+      },
+      "masked_auroc": {
+        "mean": 0.5822,
+        "sd": 0.007
+      },
+      "counterfactual_bal_acc": {
+        "mean": 52.65,
+        "sd": 1.83
+      },
+      "leak_sensitivity_abs_dp": {
+        "mean": 0.1751,
+        "sd": 0.0068
+      },
+      "cf_flip_rate_pct": {
+        "mean": 20.27,
+        "sd": 1.43
+      }
+    },
+    "augment": {
+      "unmasked_bal_acc": {
+        "mean": 67.31,
+        "sd": 0.6
+      },
+      "masked_bal_acc": {
+        "mean": 55.45,
+        "sd": 0.81
+      },
+      "masked_auroc": {
+        "mean": 0.5836,
+        "sd": 0.0077
+      },
+      "counterfactual_bal_acc": {
+        "mean": 35.32,
+        "sd": 0.79
+      },
+      "leak_sensitivity_abs_dp": {
+        "mean": 0.1755,
+        "sd": 0.002
+      },
+      "cf_flip_rate_pct": {
+        "mean": 20.31,
+        "sd": 0.52
+      }
+    },
+    "cf": {
+      "unmasked_bal_acc": {
+        "mean": 67.92,
+        "sd": 0.63
+      },
+      "masked_bal_acc": {
+        "mean": 55.08,
+        "sd": 0.46
+      },
+      "masked_auroc": {
+        "mean": 0.5745,
+        "sd": 0.0081
+      },
+      "counterfactual_bal_acc": {
+        "mean": 97.29,
+        "sd": 0.38
+      },
+      "leak_sensitivity_abs_dp": {
+        "mean": 0.2021,
+        "sd": 0.0034
+      },
+      "cf_flip_rate_pct": {
+        "mean": 42.11,
+        "sd": 0.2
+      }
+    },
+    "consistency": {
+      "unmasked_bal_acc": {
+        "mean": 58.59,
+        "sd": 0.85
+      },
+      "masked_bal_acc": {
+        "mean": 55.37,
+        "sd": 0.79
+      },
+      "masked_auroc": {
+        "mean": 0.5818,
+        "sd": 0.0063
+      },
+      "counterfactual_bal_acc": {
+        "mean": 65.12,
+        "sd": 0.85
+      },
+      "leak_sensitivity_abs_dp": {
+        "mean": 0.1028,
+        "sd": 0.0016
+      },
+      "cf_flip_rate_pct": {
+        "mean": 9.73,
+        "sd": 0.4
+      }
+    }
+  },
+  "beta_sweep_seed0": [
+    {
+      "arch": "mlp",
+      "variant": "consistency",
+      "beta": 0.5,
+      "seed": 0,
+      "n": 4770,
+      "unmasked_bal_acc": 59.42,
+      "unmasked_auroc": 0.6342,
+      "masked_bal_acc": 55.96,
+      "masked_macro_f1": 55.95,
+      "masked_auroc": 0.5838,
+      "counterfactual_bal_acc": 70.26,
+      "leak_sensitivity_abs_dp": 0.112,
+      "raw_vs_mask_flip_rate_pct": 12.54,
+      "cf_flip_rate_pct": 14.28
+    },
+    {
+      "arch": "mlp",
+      "variant": "consistency",
+      "beta": 1.0,
+      "seed": 0,
+      "n": 4770,
+      "unmasked_bal_acc": 59.56,
+      "unmasked_auroc": 0.6301,
+      "masked_bal_acc": 55.97,
+      "masked_macro_f1": 55.96,
+      "masked_auroc": 0.5842,
+      "counterfactual_bal_acc": 65.38,
+      "leak_sensitivity_abs_dp": 0.1034,
+      "raw_vs_mask_flip_rate_pct": 12.35,
+      "cf_flip_rate_pct": 9.35
+    },
+    {
+      "arch": "mlp",
+      "variant": "consistency",
+      "beta": 2.0,
+      "seed": 0,
+      "n": 4770,
+      "unmasked_bal_acc": 58.74,
+      "unmasked_auroc": 0.6238,
+      "masked_bal_acc": 56.03,
+      "masked_macro_f1": 56.01,
+      "masked_auroc": 0.5845,
+      "counterfactual_bal_acc": 61.86,
+      "leak_sensitivity_abs_dp": 0.0929,
+      "raw_vs_mask_flip_rate_pct": 11.72,
+      "cf_flip_rate_pct": 5.79
+    }
+  ]
+}

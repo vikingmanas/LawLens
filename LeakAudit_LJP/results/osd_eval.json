@@ -1,0 +1,20 @@
+{
+  "eval_source": "doc_disjoint_heldout_silver",
+  "n_train_sentences": 16060,
+  "n_eval_sentences": 3938,
+  "rules_only": {
+    "n": 3938,
+    "positives": 173,
+    "precision": 1.0,
+    "recall": 0.5318,
+    "f1": 0.6943
+  },
+  "tfidf_hybrid": {
+    "n": 3938,
+    "positives": 173,
+    "precision": 0.8824,
+    "recall": 0.8671,
+    "f1": 0.8746,
+    "auroc": 0.99
+  }
+}

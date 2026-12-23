@@ -1,0 +1,88 @@
+datasets:
+  nyayarag_single:
+    path: "data/nyayarag_single.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "summary"
+    pre_ruling_col: "facts"
+    full_text_col: "full_text"
+    regime: "LLM summary (post-ruling prompt)"
+    max_rows: null
+
+  nyayarag_multi:
+    path: "data/nyayarag_multi.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "summary"
+    pre_ruling_col: "facts"
+    full_text_col: "full_text"
+    regime: "LLM summary (multi-petition)"
+    max_rows: null
+
+  ildc_single:
+    path: "data/ildc_single.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: null
+    full_text_col: null
+    regime: "End-masked SCI judgment"
+    max_rows: 5000
+
+  predex:
+    path: "data/predex.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: "text"
+    full_text_col: null
+    regime: "Expert-segmented pre-ruling text"
+    max_rows: null
+
+  predex_leaked:
+    path: "data/predex_leaked.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: "pre_ruling"
+    full_text_col: null
+    regime: "PredEx + decision-bearing final rationale"
+    max_rows: null
+
+  tathyanyaya:
+    path: "data/tathyanyaya.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: "text"
+    full_text_col: null
+    regime: "Fact-only SCI benchmark"
+    max_rows: 5000
+
+  sci_heldout_full:
+    path: "data/sci_heldout_full.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: "facts"
+    full_text_col: "text"
+    regime: "Raw unmasked SCI full judgments (56k held-out)"
+    max_rows: 5000
+
+  nyayaanumana:
+    path: "data/nyayaanumana.csv"
+    id_col: "id"
+    label_col: "label"
+    year_col: "year"
+    text_col: "text"
+    pre_ruling_col: null
+    full_text_col: null
+    regime: "Large-scale Indian court judgments (5k sample)"
+    max_rows: 5000

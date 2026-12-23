@@ -1,0 +1,12 @@
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Benchmark & Input Regime & $n$ & Doc-Leak (\%) & KW BalAcc (Raw$\rightarrow$Mask) & Probe BalAcc (Raw$\rightarrow$Mask) & $\Delta$AUROC & DLI [95\% CI] \\
+\midrule
+nyayarag\_single & LLM summary (post-ruling prompt) & 4,770 & 92.4 & 66.8$\rightarrow$50.0 & 73.50$\rightarrow$59.18 & -0.190 & \textbf{0.528} [0.511, 0.540] \\
+nyayarag\_multi & LLM summary (multi-petition) & 3,629 & 92.5 & 66.7$\rightarrow$50.0 & 73.89$\rightarrow$59.37 & -0.199 & \textbf{0.534} [0.518, 0.550] \\
+predex\_leaked & PredEx + decision-bearing final rationale & 2,801 & 3.1 & 51.7$\rightarrow$50.0 & 60.82$\rightarrow$60.54 & -0.002 & \textbf{0.022} [0.016, 0.029] \\
+ildc\_single & End-masked SCI judgment & 5,000 & 2.1 & 52.5$\rightarrow$50.0 & 57.39$\rightarrow$57.05 & -0.007 & \textbf{0.029} [0.023, 0.034] \\
+predex & Expert-segmented pre-ruling text & 2,801 & 3.0 & 51.6$\rightarrow$50.0 & 60.25$\rightarrow$60.22 & -0.001 & \textbf{0.021} [0.015, 0.028] \\
+tathyanyaya & Fact-only SCI benchmark & 2,389 & 8.1 & 50.8$\rightarrow$50.0 & 59.58$\rightarrow$59.56 & -0.002 & \textbf{0.031} [0.025, 0.038] \\
+\bottomrule
+\end{tabular}

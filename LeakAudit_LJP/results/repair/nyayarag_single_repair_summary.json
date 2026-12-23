@@ -1,0 +1,19 @@
+{
+  "dataset": "nyayarag_single",
+  "n_repaired": 1500,
+  "scorer": "tfidf",
+  "residual_kb_rule_hit_pct": 0.0,
+  "mean_pre_decision_rouge_l_f1": 0.8148,
+  "dli_before_repair": 0.5234,
+  "dli_before_ci95": [
+    0.4973,
+    0.5475
+  ],
+  "dli_after_repair": 0.1285,
+  "dli_after_ci95": [
+    0.1187,
+    0.1369
+  ],
+  "probe_bal_acc_before": 70.56,
+  "probe_bal_acc_after": 55.47
+}

@@ -1,0 +1,12 @@
+{
+  "variant": "leaked",
+  "arch": "mlp",
+  "n_evaluated_with_mixed_sents": 198,
+  "median_sar": 1.0325,
+  "iqr_25_75": [
+    0.9389,
+    1.1495
+  ],
+  "mean_sar": 1.0631,
+  "pct_sar_gt_1_5": 2.02
+}

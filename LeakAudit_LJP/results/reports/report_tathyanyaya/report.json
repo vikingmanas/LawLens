@@ -1,0 +1,71 @@
+{
+  "dataset": "tathyanyaya",
+  "regime": "Fact-only SCI benchmark",
+  "scorer": "tfidf",
+  "runtime_sec": 81.14,
+  "peak_ram_mb": 181.4,
+  "dli_summary": {
+    "n": 2389,
+    "accepted_pct": 47.72,
+    "c_doc_pct": 8.14,
+    "any_flag_doc_pct": 29.05,
+    "kw_bal_acc_raw": 50.83,
+    "kw_bal_acc_masked": 50.0,
+    "probe_acc_raw": 60.03,
+    "probe_acc_masked": 59.98,
+    "probe_acc_drop_pp": 0.05,
+    "probe_bal_acc_raw": 59.58,
+    "probe_bal_acc_masked": 59.56,
+    "probe_bal_acc_drop_pp": 0.02,
+    "probe_auroc_raw": 0.6321,
+    "probe_auroc_masked": 0.6306,
+    "probe_auroc_drop": 0.0015,
+    "g_kw": 0.0166,
+    "g_probe": 0.003,
+    "dli": 0.0313,
+    "dli_ci95": [
+      0.0253,
+      0.0369
+    ],
+    "tier": "LOW (Clean Pre-Ruling)",
+    "mean_pre_retention": 0.9775
+  },
+  "pre_ruling_field_leak_pct": null,
+  "temporal_drift": {
+    "year_min": 1950,
+    "year_max": 2022,
+    "q25_year": 1959,
+    "q75_year": 1999,
+    "early_accepted_pct": 38.05,
+    "late_accepted_pct": 58.08,
+    "drift_pp": 20.03
+  },
+  "reported_rows_validation": [],
+  "checklist": [
+    {
+      "item": "1. Pre-decision input purity (DLI < 0.08 and doc-leak < 10%)",
+      "status": "PASS",
+      "detail": "DLI = 0.031 (0.025..0.037), doc-leak = 8.14%"
+    },
+    {
+      "item": "2. Post-mask zero-learning keyword floor (|BalAcc_kw_masked - 50%| <= 2 pp)",
+      "status": "PASS",
+      "detail": "Keyword BalAcc: raw 50.83% -> masked 50.0%"
+    },
+    {
+      "item": "3. Pre-ruling field contamination check",
+      "status": "N/A",
+      "detail": "No separate pre_ruling column"
+    },
+    {
+      "item": "4. Temporal label-shift check (|late - early Accepted %| <= 10 pp)",
+      "status": "WARN",
+      "detail": "Early (38.05%) -> Late (58.08%), drift = +20.03 pp"
+    },
+    {
+      "item": "5. Algebraic label-space feasibility of reported metrics",
+      "status": "N/A",
+      "detail": "No external rows provided"
+    }
+  ]
+}
