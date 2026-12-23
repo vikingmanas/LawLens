@@ -1,0 +1,32 @@
+{
+  "evaluation": "Exploratory only: this test cohort was inspected in the earlier baseline comparison before this model was selected. Candidate settings were selected on validation years 2006-2012 only.",
+  "n_test": 559,
+  "our_validation_frozen_model": {
+    "accuracy_pct": 50.089,
+    "macro_f1_pct": 49.654,
+    "balanced_accuracy_pct": 52.033
+  },
+  "nyayarag_repaired_e10_facts_only": {
+    "accuracy_pct": 55.635,
+    "macro_f1_pct": 54.138,
+    "balanced_accuracy_pct": 55.22
+  },
+  "accuracy_difference_pp": -5.55,
+  "macro_f1_difference_pp": -4.48,
+  "paired_bootstrap_95_ci_accuracy_difference_pp": [
+    -11.09,
+    0.0
+  ],
+  "paired_bootstrap_95_ci_macro_f1_difference_pp": [
+    -10.05,
+    0.92
+  ],
+  "our_only_correct": 110,
+  "e10_only_correct": 141,
+  "mcnemar_exact_two_sided_p": 0.058063969515125116,
+  "frozen_settings": {
+    "features": "NyayaRAG facts-only TF-IDF 1800 unigram/bigrams",
+    "C": 1,
+    "threshold": 0.51
+  }
+}

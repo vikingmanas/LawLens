@@ -1,0 +1,51 @@
+{
+  "protocol": "train years <=2005; validation years 2006-2012 unused for fitting/threshold; held-out test years >=2013; same binary cases, facts field only",
+  "n_train": 3412,
+  "n_validation_reserved": 799,
+  "n_test": 559,
+  "test_year_min_max": [
+    2013,
+    2024
+  ],
+  "test_accepted_prevalence_pct": 65.12,
+  "our_facts_tfidf_logistic": {
+    "n": 559,
+    "acc": 49.73166368515206,
+    "macro_p": 52.310487374601756,
+    "macro_r": 52.472527472527474,
+    "macro_f1": 49.498291200082306,
+    "tn": 120,
+    "fp": 75,
+    "fn": 206,
+    "tp": 158
+  },
+  "nyayarag_repaired_e10_facts_only": {
+    "n": 559,
+    "acc": 55.635062611806795,
+    "macro_p": 54.75927448360909,
+    "macro_r": 55.219780219780226,
+    "macro_f1": 54.137885404260956,
+    "tn": 105,
+    "fp": 90,
+    "fn": 158,
+    "tp": 206
+  },
+  "accuracy_difference_pp": -5.9,
+  "macro_f1_difference_pp": -4.64,
+  "paired_bootstrap_95_ci_accuracy_difference_pp": [
+    -11.45,
+    -0.36
+  ],
+  "paired_bootstrap_95_ci_macro_f1_difference_pp": [
+    -10.0,
+    0.76
+  ],
+  "our_only_correct": 106,
+  "e10_only_correct": 139,
+  "mcnemar_exact_two_sided_p": 0.040694718036594725,
+  "limitations": [
+    "NyayaRAG baseline is our repaired greedy 4-bit E10 inference, not the paper's published number.",
+    "Facts field contains documented residual outcome cues; this is not certified leakage-free.",
+    "No hyperparameter or threshold tuning on the test cohort; fixed l2=3 and threshold=0.5."
+  ]
+}

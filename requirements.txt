@@ -9,3 +9,5 @@ uvicorn
 pymupdf
 python-multipart
 httpx
+transformers>=4.45,<6
+accelerate>=0.34

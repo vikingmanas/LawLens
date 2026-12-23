@@ -1,0 +1,75 @@
+{
+  "split": "fit <=2005; select on 2006-2012; test years >=2013 not used/read",
+  "n_train": 3412,
+  "n_validation": 799,
+  "facts_only_nyayarag_e10_validation": {
+    "accuracy_pct": 51.564,
+    "macro_f1_pct": 51.534,
+    "balanced_accuracy_pct": 51.559
+  },
+  "features": "NyayaRAG reproduction TF-IDF facts only (max_features 1800, min_df 3, unigrams+bigrams)",
+  "search": "logistic C in [0.01,0.1,1,10,100,1000], class_weight None/balanced, threshold 0.30-0.70 by 0.01; rank validation macro-F1 then balanced accuracy then accuracy",
+  "selected": {
+    "C": 1,
+    "class_weight": null,
+    "threshold": 0.51,
+    "validation": {
+      "accuracy_pct": 53.817,
+      "macro_f1_pct": 53.794,
+      "balanced_accuracy_pct": 54.037
+    }
+  },
+  "next_5": [
+    {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "threshold": 0.52,
+      "validation": {
+        "accuracy_pct": 53.817,
+        "macro_f1_pct": 53.788,
+        "balanced_accuracy_pct": 54.049
+      }
+    },
+    {
+      "C": 1,
+      "class_weight": "balanced",
+      "threshold": 0.55,
+      "validation": {
+        "accuracy_pct": 53.692,
+        "macro_f1_pct": 53.654,
+        "balanced_accuracy_pct": 53.941
+      }
+    },
+    {
+      "C": 0.1,
+      "class_weight": null,
+      "threshold": 0.48,
+      "validation": {
+        "accuracy_pct": 53.692,
+        "macro_f1_pct": 53.603,
+        "balanced_accuracy_pct": 54.011
+      }
+    },
+    {
+      "C": 1,
+      "class_weight": "balanced",
+      "threshold": 0.54,
+      "validation": {
+        "accuracy_pct": 53.442,
+        "macro_f1_pct": 53.442,
+        "balanced_accuracy_pct": 53.562
+      }
+    },
+    {
+      "C": 1,
+      "class_weight": null,
+      "threshold": 0.5,
+      "validation": {
+        "accuracy_pct": 53.317,
+        "macro_f1_pct": 53.315,
+        "balanced_accuracy_pct": 53.408
+      }
+    }
+  ],
+  "validation_best_score_is_not_test_evidence": true
+}

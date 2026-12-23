@@ -421,7 +421,7 @@
         "citation_validity_rate_pct": 100.0,
         "expected_paragraph_cited_rate_pct": 100.0,
         "unanswerable_refusal_rate_pct": 100.0,
-        "fallback_warnings": 0
+        "fallback_warnings": 8
       },
       "per_question": [
         {
@@ -429,122 +429,134 @@
           "kind": "direct",
           "answerable": true,
           "question": "What are the key facts of this case?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
             "Page 1, ¶5"
           ],
           "valid_citations_in_top5": 1,
-          "answer_preview": "The case involves a cooperative bank in Pune that filed FIR No. 89 of 2016, alleging that between March 2015 and November 2015 Respondent No. 1, a Senior Systems Officer, conspired with Respondent No. 2 to forge digital authorization vouchers and transfer Rs. "
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Brief Facts of the Case: The complainant, a cooperative bank located in Pune, lodged First\nInformation Report (FIR) No. 89 of 2016 alleging that between March 2015 and November 2015,\n"
         },
         {
           "id": "Q2",
           "kind": "paraphrased",
           "answerable": true,
           "question": "How much money was allegedly stolen from the Pune bank?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
-            "Page 1, ¶5"
+            "Page 1, ¶5",
+            "Page 3, ¶1",
+            "Page 1, ¶7"
           ],
-          "valid_citations_in_top5": 1,
-          "answer_preview": "The FIR alleged that Rs. 1.84 crores were transferred into shell accounts, i.e., the amount purportedly stolen from the Pune bank [Page 1, ¶5]."
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Brief Facts of the Case: The complainant, a cooperative bank located in Pune, lodged First\nInformation Report (FIR) No. 1, who was employed as Senior Systems Officer, conspired with R"
         },
         {
           "id": "Q3",
           "kind": "direct",
           "answerable": true,
           "question": "What sentence did the Trial Court impose?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
-            "Page 1, ¶7"
+            "Page 1, ¶7",
+            "Page 2, ¶2",
+            "Page 3, ¶2"
           ],
-          "valid_citations_in_top5": 1,
-          "answer_preview": "The Trial Court sentenced both respondents to rigorous imprisonment for three years and imposed a fine of Rs. 50,000 on each of them [Page 1, ¶7]."
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The Trial Court convicted both respondents under Section 420 IPC and sentenced them to rigorous\nimprisonment for three years with a fine of Rs. 50,000 each, relying primarily on the e"
         },
         {
           "id": "Q4",
           "kind": "paraphrased",
           "answerable": true,
           "question": "How many years of jail punishment did the lower court order?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
-            "Page 1, ¶7"
+            "Page 1, ¶7",
+            "Page 3, ¶3",
+            "Page 1, ¶4"
           ],
-          "valid_citations_in_top5": 1,
-          "answer_preview": "The Trial Court sentenced the respondents to rigorous imprisonment for **three years**[Page 1, ¶7]."
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The Trial Court convicted both respondents under Section 420 IPC and sentenced them to rigorous\nimprisonment for three years with a fine of Rs. 50,000 each, relying primarily on the e"
         },
         {
           "id": "Q5",
           "kind": "direct",
           "answerable": true,
           "question": "Why was the Section 65B(4) certificate rejected?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
             "Page 2, ¶3",
-            "Page 2, ¶4"
+            "Page 1, ¶6",
+            "Page 2, ¶1"
           ],
-          "valid_citations_in_top5": 2,
-          "answer_preview": "The certificate was rejected because it was signed by an officer who did not have lawful control of, nor responsibility for, the server at the relevant time, and therefore did not satisfy the statutory requirements of Section 65B(4) that the signer must occupy"
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Submissions of the Respondents: Learned Counsel for the Respondents submitted that the certificate\ntendered by PW-7 was signed by an officer who was neither in lawful control of the s"
         },
         {
           "id": "Q6",
           "kind": "paraphrased",
           "answerable": true,
           "question": "Why were the digital server logs considered inadmissible?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
+            "Page 2, ¶1",
             "Page 1, ¶6",
-            "Page 2, ¶3"
+            "Page 1, ¶7"
           ],
-          "valid_citations_in_top5": 2,
-          "answer_preview": "The digital server logs were held inadmissible because the prosecution failed to produce the mandatory certificate required by Section 65B(4) of the Evidence Act at the time the charge‑sheet was filed and only tendered a belated certificate during cross‑examin"
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Issues for Consideration: The primary legal issues before this Court are: (i) whether electronic server\nlogs admitted without a contemporaneous certificate under Section 65B(4) of the"
         },
         {
           "id": "Q7",
           "kind": "paraphrased",
           "answerable": true,
           "question": "Did the handwriting analysis match the accused's signature or was any money recovered?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
-            "Page 3, ¶1"
+            "Page 3, ¶1",
+            "Page 2, ¶2",
+            "Page 1, ¶5"
           ],
-          "valid_citations_in_top5": 1,
-          "answer_preview": "The handwriting expert testified that the signatures on Exhibits P‑12 to P‑19 **did not match** the specimen signatures of Respondent No. 1, and **no money was recovered** from either respondent [Page 3, ¶1]."
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The handwriting expert (PW-9) categorically deposed that the signatures on Exhibits P-12 to\nP-19 did not match the specimen signatures of Respondent No. No recovery of the allegedly s"
         },
         {
           "id": "Q8",
           "kind": "paraphrased",
           "answerable": true,
           "question": "Did the State win or lose the appeal in the Supreme Court?",
-          "provider_used": "groq (openai/gpt-oss-120b)",
-          "warning": null,
+          "provider_used": "local_extractive",
+          "warning": "Groq API error (ConnectError); fell back to Local Grounded Mode.",
           "grounded_flag": true,
           "refused": false,
           "emitted_citations": [
-            "Page 3, ¶3"
+            "Page 3, ¶3",
+            "Page 1, ¶4",
+            "Page 3, ¶2"
           ],
-          "valid_citations_in_top5": 1,
-          "answer_preview": "The State lost the appeal. The Supreme Court upheld the High Court’s acquittal and dismissed the appeal. [Page 3, ¶3]"
+          "valid_citations_in_top5": 3,
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The judgment of\nthe High Court of Bombay acquitting the respondents is upheld, and the appeal is hereby dismissed. Conclusion and Decision: For the foregoing reasons, we find no merit"
         },
         {
           "id": "Q9",

@@ -454,6 +454,36 @@ body {
 
 .audit-cues-list { display: flex; flex-direction: column; gap: 8px; }
 
+.prediction-panel { overflow-y: auto; padding: 14px; }
+.prediction-panel .field { margin: 12px 0; }
+.prediction-panel textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 9px 10px;
+  font: inherit;
+  line-height: 1.45;
+}
+.prediction-result {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.prediction-result p { margin: 8px 0 0; }
+.prediction-result.accepted { background: #ecfdf5; border-color: #86efac; color: #14532d; }
+.prediction-result.rejected { background: #fff7ed; border-color: #fdba74; color: #7c2d12; }
+.prediction-result.error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.comparison-card { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.comparison-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.comparison-row:last-of-type { border-bottom: none; }
+.comparison-row strong { white-space: nowrap; }
+.prediction-warning { margin-top: 10px; white-space: normal; }
+
 /* MODAL */
 .modal {
   position: fixed;

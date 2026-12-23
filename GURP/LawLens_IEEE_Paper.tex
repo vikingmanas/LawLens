@@ -1,0 +1,309 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{stfloats}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+
+% Breakable underscore for long identifiers/filenames (prevents column overlap)
+\newcommand{\ub}{\_\allowbreak}
+
+% Prevent overfull hboxes in narrow two-column IEEE layout
+\emergencystretch=1.5em
+
+\begin{document}
+
+\title{Auditing Decision-Text Leakage, Calibration, and Temporal Shift in Indian Legal Judgment Prediction: A Reproducibility Study of NyayaRAG with the LawLens Verification Prototype}
+
+\author{
+\IEEEauthorblockN{Manas Dubey, Ritwick Srivastava, and Dinesh Tiwari}
+\IEEEauthorblockA{\textit{School of Artificial Intelligence, Galgotias University}, Greater Noida, Uttar Pradesh, India\\
+Emails: \{manas.dubey, ritwick.srivastava, dinesh.tiwari\}@galgotiasuniversity.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Legal judgment prediction (LJP) benchmarks measure prospective outcome forecasting only when inputs exclude the verdict being predicted. Using NyayaRAG~\cite{nigam2025} as our base paper, we conduct a forensic reproducibility and decision-leakage audit across 4,962 Supreme Court of India (SCI) appeals ($n = 4{,}770$ binary), evaluate converged double-precision (\texttt{float64}) linear probes, out-of-fold probability calibration, and fine-tuned InLegalBERT against repaired 4-bit Llama-3.1-8B-Instruct inference (E10), and build an auxiliary document-verification prototype (\textbf{LawLens}). Our audit uncovers five upstream script defects, 19.69\% malformed prediction headers (977/4,962 outputs) causing 95.43\% Rejected-class collapse (51.55\% Acc), mathematical label-space incompatibility in five of six published Table~3 rows, and post-ruling leakage built into NyayaRAG's summarization prompt: 85.7\% of binary summaries contain \textit{Ruling by Present Court (Decision)}, 92.9\% contain \textit{Conclusion}, and 21.7\% of nominally pre-ruling \texttt{facts} retain outcome cues. In 5-fold in-distribution cross-validation ($n = 4{,}770$), supervised probes exploit leaked summaries far more strongly than untrained few-shot 4-bit E10---reaching 73.71\% vs.\ 65.28\% on \textit{CaseText + Statutes} (+8.43~pp, McNemar $p = 3.32\times 10^{-24}$) and 77.17\% vs.\ 61.64\% with InLegalBERT on \textit{CaseText Only} (+15.53~pp, $p = 2.38\times 10^{-76}$), while a probe trained \emph{solely} on removed verdict sentences reaches 74.53\% (AUROC 0.820). Sentence-level verdict masking (M3) collapses every model family by 10.75--20.08~pp (vs.\ 65.71\%$\pm$0.60\% for a 10-seed matched-length control), leaving modest in-distribution signal on masked/pre-ruling inputs (56.73\%--58.97\% vs.\ E10's 50.88\%--53.08\%). Under strict $\ge 2013$ chronological testing ($n = 559$, 65.12\% Accepted prevalence), unadjusted pre-ruling linear probes drop to 49.73\% (\textbf{C0}, trailing E10's 55.64\% by $-5.90$~pp, $p = 0.0407$) and 50.98\% (\textbf{C}), with near-chance discrimination (50.82\%--52.47\% balanced accuracy; AUROC 0.542--0.548); validation-only Bayes prior adjustment lifts raw accuracy to 60.64\%/62.79\% via threshold shifting without improving balanced accuracy (52.04\%/54.64\% vs.\ E10's 55.22\%) or beating the 65.12\% majority floor. We release our audit scripts, prototype, and a four-item LJP reporting checklist.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Legal judgment prediction, NyayaRAG, Data leakage audit, Reproducibility, Probability calibration, Temporal label shift.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Legal judgment prediction (LJP) aims to forecast judicial outcomes from case records available prior to adjudication~\cite{malik2021,medvedeva2023}. As Medvedeva et al.~\cite{medvedeva2023} and Medvedeva and McBride~\cite{medvedeva2023nllp} demonstrate, however, most LJP benchmarks conflate \textit{outcome forecasting} (pre-decision filings) with \textit{outcome identification} (post-judgment texts that restate the verdict): across 171 LJP studies, only 12 ($\approx$7\%) use genuinely pre-decision records. Broader surveys by Kapoor and Narayanan~\cite{kapoor2023} likewise document 294 scientific ML papers compromised by data leakage.
+
+In Indian legal NLP, \textbf{NyayaRAG}~\cite{nigam2025} introduced a retrieval-augmented generation (RAG) benchmark over 56,387 Supreme Court of India (SCI) cases, pairing Mixtral-8x7B-Instruct summaries with cited statutes and retrieved precedents for few-shot Llama-3.1-8B-Instruct prompting. Selecting NyayaRAG as our base paper, we audit and repair its single-document pipeline ($n = 4{,}770$ binary; 4,962 total) and ask four research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Input \& Metric Validity):} Do NyayaRAG's upstream scripts, Mixtral summaries, \texttt{facts} fields, and published Table~3 scores establish a valid binary forecasting baseline?
+    \item \textbf{RQ2 (Multi-Family Leakage Quantification):} Across zero-learning keyword rules, converged supervised linear probes, fine-tuned InLegalBERT, and repaired few-shot 4-bit Llama-3.1-8B-Instruct, how much performance derives from leaked verdict text versus pre-ruling content?
+    \item \textbf{RQ3 (Calibration \& Prospective Generalization):} How do inner-CV out-of-fold calibration and strict chronological testing ($\text{train} \le 2005$, $\text{test} \ge 2013$) behave under multi-decade appellate acceptance drift?
+    \item \textbf{RQ4 (Verification Tooling):} Can leakage detection, outcome-probe inspection, and paragraph-cited PDF review be integrated into a lightweight local verification prototype?
+\end{itemize}
+
+Rather than claiming state-of-the-art prospective forecasting from standard linear or BERT classifiers on post-ruling summaries, our contributions are strictly diagnostic and empirical:
+\begin{enumerate}
+    \item \textbf{Upstream Code Forensics, Label-Space Proof, and Repaired E10 Baseline:} Extending prior Indian LJP leakage discussions~\cite{medvedeva2023nllp,nigam2024rethink,nigam2025tathya}, we document five bugs across four NyayaRAG scripts, explain 977 strict tag failures (19.69\%), prove algebraically that 5 of 6 published Table~3 rows cannot come from binary evaluation on $n=4{,}770$, quantify 85.7\% \textit{Ruling} header leakage in summaries plus 21.70\% outcome-cue contamination in \texttt{facts}, and execute repaired 4-bit Llama-3.1-8B-Instruct inference (E10) across all four single-document configs and M3-masked summaries.
+    \item \textbf{Within-Case Leakage Quantification Across Four Model Families:} Using sentence-level masking (M3), a disjoint-lexicon check, a 10-seed matched-length truncation control (65.71\%$\pm$0.60\% vs.\ 57.76\% B0-M3), and a decision-text-only probe (74.53\% Acc, AUROC 0.820), we show that supervised classifiers outperform untrained 2-shot 4-bit E10 on unmasked summaries because they exploit explicit verdict cues, and that removing verdict sentences collapses accuracy by 10.75--20.08~pp across all four model families.
+    \item \textbf{Double-Precision Calibration \& Honest Chronological Prior-Shift Analysis:} We verify \texttt{float64} L-BFGS convergence against \texttt{scikit-learn} (0.00~pp delta), show inner 3-fold OOF Platt scaling reduces Stage~B1 ECE-15 by 78.4\% (0.1065 $\rightarrow$ 0.0230), and report full $\ge 2013$ chronological results ($n=559$, 65.12\% Accepted)---showing both why unadjusted facts-only \textbf{C0} trails E10 (49.73\% vs.\ 55.64\%, $p=0.0407$) and why validation-only Bayes prior adjustment~\cite{saerens2002} recovers raw accuracy (60.64\% C0; 62.79\% C) without improving balanced accuracy over E10 (52.04\%/54.64\% vs.\ 55.22\%) or exceeding the 65.12\% majority floor.
+    \item \textbf{LawLens Verification Prototype:} We build a local FastAPI workspace (\texttt{app/}) combining Stage~B1 / lazy-loaded Llama inspection, M3 verdict-cue flagging, and extractive paragraph-cited PDF Q\&A, verified functionally on a 12-query synthetic demonstration PDF.
+\end{enumerate}
+
+\section{Related Work}
+Indian LJP research spans rhetorical-role segmentation~\cite{bhattacharya2019jurix}, ILDC~\cite{malik2021} (34,816 SCI cases with final paragraphs masked at corpus construction), domain-pretrained InLegalBERT~\cite{paul2023}, Hindi bail prediction in HLDC~\cite{kapoor2022}, expert-segmented rationales in PredEx~\cite{nigam2024predex}, multi-task IL-TUR~\cite{joshi2024}, LLM comparisons~\cite{vats2023}, and large-scale NyayaAnumana~\cite{nigam2025nyaya}. Recognizing verdict leakage in full judgments, Nigam et al.~\cite{nigam2024rethink} and TathyaNyaya~\cite{nigam2025tathya} advocated fact-only LJP, whereas NyayaRAG~\cite{nigam2025} evaluated Mixtral summaries with statutes and ChromaDB precedent retrieval.
+
+In broader LJP and ML methodology, European, US, and Swiss studies established temporal drift and pre-decision validity constraints~\cite{ale2016,katz2017,chal2019,niklaus2021,medvedeva2023,medvedeva2023nllp}, Xie et al.~\cite{xie2024uket} noted that LLM judgment summaries can leak tribunal outcomes, Guo et al.~\cite{guo2017} formalized neural miscalibration and temperature scaling, Saerens et al.~\cite{saerens2002} derived Bayes prior-shift adjustment, and Dahl et al.~\cite{dahl2024} quantified legal LLM hallucinations. Whereas~\cite{medvedeva2023nllp,nigam2024rethink,nigam2025tathya} identified post-ruling leakage conceptually or built separate fact corpora, we provide the first upstream code forensics, algebraic Table~3 proof, within-case four-family masking intervention, and prior-shift-controlled chronological audit directly on NyayaRAG.
+
+\section{Dataset Audit and Base-Paper Reproduction}
+
+\subsection{Corpus Composition and Multi-Decade Drift}
+The single-document partition of \texttt{L-NLProc/\allowbreak NyayaRAG}~\cite{nigam2025} (commit \texttt{dae849c5}) comprises 4,962 SCI appeals mapped in \texttt{single\ub labels.json}: 2,425 Rejected (\texttt{0}), 2,345 Accepted (\texttt{1}), and 192 mixed-outcome (\texttt{2}, e.g., \texttt{1983\ub 304}, \texttt{2022\ub 405}). Excluding class~\texttt{2} leaves $n = 4{,}770$ binary cases (49.16\% Accepted; 50.84\% Rejected); Section~\ref{sec:gen} also audits all 4,962 cases in 3-class space. Judgment years parsed from \texttt{document\ub id} span 1950--2024 with zero missing values across \texttt{summarized\ub text} (mean 302.2 words), \texttt{facts} (361.1 words), statutory \texttt{sections} (617.1 words), and \texttt{cited\ub cases} (930.0 words). Table~\ref{tab:dataset} (Panel~A) documents the steep temporal rise in Accepted prevalence from 37.4\% (1950s--1970s) to 65.12\% in our strict chronological test cohort ($\ge 2013$, $n=559$).
+
+\begin{table}[!t]
+\caption{Dataset Composition ($n=4{,}770$ Binary) and Evaluated Configurations}
+\label{tab:dataset}
+\centering
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{Panel A: Binary Dataset Composition \& Chronological Splits ($n = 4{,}770$)}} \\
+\midrule
+Case Category / Era Split & Cases ($n$) & Share (\%) & Accepted (\%) \\
+\midrule
+Criminal / Civil \& Other & 2,095 / 1,490 & 43.9 / 31.2 & 50.2 / 49.2 \\
+Constitutional / Tax / Service & 691 / 348 / 146 & 14.5 / 7.3 / 3.1 & 45.6 / 46.6 / 56.8 \\
+1950s--1970s / 1980s--2000s / 2010s--2020s & 1,292 / 2,805 / 673 & 27.1 / 58.8 / 14.1 & 37.4 / 51.5 / 62.0 \\
+Chrono Train ($\le 2005$) / Val ($06\text{--}12$) / Test ($\ge 13$) & 3,412 / 799 / 559 & 71.5 / 16.8 / 11.7 & 45.8 / 52.3 / \textbf{65.1} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Panel B: Evaluated Baselines, Diagnostic Probes, and Masked Variants}} \\
+\midrule
+Configuration & Training Regime & Input Views & Temporal Regime \\
+\midrule
+Majority / Primary \& Disjoint Keywords & Zero-learning & Prior / 16 verdict cues & Post / Masked / Pre \\
+Base E10 Llama-3.1-8B (4-bit NF4, greedy) & Untrained (few-shot) & 4 configs + M3 summary & Post / Masked / Pre \\
+Stage~A / A-M (LLM explanation probe) & Supervised \texttt{f64} LR & LLM text + 28 cues & Post / Masked \\
+Stage~B0 / B1 / B2\_std (stacking) & Supervised \texttt{f64} LR & Sum.\ (+ \texttt{sec}, A, \texttt{cit}, $k$-NN) & Post-ruling \\
+Stage~B1-M1 / B1-M2 / B0-M3 / B1-M3 & Supervised \texttt{f64} LR & Header/sent-masked (+ \texttt{sec}) & Masked \\
+Decision-Only Probe (M3-removed text) & Supervised \texttt{f64} LR & Stripped verdict sentences & Decision-only \\
+InLegalBERT (512 tok, seed 42) & Supervised 5-fold FT & Summary / M3 / \texttt{facts} & Post / Masked / Pre \\
+Stage~C0 (\texttt{facts} only) / Stage~C (4-view) & Supervised \texttt{f64} LR & \texttt{facts} (+ \texttt{sec}, \texttt{cit}, $k$-NN) & Pre-ruling \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Input Leakage, Script Forensics, and Label-Space Proof (RQ1)}
+Table~2 of NyayaRAG~\cite{nigam2025} prints the Mixtral-8x7B-Instruct prompt used to create \texttt{summarized\ub text}, explicitly requesting \textit{``Ruling by Present Court (Decision), and a Conclusion.''} Header parsing across all 4,770 binary summaries confirms \textit{Facts} (93.5\%), \textit{Issues} (92.0\%), \textit{Statute} (93.2\%), \textit{Ratio} (92.9\%), \textit{Ruling by Present Court (Decision)} in \textbf{85.7\% (4,086/4,770)}, and \textit{Conclusion} in \textbf{92.9\% (4,432/4,770)}. Of 310 unheadered summaries (6.5\%), 207 are $\le 5$-character placeholders (B0: 52.66\% Acc, 50.00\% BalAcc) and 103 are unheadered prose. Auditing the nominally pre-ruling \texttt{facts} field uncovers explicit outcome cues in \textbf{21.70\% (1,035/4,770)} of cases.
+
+Inspecting four upstream scripts in \texttt{code/\allowbreak } revealed five defects: (a) \texttt{CHUNK\ub ID="4"} overwritten by \texttt{"1"} and character-offset slicing \texttt{[len(prompt):]} instead of token-offset slicing in \texttt{1.CaseText\ub only/\allowbreak inference\ub single.py}; (b) a duplicated script pasted inside the prompt (\texttt{SyntaxError}) and \texttt{relevant\ub statues} typo (\texttt{NameError}) in \texttt{2.CaseText\ub Statutes/\allowbreak inference\ub single.py}; (c) the same \texttt{NameError} in \texttt{inference\ub multi.py}; and (d) \texttt{Dimport json} (\texttt{SyntaxError}) plus unfiltered ChromaDB retrieval in \texttt{4.CaseText\ub Previous\ub Similar\ub Cases/\allowbreak } (returning the query case itself in top-3 for 95.72\% of cases and future cases in 66.04\%). In the original CaseText Only run, strict parsing of \texttt{\#\#PREDICTION:\,[01]} failed on \textbf{977/4,962 outputs (19.69\%)} due to spelling jitter (\texttt{\#\#PREDICATION:} 827, \texttt{\#\#PREDICCTION:} 130, others 20), causing 95.43\% Rejected collapse (51.55\% Acc, 5.37\% Accepted recall; 52.49\% under tolerant regex \texttt{\#\#PRED[A-Z\ub ]*:\,[01]}).
+
+Furthermore, for any binary classifier on $n = 4{,}770$ cases at prevalence $p = 0.4916$, accuracy and macro-recall obey:
+\begin{equation}
+\text{Acc} - \text{Macro-Recall} = (p - 0.5)(R_1 - R_0),
+\label{eq:bound}
+\end{equation}
+bounding $|\text{Acc} - \text{Macro-Recall}| \le |0.4916 - 0.5|\times 100 = 0.84\text{ pp}$. While \textit{Facts Only} ($|51.13 - 51.30| = 0.17\text{ pp}$) in NyayaRAG's Table~3~\cite{nigam2025} is binary-feasible, \textbf{five of six single-partition rows}---\textit{CaseText Only} (31.39~pp), \textit{CaseText+Statutes} (22.52~pp), \textit{+Precedents} (21.73~pp), \textit{CaseText+Precedents} (20.38~pp), and \textit{Facts+Stat+Prec} (17.02~pp)---violate~\eqref{eq:bound} by 17--31~pp alongside duplicated cross-partition entries. We therefore treat published Table~3 rows strictly as non-comparable context and evaluate against our bug-fixed 4-bit NF4 greedy (\texttt{do\ub sample=False}) Llama-3.1-8B-Instruct reproduction (\textbf{E10}; noting NyayaRAG's appendix used full-precision A100 sampling at $\text{temp}=0.2, \text{top\_p}=0.9$).
+
+\section{Diagnostic Probes, Masking, Calibration, and Prototype}
+
+\subsection{Supervised Probes, Masking Controls, and Calibration}
+Table~\ref{tab:dataset} (Panel~B) summarizes all evaluated configurations. Importantly, 5-fold stratified CV mixes decades (1950--2024) and fits supervised models on 3,816 cases per fold, whereas E10 is an untrained few-shot 4-bit LLM; 5-fold CV therefore measures \emph{in-distribution discrimination and cue exploitation}, while prospective generalization is tested strictly on our $\text{train} \le 2005$ / $\text{test} \ge 2013$ split:
+\begin{itemize}
+    \item \textbf{Converged \texttt{float64} Linear Probes:} Sublinear L2-normalized TF-IDF unigrams/bigrams ($\text{min\_df}=3$) with fixed caps of 1,800 (\texttt{summarized\ub text} or \texttt{facts}), 900 (\texttt{sections}), 700 (\texttt{cited\ub cases}), and 800 (LLM explanation) features, fitted strictly inside each training fold. Stage~\texttt{B2\ub std} stacks \texttt{B1}, \texttt{cited\ub cases}, \texttt{Stage~A} (built from original CaseText Only Llama explanations plus 28 polarity/format indicators), and temporal $k$-NN~\eqref{eq:knn} ($k \in \{3, 10, 25\}$ over fixed joint weights $e_i \propto [0.7\,x_{\text{case},i};\; 0.3\,x_{\text{sec},i}]$, enforcing $j \ne i$ and $\text{year}(j) \le \text{year}(i)$ in CV or strict $\text{year}(j) < \text{year}(i)$ chronologically):
+    \begin{equation}
+    s_i(k) = \frac{\sum_{j \in \mathcal{N}(i,k)} \cos(e_i, e_j)\, y_j}{\sum_{j \in \mathcal{N}(i,k)} \cos(e_i, e_j)}.
+    \label{eq:knn}
+    \end{equation}
+    Stage~C applies the same structure to pre-ruling \texttt{facts} + \texttt{sections} + \texttt{cited\ub cases} + facts $k$-NN, whereas \textbf{Stage~C0} uses \texttt{facts} alone (the sole input-matched counterpart to E10 \textit{Facts Only}). Fold-standardized features are optimized via \texttt{float64} PyTorch L-BFGS ($\lambda=3.0$; $\lambda=4.0$ for B2; \texttt{max\ub iter=500}, \texttt{tol\ub grad=1e-8}), reaching $\max|\nabla| < 10^{-6}$ on 100\% of folds and matching \texttt{scikit-learn 1.7.2} to 0.00~pp ($\max|\Delta\hat{p}| \le 1.2\times 10^{-5}$).
+    \item \textbf{Out-of-Fold Calibration \& Validation-Only Prior Shift:} Platt~\cite{platt1999}, temperature~\cite{guo2017}, and isotonic (PAVA) calibrators are fitted strictly on inner 3-fold OOF predictions inside each outer training fold. For chronological testing ($\pi_{\text{tr}}=0.4581 \rightarrow \pi_{\text{val}}=0.5232 \rightarrow \pi_{\text{test}}=0.6512$), we evaluate both unadjusted ($\tau=0.5$) predictions and Bayes log-odds adjustment~\cite{saerens2002} using \emph{only} $\pi_{\text{val}}$:
+    \begin{equation}
+    \text{logit}(\hat{p}_{\text{adj}}) = \text{logit}(\hat{p}) + \ln\frac{\pi_{\text{val}}(1 - \pi_{\text{tr}})}{(1 - \pi_{\text{val}})\pi_{\text{tr}}}.
+    \label{eq:prior}
+    \end{equation}
+    \item \textbf{InLegalBERT \& Subword Truncation:} We fine-tune \texttt{law-ai/\allowbreak InLegalBERT}~\cite{paul2023} (512 tokens, 3 epochs, \texttt{AdamW}, $\text{lr}=2\times 10^{-5}$, 5-fold CV, single seed~42). At 512 subword tokens, truncation affects \textbf{15.20\%} of unmasked summaries (mean 379.0 tokens), \textbf{1.57\%} of M3 summaries (178.1 tokens), and \textbf{35.37\%} of \texttt{facts} (415.1 tokens), differentially truncating longer \texttt{facts} narratives.
+    \item \textbf{Masking Controls (M1--M3):} \textbf{M1} strips \textit{Ruling}/\textit{Conclusion} ($-32.7\%$ words); \textbf{M2} retains \textit{Facts}/\textit{Issues}/\textit{Statute} ($-54.6\%$); \textbf{M3} strips all sentences matching our outcome regex across M2 and unheadered prose ($-55.4\%$, mean 134.9 words). In a preliminary 150-case check by two authors, 2/150 cases retained subtle verdict cues (1.33\%, Wilson 95\% CI $[0.37\%, 4.73\%]$); false-positive over-masking of pre-ruling sentences was not independently annotated. We pair M3 with a \textbf{10-seed matched-length truncation control} (134.9 words), a \textbf{decision-only probe} trained solely on M3-removed sentences, and both primary and strictly disjoint 16-pattern keyword rules.
+\end{itemize}
+
+\subsection{Auxiliary LawLens Verification Prototype (\texttt{app/})}
+To demonstrate practical leakage and citation verification locally (\texttt{http://127.0.0.1:8000}), \texttt{app/} implements: (1) \textbf{Outcome \& Cue Inspection (\texttt{/api/predict-outcome}):} runs full-corpus \texttt{float64} Stage~B1 weights (\texttt{stage\ub b1\ub weights.npz}, displaying raw uncalibrated logistic probabilities $P(\text{Accepted})/P(\text{Rejected})$ in $<50$~ms on CPU) alongside an optional lazy-loaded paper-prompt Llama-3.1-8B module (\texttt{app/nyayarag\ub llm.py}, 2-shot \textit{CaseText+Statutes}, $\text{temp}=0.2, \text{top\_p}=0.9$, tolerant header regex, requiring GPU + \texttt{HF\ub TOKEN}), flagging M3 ruling cues automatically; and (2) \textbf{Extractive PDF Review (\texttt{/api/upload}, \texttt{/api/ask}):} segments selectable-text PDFs with PyMuPDF and ranks paragraphs via $0.55\,\cos_{\text{TF-IDF}} + 0.45\,\frac{\text{BM25}}{\text{BM25}+3}$ ($k_1=1.5, b=0.75$, 0.45-weighted legal synonyms, $<18$-word damping, and $\le 0.15/0.14$ statute/decision boosts), refusing queries when top score $< 0.16$ or query section numbers/content tokens are absent from top-3 chunks.
+
+\section{Experimental Results and Analysis}
+
+\subsection{In-Distribution Leakage Audit and Multi-Family Collapse (RQ2)}
+Figure~\ref{fig:vscode} shows our VS Code environment with the PAVA/L-BFGS calibration module (\texttt{eswa\ub p0\ub fixes.py}) and terminal output from \texttt{print\ub paper\ub metrics.py}. Table~\ref{tab:headline} reports full $n = 4{,}770$ 5-fold CV metrics, calibration errors, and exact paired tests.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{vscode_verified_metrics.png}
+\caption{VS Code snapshot showing the isotonic/L-BFGS calibration module (\texttt{eswa\ub p0\ub fixes.py}, top) and PowerShell execution of \texttt{print\ub paper\ub metrics.py} (bottom). Full-cohort \texttt{Stage~B1}, \texttt{C0}, \texttt{InLegalBERT (unmasked)}, and \texttt{E10} metrics and exact McNemar $p$-values are recomputed directly from the 4,770-case prediction CSVs; \texttt{B0}, \texttt{B1-M3}, \texttt{Stage~C}, calibration, chronological (validation-prior \texttt{Stage~C} shown; unadjusted rows in Table~\ref{tab:chrono}), and app summary lines are loaded from saved JSON artifacts alongside a live CPU check on \texttt{stage\ub b1\ub weights.npz}.}
+\label{fig:vscode}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Leaked vs.\ Masked vs.\ Pre-Ruling Discrimination on the Identical Binary Subset ($n = 4{,}770$, 5-Fold In-Distribution CV, Seed 42)}
+\label{tab:headline}
+\centering
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3.6pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+System / Configuration & Input Regime & Acc.\ (\%) [95\% CI] & M-F1 (\%) & Brier & ECE-15 & aECE-15 & AUROC & Paired $\Delta$ vs.\ Matched E10 \\
+\midrule
+Majority class (\texttt{0}) & None (prior floor) & 50.84 & 33.70 & --- & --- & --- & 0.500 & --- \\
+Keyword rule (unmasked / M3) & Post-ruling / Masked & 67.61 [66.25, 68.97] / 50.84 & 64.78 / 33.70 & --- & --- & --- & --- & --- \\
+Disjoint keyword rule (unmasked / M3) & Post-ruling / Masked & 52.81 / 50.96 & 42.41 / 36.09 & --- & --- & --- & --- & --- \\
+\midrule
+Base E10 Llama-8B (CT Only, buggy) & Post-ruling summary & 51.55 (NA$\rightarrow$0) / 52.49 (rec.) & 38.35 / 40.66 & --- & --- & --- & --- & (buggy script) \\
+Base E10 Llama-8B (CT Only, fixed) & Post-ruling summary & 61.64 [60.25, 62.96] & 59.22 & --- & --- & --- & --- & Baseline (CT, 2-shot) \\
+Base E10 Llama-8B (CT+Stat, fixed) & Post-ruling + statutes & 65.28 [64.00, 66.67] & 65.22 & --- & --- & --- & --- & Baseline (CT+S, 2-shot) \\
+Base E10 Llama-8B (+Precedents, fixed) & Post-ruling + stat + prec & 64.44 [63.04, 65.74] & 64.03 & --- & --- & --- & --- & Baseline (+Prec, 2-shot) \\
+Base E10 Llama-8B (M3 masked, fixed) & Sentence-masked & 50.88 [49.45, 52.29] & 35.44 & --- & --- & --- & --- & Baseline (M3, 2-shot) \\
+Base E10 Llama-8B (Facts Only, fixed) & Pre-ruling \texttt{facts} & 53.08 [51.70, 54.44] & 53.01 & --- & --- & --- & --- & Baseline (Facts, 2-shot) \\
+Stage~A / A-M (LLM explanation probe) & Orig.\ / Fixed / M3 LLM & 68.05 / 67.59 / 55.01 & 68.04 / 67.34 / 54.79 & 0.2084 / 0.2452 & 0.0292 / 0.0208 & 0.0279 / 0.0223 & 0.737 / 0.582 & +5.95 / +4.13 pp (stack) \\
+\midrule
+Stage~B0 (summary only, supervised) & Post-ruling summary & 73.63 [72.35, 74.89] & 73.40 & 0.1924 & 0.1110 & 0.1150 & 0.812 & +11.99 pp (vs.\ CT) \\
+Stage~B1 (summary + \texttt{sections}) & Post-ruling + statutes & \textbf{73.71} [72.45, 74.99] & \textbf{73.57} & 0.1912 & 0.1065 & 0.1109 & 0.809 & \textbf{+8.43 pp$^*$} (vs.\ CT+S) \\
+Stage~B1 (inner-CV OOF Platt cal.) & Post-ruling + statutes & 73.75 & 73.67 & 0.1773 & \textbf{0.0230} & \textbf{0.0222} & 0.809 & +8.47 pp ($-$78.4\% ECE) \\
+Stage~B2\_std (hybrid stacking A+B1+cit+$k$NN) & Post-ruling + LLM + views & 72.43 [71.13, 73.71] & 72.40 & 0.1852 & 0.0321 & 0.0302 & 0.796 & +7.99 pp (stacks LLM) \\
+B0 length control (10 seeds, 134.9 w) & Random-truncated & 65.71$\pm$0.60 & 64.50$^\dagger$ & --- & --- & --- & --- & (length control) \\
+\textbf{Decision-only probe (M3-removed text)} & \textbf{Stripped verdict sentences} & \textbf{74.53} & ---$^\sharp$ & --- & --- & --- & \textbf{0.820} & (verdict text alone) \\
+Stage~B1-M1 / B1-M2 (header-masked) & Header-masked + stat & 59.96 / 59.45 [58.03, 60.84] & 59.86 / 59.38 & --- / 0.2381 & --- / 0.0170 & --- / 0.0304 & --- / 0.625 & --- \\
+Stage~B1-M3 (sentence-masked + stat) & Sentence-masked + stat & 58.97 [57.57, 60.36] & 58.89 & 0.2383 & 0.0133 & 0.0221 & 0.623 & +8.09 pp (unmatched +stat) \\
+Stage~B0-M3 (summary sentence-masked) & Sentence-masked & 57.76 [56.33, 59.20] & 57.59 & --- & --- & --- & --- & +6.88 pp (vs.\ M3) \\
+\midrule
+InLegalBERT (unmasked summary, seed 42) & Post-ruling summary & \textbf{77.17} [75.91, 78.39] & \textbf{77.14} & \textbf{0.1580} & 0.0589 & 0.0576 & \textbf{0.853} & \textbf{+15.53 pp$^\S$} (vs.\ CT) \\
+InLegalBERT (M3 masked, seed 42) & Sentence-masked & 57.09 [55.79, 58.45] & 57.04 & 0.2456 & 0.0577 & 0.0594 & 0.603 & \textbf{+6.21 pp$^\P$} (vs.\ M3) \\
+InLegalBERT (pre-ruling \texttt{facts}, seed 42) & Pre-ruling \texttt{facts} (512 tok) & 55.74 [54.38, 57.09] & 55.36 & 0.2474 & 0.0446 & 0.0429 & 0.574 & \textbf{+2.66 pp$^\parallel$} (vs.\ Facts) \\
+\midrule
+Stage~C0 (pre-ruling \texttt{facts} only) & Pre-ruling \texttt{facts} & 56.73 [55.24, 58.16] & 56.23 & 0.2435 & 0.0199 & 0.0243 & 0.586 & \textbf{+3.65 pp$^\ddagger$} (vs.\ Facts) \\
+Stage~C (pre-ruling 4-view + $k$-NN) & \texttt{facts}+stat+cit+$k$-NN & 57.95 [56.48, 59.31] & 57.73 & 0.2402 & 0.0207 & 0.0326 & 0.609 & +4.87 pp (4-view vs.\ Facts) \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}
+\parbox{\textwidth}{\scriptsize Exact two-sided McNemar tests \& 2,000-resample paired bootstrap 95\% CIs (computed on case-aligned CSVs): $^*$B1 vs.\ E10 CT+S: $+8.43$~pp $[6.86, 10.10]$, $990$ vs.\ $588$, $p=3.32\times 10^{-24}$; $^\S$ILB vs.\ E10 CT: $+15.53$~pp $[13.90, 17.19]$, $1{,}200$ vs.\ $459$, $p=2.38\times 10^{-76}$; $^\P$ILB-M3 vs.\ E10 M3: $+6.21$~pp $[4.21, 8.32]$, $1{,}433$ vs.\ $1{,}137$, $p=5.70\times 10^{-9}$; $^\parallel$ILB-Facts vs.\ E10 Facts: $+2.66$~pp $[0.92, 4.38]$, $1{,}018$ vs.\ $891$, $p=0.0039$; $^\ddagger$C0 vs.\ E10 Facts: $+3.65$~pp $[1.97, 5.31]$, $1{,}044$ vs.\ $870$, $p=7.59\times 10^{-5}$. Other deltas report point differences (separate row 95\% CIs shown). $^\dagger$Seed-42 M-F1. $^\sharp$Decision-only probe balanced accuracy is 74.40\% (mean 222.9 removed words). Stage~A Brier/ECE/AUROC shown for fixed/M3 runs (orig.\ Stage~A fed to B2\_std: 68.05\% Acc, AUROC 0.744). Discrete rules/E10 tags lack probability outputs for Brier/ECE/AUROC. \textit{Non-comparable published Table~3 context~\cite{nigam2025}:} Facts 51.13\%, CT 62.27\%, CT+S 67.07\%, +Prec 64.71\%.}
+\end{table*}
+
+Five diagnostic conclusions follow from Table~\ref{tab:headline}:
+\begin{enumerate}
+    \item \textbf{High Post-Ruling Scores Reflect Verdict-Cue Exploitation:} Supervised in-distribution models substantially exceed untrained 2-shot 4-bit E10 on unmasked summaries (Stage~B0 73.63\% and InLegalBERT 77.17\% vs.\ E10 61.64\% on \textit{CaseText Only}; Stage~B1 73.71\% vs.\ E10 65.28\% on \textit{CaseText+Statutes}, $+8.43$~pp, $p=3.32\times 10^{-24}$). Crucially, a zero-learning 16-keyword rule already scores \textbf{67.61\%} (beating E10), and a linear probe trained \emph{exclusively on the M3-removed verdict sentences} reaches \textbf{74.53\%} (AUROC 0.820)---proving high unmasked scores measure post-ruling outcome identification, not forecasting. Moreover, statutory \texttt{sections} add zero gain over summaries alone (B1 $-$ B0 $= -0.294$~pp across $5\times 5$ CV, Nadeau--Bengio~\cite{nadeau2003} $p_{\text{Holm}}=0.915$); B1 is paired with \textit{CaseText+Statutes} solely to match E10's inputs.
+    \item \textbf{Consistent Collapse Under Sentence-Level Masking:} M3 masking collapses every model family: repaired E10 drops \textbf{$-10.75$~pp} ($61.64\% \rightarrow 50.88\%$, McNemar $p=4.6\times 10^{-48}$, Accepted recall $37.95\% \rightarrow 2.00\%$; strict+NA$\rightarrow$0 $55.62\% \rightarrow 50.94\%$; \textit{CT+Stat} $65.28\% \rightarrow$ \textit{Facts Only} $53.08\%$), Stage~B1 drops \textbf{$-14.74$~pp} ($73.71\% \rightarrow 58.97\%$; $-15.07$~pp $5\times 5$ mean, $t=16.421, p_{\text{Holm}}=7.4\times 10^{-14}$), primary keywords drop \textbf{$-16.77$~pp} ($67.61\% \rightarrow 50.84\%$; strictly disjoint lexicon $52.81\% \rightarrow 50.96\%$, 398 $\rightarrow$ 124 positive hits), and InLegalBERT drops \textbf{$-20.08$~pp} ($77.17\% \rightarrow 57.09\%$; 55.74\% on truncated \texttt{facts}).
+    \item \textbf{Length Control \& In-Distribution Pre-Ruling Ceiling:} Random matched-length truncation (134.9 words, 10 seeds) retains 65.71\%$\pm$0.60\%, whereas M3 at the identical length drops B0-M3 to 57.76\% ($-7.95$~pp). On in-distribution CV, supervised masked/pre-ruling models retain a modest edge over 2-shot E10 (InLegalBERT-M3 $+6.21$~pp, $p=5.70\times 10^{-9}$; input-matched C0 $+3.65$~pp, $p=7.59\times 10^{-5}$; 4-view C 57.95\%, though C $-$ C0 $= +1.052$~pp is non-significant at $p_{\text{Holm}}=0.436$).
+    \item \textbf{Inner-CV Out-of-Fold Calibration:} Raw B0 and B1 are miscalibrated (ECE-15 = 0.1110 and 0.1065). Inner 3-fold OOF calibration cuts Stage~B1 ECE-15 to \textbf{0.0230} (Platt, $-78.4\%$, Brier $0.1912 \rightarrow 0.1773$), \textbf{0.0280} (temperature), and \textbf{0.0166} (isotonic), while preserving already low raw ECE-15 (0.0133--0.0207) on weaker masked/pre-ruling probes without overfitting (0.0114--0.0185).
+    \item \textbf{Resampling \& Duplicate Stability:} Across $5\times 5$ repeated CV, $5\times 3$ nested $\lambda$-tuning, and near-duplicate grouping (10 cosine $\ge 0.90$ pairs; 5 Jaccard $\ge 0.80$ pairs), all linear stages vary by $<0.7$~pp (Table~\ref{tab:chrono}).
+\end{enumerate}
+
+\subsection{Strict Chronological Testing and Prior-Shift Failure (RQ3)}
+Table~\ref{tab:chrono} reports strict prospective testing ($\text{train}\le 2005$, $n=3{,}412$; $\text{val }2006\text{--}2012$, $n=799$; $\text{test}\ge 2013$, $n=559$) with separate columns for input-matched \textbf{C0} (\texttt{facts} only) and 4-view \textbf{C}. Post-ruling B1 (74.42\%, BalAcc 75.48\%, AUROC 0.811) and stacking B2\_std (78.18\%, AUROC 0.821) stay high vs.\ E10 \textit{CT+Stat} (64.94\%) solely because explicit verdict phrasing is time-invariant.
+
+\begin{table}[!t]
+\caption{Resampling Stability and Strict Chronological Evaluation ($\text{test} \ge 2013$, $n=559$, 65.12\% Accepted Prevalence)}
+\label{tab:chrono}
+\centering
+\renewcommand{\arraystretch}{1.07}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Protocol / Metric & E10 & B1 & B2\_std & B1-M3 & C0 (Facts) & C (4-View) \\
+\midrule
+$5\times 5$ CV (25 folds, Acc) & --- & 73.29 & 71.80 & 58.22 & 56.41 & 57.46 \\
+$5\times 3$ nested CV ($\lambda$ tuned) & --- & 73.61 & 72.85 & --- & --- & 58.34 \\
+Grouped CV ($\cos \ge 0.90$) & --- & 73.33 & 71.80 & --- & --- & 58.13 \\
+Grouped CV ($\text{Jac} \ge 0.80$) & --- & 73.14 & 71.80 & --- & --- & 57.65 \\
+\midrule
+Chrono CT+S (raw Acc) & 64.94 & 74.42 & 78.18 & 54.92 & --- & --- \\
+Chrono CT+S (M-F1 / Bal) & 63.89/65.82 & 73.43/75.48 & 76.60/77.41 & 54.14/56.10 & --- & --- \\
+\midrule
+\textbf{Chrono Facts (unadj.\ Acc)} & \textbf{55.64} & --- & --- & --- & \textbf{49.73$^\dagger$} & \textbf{50.98} \\
+\textbf{Chrono Facts (unadj.\ F1/Bal)} & \textbf{54.14/55.22} & --- & --- & --- & 49.50/52.47 & 49.71/50.82 \\
+Chrono Facts (val-prior~\eqref{eq:prior} Acc) & 55.64$^\ddagger$ & --- & --- & 59.93 & 60.64 & 62.79 \\
+Chrono Facts (val-prior F1/Bal) & 54.14/55.22 & --- & --- & 52.82/53.04 & 51.10/52.04 & 54.12/54.64 \\
+Chrono AUROC & --- & 0.811 & 0.821 & 0.577 & \textbf{0.542} & \textbf{0.548} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize $^\dagger$Input-matched unadjusted C0 vs.\ E10 Facts Only: $-5.90$~pp Acc (paired bootstrap 95\% CI $[-11.45, -0.36]$, $106$ vs.\ $139$, exact McNemar $p=0.0407$); $-4.64$~pp M-F1 ($[-10.00, +0.76]$). $^\ddagger$E10 is unadjusted 2-shot prompting. Constant-1 majority baseline on $\text{test}\ge 2013$ scores \textbf{65.12\%} raw Acc (50.00\% BalAcc).}
+\end{table}
+
+On prospective pre-ruling \textit{Facts Only} ($\text{test}\ge 2013$), \textbf{our linear probes do not beat repaired E10 in discrimination}: unadjusted input-matched \textbf{C0} ($\tau=0.5$, calibrated to $\pi_{\text{tr}}=45.81\%$) scores \textbf{49.73\%} Acc / \textbf{49.50\%} M-F1 / \textbf{52.47\%} BalAcc, losing significantly to repaired E10 \textit{Facts Only} (\textbf{55.64\%} / \textbf{54.14\%} / \textbf{55.22\%}; $\Delta=-5.90$~pp Acc, 95\% CI $[-11.45,-0.36]$, exact McNemar $p=0.0407$), while unadjusted 4-view \textbf{C} scores \textbf{50.98\%} Acc / \textbf{50.82\%} BalAcc. Applying validation-only Bayes prior adjustment~\eqref{eq:prior} ($\pi_{\text{val}}=52.32\%$, zero test peeking; applied only to probabilistic linear outputs) raises raw accuracy to \textbf{60.64\%} (C0) and \textbf{62.79\%} (4-view C), yet \textbf{Balanced Accuracy stays at 52.04\% (C0) and 54.64\% (C)---both still below E10's 55.22\%}---and AUROC 95\% CIs for C0 ($0.542\,[0.487,0.592]$) and C ($0.548\,[0.496,0.598]$) span chance (0.500), with all models remaining below the 65.12\% constant-1 floor. Thus the raw-accuracy recovery under~\eqref{eq:prior} reflects prior-threshold alignment rather than superior future-case ranking.
+
+\subsection{Error Analysis, Internal/External Checks, and Prototype Smoke Test}
+\label{sec:gen}
+Pre-ruling Stage~C drops to 54.31\% on \textit{Tax/Revenue} ($n=348$) vs.\ 58.52\% on \textit{Criminal} ($n=2{,}095$), and stripping residual outcome phrases from \texttt{facts} shifts Stage~C by $-0.05$~pp ($57.95\%\rightarrow 57.90\%$). Qualitative failures confirm lexical limits: probate appeal \texttt{2017\ub 672} ($y=0, \hat{p}_{\text{B1}}=0.321, \hat{p}_{\text{B1-M3}}=0.517$) hinged on a 31-year limitation bar, while tax appeal \texttt{2008\ub 1273} ($y=0, \hat{p}_{\text{B1}}=0.410, \hat{p}_{\text{C}}=0.574$) turned on REP/DEPB statutory interpretation.
+
+Two internal NyayaRAG partition checks and one external benchmark contrast confirm generality: (1) \textbf{Internal 3-Class ($n=4{,}962$):} multinomial TF-IDF reproduces the $\approx$23~pp Acc-vs-M-F1 gap (71.20\% Acc / 48.36\% M-F1; 0.00\% class-2 recall) and drops $-15.98$~pp under M3 to 55.22\%; (2) \textbf{Internal Multi-Document ($n=4{,}930$):} \texttt{SCI\ub 56k\ub multi\ub 5k\ub summarised.json} exhibits 83.94\% \textit{Ruling} and 91.44\% \textit{Conclusion} leakage; and (3) \textbf{External PredEx Contrast ($n=2{,}801$ valid rows):} \texttt{float64} TF-IDF on expert-segmented pre-ruling \texttt{Input} scores 59.80\% (AUROC 0.640), rising $+1.25$~pp to 61.05\% ($p=0.0007$) when appending verdict-stripped \texttt{Output} rationales (leading \texttt{0[ds]}/\texttt{1[ds]} tag removed), matching our 57.95\%--58.97\% masked ceiling.
+
+Table~\ref{tab:app} reports functional verification of the \texttt{app/} prototype (\texttt{app/evaluation\ub results.json}) on an \textbf{author-constructed synthetic 3-page sample PDF} (\texttt{app/sample\ub pdf.py}, 15 paragraphs, 734 words, 15 statutory mentions, 1 M3 cue) across 12 author-written queries (8 answerable, 4 out-of-scope). Because offline execution triggered network fallback on all 8 Groq API calls, \textbf{only Local Extractive Mode was empirically evaluated} (achieving 7/8 Hit@1, 8/8 Hit@3, 0.9375 MRR, 8/8 verbatim-extractive citation validity, and 4/4 out-of-scope refusals). We emphasize that this single synthetic document is a software smoke test, not an empirical RAG benchmark.
+
+\begin{table}[!t]
+\caption{Functional Verification of Auxiliary \texttt{app/} Prototype (Single Synthetic 3-Page Demo PDF, 12 Queries, Local Extractive Mode)}
+\label{tab:app}
+\centering
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Prototype Component / Functional Check & Observed Result & Test Scope \\
+\midrule
+Hybrid TF-IDF + BM25 Hit@1 / Hit@3 / MRR & 7/8 (87.5\%) / 8/8 (100\%) / 0.9375 & 1 synthetic PDF (8 Qs) \\
+Local Extractive Citation Validity / Grounding & 8/8 (100\%, verbatim copy) & Offline extractive only \\
+Out-of-Scope Refusal Guard ($\tau = 0.16$) & 4/4 (100\% abstention) & 4 unanswerable Qs \\
+Live LLM Synthesis (Groq / Gemini) & Not evaluated offline & Fell back to local ($8/8$) \\
+Stage~B1 CPU Route / Llama-8B Route & HTTP 200 ($<50$~ms) / Mocked & Raw logistic / GPU lazy-load \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Limitations, Ethics, and Reproducibility}
+\textbf{Limitations:} (1) Supervised probes lack fine-tuned LLM (e.g., LoRA Llama-3.1-8B / InLegalLlama) and long-context hierarchical encoder comparisons; InLegalBERT uses 512-token truncation (truncating 35.37\% of \texttt{facts}) on one seed (seed~42), and TF-IDF/$k$-NN caps (\texttt{1800/900/700}, \texttt{0.7/0.3}) were fixed rather than grid-searched. (2) Repaired E10 uses 4-bit NF4 greedy decoding on T4 GPUs rather than NyayaRAG's full-precision A100 $\text{temp}=0.2$ setup, without an fp16 quantization control. (3) M3 regex design and the 150-case residual check were author-conducted without independent legal-expert precision/over-masking annotation. (4) The \texttt{app/} Stage~B1 endpoint serves uncalibrated probabilities, \texttt{nyayarag\ub llm.py} has only mocked-API tests on CPU, and PDF Q\&A was verified solely on one synthetic 3-page demo PDF in extractive mode.
+
+\textbf{Ethics:} Public SCI records originate from IndianKanoon via NyayaRAG (Apache-2.0 card) and PredEx. Pursuant to \textit{Nipun Saxena v.\ Union of India} (2018), POCSO s.23(2), and BNS s.72, sexual-offence case IDs and victim particulars are omitted. LJP models carry high error and hallucination risks~\cite{dahl2024} and must never substitute for judicial discretion or legal advice.
+
+\textbf{Reproducibility:} CPU runs used Python~3.13.7, PyTorch~2.10.0, NumPy~2.2.6, Pandas~2.3.2, and \texttt{scikit-learn}~1.7.2; GPU runs used Kaggle dual T4s (PyTorch~2.11.0+cu130, Transformers~5.27.1, \texttt{bitsandbytes}~0.51.0, Llama-3.1-8B-Instruct commit \texttt{0e9e39f2}). Saved prediction CSVs and JSON summaries reproduce Figure~\ref{fig:vscode} directly via \texttt{print\ub paper\ub metrics.py}; full retraining from scratch requires placing \texttt{3.CaseText\ub Statutes.zip}, \texttt{7.Facts Only.zip}, and \texttt{8.Facts\ub Statutes\ub Precedents.zip} from \texttt{L-NLProc/NyayaRAG} (commit \texttt{dae849c5}) into \texttt{NyayaRAG\ub Reproduction/data/}. Code and artifacts correspond to repository \url{https://github.com/vikingmanas/LawLens} (local working tree ahead of remote pending camera-ready synchronization).
+
+\section{Conclusion}
+Auditing NyayaRAG shows that summarization prompts requesting \textit{Ruling} and \textit{Conclusion} sections inject explicit verdict text into 85.7\%--92.9\% of summaries (plus 21.7\% of \texttt{facts}), turning LJP into post-hoc outcome identification: a probe trained solely on stripped verdict sentences reaches 74.53\% accuracy, and sentence-level masking collapses prompted Llama-3.1-8B, TF-IDF probes, keyword rules, and InLegalBERT by 10.75--20.08~pp. Under strict $\ge 2013$ chronological drift (65.12\% Accepted), pre-ruling linear models fall to near-chance discrimination (AUROC 0.542--0.548) and fail to outperform repaired E10 in balanced accuracy. Future Indian LJP benchmarks should: (1) audit every field (including \texttt{facts}) for verdict cues and retrieval self/future hits, (2) report majority, keyword, and decision-only probe baselines, (3) verify binary label-space bounds~\eqref{eq:bound} and report both strict and tolerant tag parsing, and (4) evaluate prospective chronological splits ($\text{year}_{\text{train}}<\text{year}_{\text{test}}$) using balanced accuracy, AUROC, and inner-CV OOF calibration.
+
+\begin{thebibliography}{24}
+\bibitem{malik2021} V. Malik, R. Sanjay, S. K. Nigam, K. Ghosh, S. K. Guha, A. Bhattacharya, and A. Modi, ``ILDC for CJPE: Indian legal documents corpus for court judgment prediction and explanation,'' in \textit{Proc. ACL-IJCNLP}, 2021, pp. 4046--4062.
+\bibitem{medvedeva2023} M. Medvedeva, M. Wieling, and M. Vols, ``Rethinking the field of automatic prediction of court decisions,'' \textit{Artif. Intell. Law}, vol. 31, pp. 195--212, 2023.
+\bibitem{medvedeva2023nllp} M. Medvedeva and P. McBride, ``Legal judgment prediction: If you are going to do it, do it right,'' in \textit{Proc. NLLP Workshop}, 2023, pp. 73--84.
+\bibitem{kapoor2023} S. Kapoor and A. Narayanan, ``Leakage and the reproducibility crisis in machine-learning-based science,'' \textit{Patterns}, vol. 4, no. 9, art. 100804, 2023.
+\bibitem{nigam2025} S. K. Nigam \textit{et al.}, ``NyayaRAG: Realistic legal judgment prediction with RAG under the Indian common law system,'' in \textit{Proc. IJCNLP-AACL}, 2025, pp. 1709--1726.
+\bibitem{bhattacharya2019jurix} P. Bhattacharya, S. Paul, K. Ghosh, S. Ghosh, and A. Wyner, ``Identification of rhetorical roles of sentences in Indian legal judgments,'' in \textit{Proc. JURIX}, 2019, pp. 3--12.
+\bibitem{paul2023} S. Paul, A. Mandal, P. Goyal, and S. Ghosh, ``Pre-trained language models for the legal domain: A case study on Indian law,'' in \textit{Proc. ICAIL}, 2023, pp. 187--196.
+\bibitem{kapoor2022} A. Kapoor \textit{et al.}, ``HLDC: Hindi legal documents corpus,'' in \textit{Findings ACL}, 2022, pp. 3521--3536.
+\bibitem{nigam2024predex} S. K. Nigam, A. Sharma, D. Khanna, N. Shallum, K. Ghosh, and A. Bhattacharya, ``Legal judgment reimagined: PredEx and the rise of intelligent AI interpretation in Indian courts,'' in \textit{Findings ACL}, 2024, pp. 4296--4315.
+\bibitem{joshi2024} A. Joshi, S. Paul, A. Sharma, P. Goyal, S. Ghosh, and A. Modi, ``IL-TUR: Benchmark for Indian legal text understanding and reasoning,'' in \textit{Proc. ACL}, 2024, pp. 11460--11499.
+\bibitem{vats2023} S. Vats \textit{et al.}, ``LLMs -- the good, the bad or the indispensable?: A use case on legal statute prediction and legal judgment prediction on Indian court cases,'' in \textit{Findings EMNLP}, 2023, pp. 12451--12474.
+\bibitem{nigam2025nyaya} S. K. Nigam \textit{et al.}, ``NyayaAnumana and InLegalLlama: The largest Indian legal judgment prediction dataset and specialized language model,'' in \textit{Proc. COLING}, 2025, pp. 11135--11160.
+\bibitem{nigam2024rethink} S. K. Nigam, A. Deroy, S. Maity, and A. Bhattacharya, ``Rethinking legal judgement prediction in a realistic scenario in the era of large language models,'' in \textit{Proc. NLLP Workshop}, 2024, pp. 61--80.
+\bibitem{nigam2025tathya} S. K. Nigam \textit{et al.}, ``TathyaNyaya and FactLegalLlama: Advancing factual judgment prediction and explanation in the Indian legal context,'' in \textit{Findings IJCNLP-AACL}, 2025, pp. 985--1002.
+\bibitem{ale2016} N. Aletras, D. Tsarapatsanis, D. Preo\c{t}iuc-Pietro, and V. Lampos, ``Predicting judicial decisions of the European Court of Human Rights,'' \textit{PeerJ Comput. Sci.}, vol. 2, e93, 2016.
+\bibitem{katz2017} D. M. Katz, M. J. Bommarito II, and J. Blackman, ``A general approach for predicting the behavior of the Supreme Court of the United States,'' \textit{PLOS ONE}, vol. 12, no. 4, e0174698, 2017.
+\bibitem{chal2019} I. Chalkidis, I. Androutsopoulos, and N. Aletras, ``Neural legal judgment prediction in English,'' in \textit{Proc. ACL}, 2019, pp. 4317--4323.
+\bibitem{niklaus2021} J. Niklaus, I. Chalkidis, and M. St{\"u}rmer, ``Swiss-Judgment-Prediction: A multilingual legal judgment prediction benchmark,'' in \textit{Proc. NLLP Workshop}, 2021, pp. 19--35.
+\bibitem{xie2024uket} H. Xie, F. Steffek, J. Ribeiro de Faria, C. Carter, and J. Rutherford, ``The CLC-UKET dataset: Benchmarking case outcome prediction for the UK Employment Tribunal,'' in \textit{Proc. NLLP Workshop}, 2024, pp. 81--96.
+\bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \textit{Proc. ICML}, PMLR, vol. 70, 2017, pp. 1321--1330.
+\bibitem{saerens2002} M. Saerens, P. Latinne, and C. Decaestecker, ``Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure,'' \textit{Neural Comput.}, vol. 14, no. 1, pp. 21--41, 2002.
+\bibitem{dahl2024} M. Dahl, V. Magesh, M. Suzgun, and D. E. Ho, ``Large legal fictions: Profiling legal hallucinations in large language models,'' \textit{J. Legal Anal.}, vol. 16, no. 1, pp. 64--93, 2024.
+\bibitem{platt1999} J. C. Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \textit{Advances in Large Margin Classifiers}, MIT Press, 1999, pp. 61--74.
+\bibitem{nadeau2003} C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \textit{Mach. Learn.}, vol. 52, no. 3, pp. 239--281, 2003.
+\end{thebibliography}
+
+\end{document}

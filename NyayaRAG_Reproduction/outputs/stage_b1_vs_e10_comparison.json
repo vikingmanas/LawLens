@@ -1,0 +1,79 @@
+{
+  "n": 4770,
+  "stage_b1": {
+    "n": 4770,
+    "acc": 73.71069182389937,
+    "macro_p": 74.0072870331046,
+    "macro_r": 73.60833534829534,
+    "macro_f1": 73.56838588800905,
+    "tn": 1933,
+    "fp": 492,
+    "fn": 762,
+    "tp": 1583
+  },
+  "e10_repaired_prompted_llama_case_text_statutes": {
+    "n": 4770,
+    "acc": 65.28301886792453,
+    "macro_p": 65.29560053861945,
+    "macro_r": 65.2310465346317,
+    "macro_f1": 65.22187831584695,
+    "tn": 1657,
+    "fp": 768,
+    "fn": 888,
+    "tp": 1457
+  },
+  "difference_b1_minus_e10_pp": 8.43,
+  "paired_bootstrap_95_ci_accuracy_difference_pp": [
+    6.86,
+    10.1
+  ],
+  "paired_bootstrap_95_ci_macro_f1_difference_pp": [
+    6.75,
+    10.02
+  ],
+  "mcnemar_b1_only_correct": 990,
+  "mcnemar_e10_only_correct": 588,
+  "mcnemar_exact_two_sided_p": 3.323066487290199e-24,
+  "comparison_note": "Same 4,770 cases and CaseText + Statutes task. Stage B1 uses the paper's converged float64 5-fold OOF TF-IDF/logistic implementation; E10 is repaired prompted 4-bit Llama inference with recovered tags and NA assigned to class 0. This is a paired same-cohort method comparison, not a reproduction of NyayaRAG's published evaluation protocol.",
+  "published_nyayarag_case_text_statutes_accuracy_pct": 67.07,
+  "published_paper_note": "The source paper's published row is not used for a head-to-head claim because the audit found its label-space/evaluation setup is not comparable to the released 4,770-case binary subset.",
+  "matched_pre_ruling_facts_only": {
+    "n": 4770,
+    "our_facts_only_tfidf_logistic_5fold_oof": {
+      "n": 4770,
+      "acc": 56.72955974842767,
+      "macro_p": 56.83115049636434,
+      "macro_r": 56.56544962961334,
+      "macro_f1": 56.22521537292921,
+      "tn": 1609,
+      "fp": 816,
+      "fn": 1248,
+      "tp": 1097
+    },
+    "nyayarag_repaired_e10_facts_only": {
+      "n": 4770,
+      "acc": 53.081761006289305,
+      "macro_p": 53.04104946851462,
+      "macro_r": 53.02987272767239,
+      "macro_f1": 53.00720171855191,
+      "tn": 1361,
+      "fp": 1064,
+      "fn": 1174,
+      "tp": 1171
+    },
+    "accuracy_difference_pp": 3.65,
+    "macro_f1_difference_pp": 3.22,
+    "paired_bootstrap_95_ci_accuracy_difference_pp": [
+      1.97,
+      5.31
+    ],
+    "paired_bootstrap_95_ci_macro_f1_difference_pp": [
+      1.53,
+      4.93
+    ],
+    "our_method_only_correct": 1044,
+    "e10_only_correct": 870,
+    "mcnemar_exact_two_sided_p": 7.59357725667942e-05,
+    "note": "Both methods use the exact same 4,770 cases and the facts field only. E10 predictions are fixed repaired prompted Llama outputs; the proposed classifier uses stratified 5-fold out-of-fold predictions. Facts have a documented residual outcome-cue rate, so this is pre-ruling-field-only, not guaranteed leakage-free."
+  }
+}

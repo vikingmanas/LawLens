@@ -15,7 +15,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .llm_engine import generate_grounded_answer
-from .pdf_processor import ParagraphChunk, parse_pdf_bytes
+from .nyayarag_llm import NyayaRAGPaperModel
+from .nyayarag_prediction import NyayaRAGStageB1
+from .pdf_processor import ParagraphChunk, has_ruling_cue, parse_pdf_bytes
 from .retriever import HybridLegalIndex
 from .sample_pdf import build_sample_judgment_pdf
 
@@ -53,6 +55,8 @@ class DocumentSession:
 
 
 DOCUMENTS: Dict[str, DocumentSession] = {}
+PREDICTOR_LLAMA: Optional[NyayaRAGPaperModel] = None
+PREDICTOR_B1: Optional[NyayaRAGStageB1] = None
 
 
 class AskRequest(BaseModel):
@@ -64,10 +68,16 @@ class AskRequest(BaseModel):
     model: Optional[str] = None
 
 
+class PredictRequest(BaseModel):
+    case_text: str = Field(..., min_length=20, max_length=200000)
+    statutes_text: str = Field(default="", max_length=100000)
+    engine: str = Field(default="proposed_stage_b1")
+
+
 app = FastAPI(
-    title="LawLens — Source-Grounded Legal PDF Q&A",
-    version="1.0.0",
-    description="Upload legal PDFs, inspect page/paragraph citations, and audit decision-text cues.",
+    title="LawLens — NyayaRAG Prediction, Leakage Audit & Grounded PDF Review",
+    version="1.1.0",
+    description="Dual-mode judgment outcome prediction (Proposed Stage B1 live local + Base Paper Llama-3.1-8B GPU) with Source-Grounded Legal PDF Review & Q&A.",
 )
 
 app.add_middleware(
@@ -204,3 +214,49 @@ async def ask_question(req: AskRequest) -> Dict:
         "top_score": retrieved[0][1] if retrieved else 0.0,
         "citations": citations,
     }
+
+
+@app.post("/api/predict-outcome")
+async def predict_outcome(req: PredictRequest) -> Dict:
+    """Run either our Proposed Stage B1 model (live local) or the Base Paper Llama-3.1-8B prompt (GPU/HF)."""
+    global PREDICTOR_LLAMA, PREDICTOR_B1
+
+    has_cue = has_ruling_cue(req.case_text)
+    if req.engine == "base_paper_llama":
+        if PREDICTOR_LLAMA is None:
+            try:
+                PREDICTOR_LLAMA = NyayaRAGPaperModel()
+            except (RuntimeError, OSError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        "Base Paper Llama-3.1-8B requires authorized HF_TOKEN and GPU memory. "
+                        "Switch to 'Proposed Method: Stage B1 (Live Local)' for instant CPU execution. "
+                        "Details: " + str(exc)
+                    ),
+                ) from exc
+        result = PREDICTOR_LLAMA.predict(req.case_text, req.statutes_text)
+    else:
+        if PREDICTOR_B1 is None:
+            try:
+                PREDICTOR_B1 = NyayaRAGStageB1()
+            except FileNotFoundError as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from exc
+        result = PREDICTOR_B1.predict(req.case_text, req.statutes_text)
+        cue_note = (
+            "Post-ruling verdict language detected in input summary (M3 audit alert)."
+            if has_cue
+            else "No explicit M3 verdict phrase detected in input text."
+        )
+        result["explanation"] = (
+            f"Converged float64 Stage B1 (CaseText + Statutes, uncalibrated logistic score) predicts {result['label']} "
+            f"(P(Accepted)={result['accepted_probability']*100:.1f}%, "
+            f"P(Rejected)={result['rejected_probability']*100:.1f}%). {cue_note}"
+        )
+
+    result["ruling_cue_detected"] = has_cue
+    result["warning"] = (
+        "Research demonstration only. CaseText summaries may include post-ruling decision cues "
+        "(85.7% in NyayaRAG); treat as benchmark analysis, not legal advice."
+    )
+    return result

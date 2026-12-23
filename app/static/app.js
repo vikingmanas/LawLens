@@ -100,6 +100,7 @@ document.querySelectorAll("[data-right-tab]").forEach((btn) => {
     const tab = btn.dataset.rightTab;
     document.getElementById("chatTab").classList.toggle("hidden", tab !== "chat");
     document.getElementById("auditTab").classList.toggle("hidden", tab !== "audit");
+    document.getElementById("predictionTab").classList.toggle("hidden", tab !== "prediction");
   });
 });
 
@@ -354,6 +355,58 @@ els.askForm.addEventListener("submit", async (e) => {
   } finally {
     els.askBtn.disabled = false;
     els.questionInput.focus();
+  }
+});
+
+document.getElementById("loadSampleCaseBtn").addEventListener("click", () => {
+  document.getElementById("predictionCaseText").value =
+    "Facts: A cooperative bank in Pune lodged FIR No. 89 of 2016 alleging fraudulent electronic fund transfers of Rs. 42.5 lakhs using forged debit vouchers. The Trial Court convicted both accused under Section 420 IPC relying on server logs tendered without a contemporaneous Section 65B(4) certificate. The High Court of Bombay acquitted the accused citing Arjun Panditrao Khotkar (2020) and handwriting mismatch.\nIssues: Whether electronic server logs without a mandatory Section 65B(4) certificate are admissible.\nStatute: Section 420 IPC; Section 65B(4) Indian Evidence Act, 1872.";
+  document.getElementById("predictionStatutesText").value =
+    "Section 420 Indian Penal Code (Cheating); Section 65B(4) Indian Evidence Act, 1872 (Admissibility of electronic records); Section 120B IPC (Criminal conspiracy).";
+});
+
+document.getElementById("predictOutcomeBtn").addEventListener("click", async () => {
+  const caseText = document.getElementById("predictionCaseText").value.trim();
+  const statutesText = document.getElementById("predictionStatutesText").value.trim();
+  const engine = document.getElementById("predictionEngineSelect").value;
+  const resultBox = document.getElementById("predictionResult");
+  const button = document.getElementById("predictOutcomeBtn");
+  if (caseText.length < 20) {
+    resultBox.className = "prediction-result error";
+    resultBox.textContent = "Enter a case summary of at least 20 characters.";
+    return;
+  }
+  button.disabled = true;
+  resultBox.className = "prediction-result muted";
+  resultBox.textContent =
+    engine === "base_paper_llama"
+      ? "Running Base Paper Llama-3.1-8B prompt..."
+      : "Running Proposed Stage B1 (CaseText + Statutes) classifier...";
+  try {
+    const response = await fetch("/api/predict-outcome", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ case_text: caseText, statutes_text: statutesText, engine }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Prediction failed");
+    resultBox.className = `prediction-result ${data.prediction === 1 ? "accepted" : "rejected"}`;
+    const probLine =
+      typeof data.accepted_probability === "number"
+        ? `<div class="small"><strong>P(Accepted):</strong> ${(data.accepted_probability * 100).toFixed(1)}% &nbsp;|&nbsp; <strong>P(Rejected):</strong> ${(data.rejected_probability * 100).toFixed(1)}%</div>`
+        : "";
+    resultBox.innerHTML = `
+      <strong>Predicted outcome: ${escapeHtml(data.label)}</strong>
+      ${probLine}
+      <p>${escapeHtml(data.explanation || "")}</p>
+      <div class="small">Method: ${escapeHtml(data.method || "NyayaRAG")}</div>
+      <p class="small">${escapeHtml(data.warning)}</p>
+    `;
+  } catch (err) {
+    resultBox.className = "prediction-result error";
+    resultBox.textContent = err.message;
+  } finally {
+    button.disabled = false;
   }
 });
 

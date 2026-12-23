@@ -71,15 +71,18 @@ LawLens/
 ├── README.md                        # Project overview (this file)
 ├── .gitignore                       # Ignores virtualenvs, .env, HF cache, *.zip, and __pycache__
 ├── requirements.txt                 # Shared Python dependencies (app + research)
-├── app/                             # Working Source-Grounded Legal PDF Q&A Web App (FastAPI + PDF.js)
+├── app/                             # Legal PDF QA plus paper-style NyayaRAG Llama prediction demo
 │   ├── README.md                    # App quick-start & API configuration
 │   ├── main.py                      # FastAPI backend (/api/upload, /api/load-sample, /api/ask)
 │   ├── pdf_processor.py             # PyMuPDF page/paragraph chunking + statute & M3 cue audit
 │   ├── retriever.py                 # Hybrid TF-IDF cosine + saturating BM25 + legal synonym expansion
 │   ├── llm_engine.py                # Strict citation-grounded Gemini / Groq / Local fallback + refusal guard
+│   ├── nyayarag_llm.py              # Paper-style few-shot Llama CaseText + Statutes inference
+│   ├── nyayarag_prediction.py       # Separate Stage B1 TF-IDF/logistic audit variant
+│   ├── train_nyayarag_model.py      # Builds the separate Stage B1 audit artifact
 │   ├── sample_pdf.py                # 1-click sample Supreme Court judgment PDF generator
 │   ├── evaluate_lawlens.py          # Objective 5 QA retrieval, citation & refusal evaluation suite
-│   ├── evaluation_results.json      # Verified 12-question benchmark results (Local & live Groq)
+│   ├── evaluation_results.json      # Latest 12-question benchmark result (Local passed; Groq connection failed here)
 │   └── static/                      # Split-screen PDF viewer + clickable [Page X, ¶Y] UI
 ├── docs/
 │   └── PROJECT_PROGRESS_AND_ACHIEVEMENTS.md  # Full Phase 1–5 progress, metrics & roadmap
@@ -129,7 +132,8 @@ LawLens/
    ```bash
    python -m app.evaluate_lawlens
    ```
-   Verified results (`app/evaluation_results.json`): `Hit@1 = 87.5%`, `Hit@3 = 100.0%`, `MRR = 0.9375`; `100.0%` Grounded Answer Rate, `100.0%` Citation Presence, `100.0%` Citation Validity, and `100.0%` Unanswerable Refusal Rate in both Local and live Groq (`openai/gpt-oss-120b`) modes.
+   Latest run (`app/evaluation_results.json`): retrieval `Hit@1 = 87.5%`, `Hit@3 = 100.0%`, `MRR = 0.9375`; Local mode passed groundedness, citation, and refusal checks at `100.0%`. The Groq attempts hit a connection error and fell back to Local mode, so live Groq was not verified in this run.
+5. **Use the NyayaRAG paper prediction demo:** The app opens on **NyayaRAG Prediction**. Configure authorized Hugging Face access to `meta-llama/Llama-3.1-8B-Instruct` and suitable GPU memory, then enter a case summary and cited statutes. The separate Stage B1 TF-IDF/logistic audit variant is not the app's paper-model inference path.
 
 ---
 

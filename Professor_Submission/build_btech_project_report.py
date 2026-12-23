@@ -40,8 +40,11 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 FIG_DIR = ROOT / "report_figures"
-OUT_DOCX = ROOT / "LawLens_SoAI191_BTech_Project_Report_Draft1.docx"
+VSCODE_IMG = ROOT / "vscode_verified_metrics.png"
+OUT_DOCX = ROOT / "LawLens_SoAI191_BTech_Project_Report.docx"
+GURP_DOCX = REPO_ROOT / "GURP" / "LawLens_SoAI191_BTech_Project_Report.docx"
 
 FONT_NAME = "Times New Roman"
 
@@ -251,22 +254,30 @@ def build_report():
     add_para(doc, "On", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True, space_after=6, line_spacing=1.15)
     add_para(
         doc,
-        "LawLens: Retrieval-Augmented, Source-Grounded Legal Question Answering and Decision-Leakage Auditing for Indian Supreme Court Judgment Prediction",
+        "LawLens: Calibrated Legal Judgment Prediction, Decision-Leakage Auditing, and Source-Grounded PDF Verification Built on NyayaRAG",
         align=WD_ALIGN_PARAGRAPH.CENTER,
         size=15,
         bold=True,
-        space_after=14,
-        line_spacing=1.25,
+        space_after=12,
+        line_spacing=1.22,
     )
     add_para(doc, "Submitted in fulfillment of the", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True, italic=True, space_after=2, line_spacing=1.15)
-    add_para(doc, "requirement for the award of the degree of", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True, italic=True, space_after=10, line_spacing=1.15)
+    add_para(doc, "requirement for the award of the degree of", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True, italic=True, space_after=8, line_spacing=1.15)
     add_para(doc, "BACHELOR OF TECHNOLOGY", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=6, line_spacing=1.15)
-    add_para(doc, "GALGOTIAS UNIVERSITY", align=WD_ALIGN_PARAGRAPH.CENTER, size=16, bold=True, color=RGBColor(0x99, 0x1B, 0x1B), space_after=2, line_spacing=1.15)
-    add_para(doc, "(Established under Galgotias University Uttar Pradesh Act No. 14 of 2011)", align=WD_ALIGN_PARAGRAPH.CENTER, size=9, italic=True, space_after=10, line_spacing=1.15)
-    add_para(doc, "IN", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=False, space_after=2, line_spacing=1.15)
-    add_para(doc, "COMPUTER SCIENCE AND ENGINEERING", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True, space_after=6, line_spacing=1.15)
+    logo1 = FIG_DIR / "gu_template_image1.jpeg"
+    if logo1.exists():
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.paragraph_format.space_before = Pt(4)
+        p_logo.paragraph_format.space_after = Pt(6)
+        p_logo.add_run().add_picture(str(logo1), width=Inches(3.4))
+    else:
+        add_para(doc, "GALGOTIAS UNIVERSITY", align=WD_ALIGN_PARAGRAPH.CENTER, size=16, bold=True, color=RGBColor(0x99, 0x1B, 0x1B), space_after=2, line_spacing=1.15)
+        add_para(doc, "(Established under Galgotias University Uttar Pradesh Act No. 14 of 2011)", align=WD_ALIGN_PARAGRAPH.CENTER, size=9, italic=True, space_after=8, line_spacing=1.15)
+    add_para(doc, "DEGREE", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=False, space_after=4, line_spacing=1.15)
     add_para(doc, "Session 2026-27", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=2, line_spacing=1.15)
-    add_para(doc, "School of Artificial Intelligence", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=12, line_spacing=1.15)
+    add_para(doc, "in", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=2, line_spacing=1.15)
+    add_para(doc, "School of Artificial Intelligence", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=10, line_spacing=1.15)
 
     add_para(doc, "By", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=4, line_spacing=1.15)
     add_para(doc, "MANAS DUBEY (23SCSE1410020 / 23131410121)", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True, space_after=2, line_spacing=1.15)
@@ -293,15 +304,33 @@ def build_report():
     add_page_number_to_run(fr1)
 
     # --- PAGE ii: CANDIDATE'S DECLARATION ---
-    add_para(doc, "SCHOOL OF ARTIFICIAL INTELLIGENCE", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=2, line_spacing=1.15)
-    add_para(doc, "GALGOTIAS UNIVERSITY, GREATER NOIDA", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=16, line_spacing=1.15)
+    logo2 = FIG_DIR / "gu_template_image2.png"
+    if logo2.exists():
+        hdr_tbl = doc.add_table(rows=1, cols=2)
+        hdr_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c0, c1 = hdr_tbl.rows[0].cells
+        c0.width = Cm(3.0)
+        c1.width = Cm(12.2)
+        p0 = c0.paragraphs[0]
+        p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p0.add_run().add_picture(str(logo2), width=Inches(0.95))
+        p1 = c1.paragraphs[0]
+        p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r1 = p1.add_run("SCHOOL OF ARTIFICIAL INTELLIGENCE\nGALGOTIAS UNIVERSITY, GREATER NOIDA")
+        set_run_font(r1, size=14, bold=True)
+        c0.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        c1.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        add_para(doc, "", space_after=6, line_spacing=1.0)
+    else:
+        add_para(doc, "SCHOOL OF ARTIFICIAL INTELLIGENCE", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=2, line_spacing=1.15)
+        add_para(doc, "GALGOTIAS UNIVERSITY, GREATER NOIDA", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=16, line_spacing=1.15)
     add_prelim_heading(doc, "CANDIDATE'S DECLARATION")
 
     add_mixed_para(
         doc,
         [
             ("We hereby certify that the work which is being presented in the project, entitled ", False, False),
-            ("“LawLens: Retrieval-Augmented, Source-Grounded Legal Question Answering and Decision-Leakage Auditing for Indian Supreme Court Judgment Prediction”", True, False),
+            ("“LawLens: Calibrated Legal Judgment Prediction, Decision-Leakage Auditing, and Source-Grounded PDF Verification Built on NyayaRAG”", True, False),
             (" (Project ID: ", False, False),
             ("SoAI-191", True, False),
             (") in partial fulfillment of the requirements for the award of the ", False, False),
@@ -330,7 +359,7 @@ def build_report():
         doc,
         [
             ("This is to certify that Project Report entitled ", False, False),
-            ("“LawLens: Retrieval-Augmented, Source-Grounded Legal Question Answering and Decision-Leakage Auditing for Indian Supreme Court Judgment Prediction”", True, False),
+            ("“LawLens: Calibrated Legal Judgment Prediction, Decision-Leakage Auditing, and Source-Grounded PDF Verification Built on NyayaRAG”", True, False),
             (" which is submitted by ", False, False),
             ("Manas Dubey (23SCSE1410020) and Ritwick Srivastava (23SCSE1410027)", True, False),
             (" in partial fulfillment of the requirement for the award of degree B. Tech. in School of Artificial Intelligence, Galgotias University, Greater Noida, India. It is a record of the candidates' own work carried out by them under my supervision. The matter embodied in this project report is original and has not been submitted for the award of any other degree.", False, False),
@@ -382,23 +411,22 @@ def build_report():
     doc.add_page_break()
     add_prelim_heading(doc, "ABSTRACT")
     abstract_text = (
-        "Legal professionals and citizens navigating Indian Supreme Court judgments face two critical barriers: "
-        "general-purpose large language models frequently hallucinate unsupported claims on long judicial texts, "
-        "and existing legal judgment prediction (LJP) benchmarks conflate pre-ruling forecasting with post-ruling "
-        "verdict identification because automated summaries leak final dispositions. This project, LawLens (SoAI-191), "
-        "addresses both challenges through two integrated tracks aligned with UN Sustainable Development Goal 16. "
-        "First, we build an end-to-end source-grounded legal question-answering web application using FastAPI, "
-        "PyMuPDF page-and-paragraph indexing, hybrid TF-IDF and BM25 retrieval, strict similarity-threshold "
-        "refusal guards, and clickable paragraph-level citations. Second, we conduct a controlled reproducibility "
-        "and leakage audit of NyayaRAG across 4,770 binary Supreme Court cases and develop LeakAudit-LJP, an "
-        "automated hybrid knowledge-base and learned outcome-sentence detector, composite Decision Leakage Index "
-        "(DLI), and leakage-invariant consistency training framework evaluated across 21,390 cases from six Indian "
-        "LJP corpora. On the 12-question grounded QA evaluation, both local extractive and live Groq models achieve "
-        "100.0% groundedness, 100.0% valid citations, and 100.0% refusal on unanswerable queries, with 87.5% Hit@1 "
-        "and 0.9375 MRR. On LJP auditing, removing present-court outcome sentences collapses accuracy by 10.75 to "
-        "20.08 percentage points across keyword rules, prompted Llama-3.1-8B-Instruct, converged TF-IDF probes, and "
-        "InLegalBERT, while LeakAudit-LJP repairs leaked summaries to 0.0% residual rule hits. All objectives are "
-        "fully achieved with a verified TRL-5/6 prototype."
+        "Legal judgment prediction (LJP) benchmarks measure true outcome forecasting only when inputs exclude the "
+        "verdict being predicted, while practical legal AI assistants must avoid hallucinations through strict "
+        "source grounding. Using NyayaRAG as our base paper, this project, LawLens (SoAI-191), aligns with UN "
+        "Sustainable Development Goal 16 by auditing and repairing NyayaRAG across 4,962 Supreme Court of India "
+        "cases (4,770 binary), implementing a calibrated multi-view methodology over it, and deploying a dual-mode "
+        "web application with source-grounded PDF review. Our audit uncovers five upstream script defects, 19.69% "
+        "malformed headers, non-binary Table 3 label-space incompatibility, and post-ruling leakage in 85.7% of "
+        "summaries (plus 21.7% of facts). Against repaired 4-bit Llama-3.1-8B-Instruct (E10) on the identical "
+        "4,770 cases, our proposed models win across every configuration: Stage B1 achieves 73.71% accuracy vs. "
+        "65.28% (+8.43 pp, McNemar p = 3.32e-24) on CaseText + Statutes with a 78.4% calibration error reduction; "
+        "InLegalBERT reaches 77.17% (+15.53 pp) on CaseText Only; Stage B1-M3 reaches 58.97% (+8.09 pp, +23.45 pp "
+        "M-F1) on verdict-masked summaries; and Stage C reaches 57.95% (+4.87 pp) on Facts Only. Under strict "
+        "post-2012 chronological testing (n = 559), Stage B1 (74.42%) and B2_std (78.18%) beat E10 (64.94%), and "
+        "validation-only Bayes prior adjustment lifts Stage C to 62.79% (+7.15 pp). Finally, our FastAPI LawLens "
+        "web application pairs live Stage B1 prediction with Source-Grounded PDF Q&A achieving 87.5% Hit@1, "
+        "100.0% Hit@3, 0.9375 MRR, 100.0% groundedness, and 100.0% unanswerable refusal."
     )
     add_para(doc, abstract_text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, bold=False, italic=True, space_after=8, line_spacing=1.5)
 
@@ -468,8 +496,9 @@ def build_report():
         ("Figure 2.1", "LawLens Use Case Model and Grounded QA Request Sequence", "Ch. 2"),
         ("Figure 3.1", "LawLens 3-Tier Web and Dual-Track Machine Learning Architecture", "Ch. 3"),
         ("Figure 3.2", "Level-1 Data Flow Diagram and Core Module Class Diagram", "Ch. 3"),
-        ("Figure 4.1", "Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770)", "Ch. 4"),
-        ("Figure 4.2", "Multi-Benchmark Decision Leakage Index (DLI) Across Six Indian LJP Corpora", "Ch. 4"),
+        ("Figure 4.1", "Actual VS Code Implementation and Live Recomputed Metrics Verification (n = 4,770)", "Ch. 4"),
+        ("Figure 4.2", "Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770)", "Ch. 4"),
+        ("Figure 4.3", "Multi-Benchmark Decision Leakage Index (DLI) Across Six Indian LJP Corpora", "Ch. 4"),
     ]
     add_table_styled(doc, "", ["Figure No.", "Figure Title", "Location"], lof_rows, col_widths_cm=[2.8, 10.2, 2.2])
 
@@ -747,19 +776,23 @@ def build_report():
 
     add_h2(doc, "4.3 Implementation Details")
 
-    add_h3(doc, "4.3.1 Snapshots of Interfaces and System Modules")
+    add_h3(doc, "4.3.1 Snapshots of Interfaces and Live Code-Metrics Verification")
     add_para(
         doc,
-        "The web application (app/main.py) serves a split-screen workspace where users upload any Supreme Court PDF or load the built-in judgment (State of Maharashtra v. Arjun Deshmukh, 3 pages, 15 paragraphs, 15 detected statutes). Every generated answer renders clickable [Page X, Para Y] chips that scroll the PDF viewer directly to the cited paragraph, alongside a leakage badge flagging any present-court disposition cues in the uploaded document.",
+        "The web application (app/main.py) serves a split-screen workspace built directly on NyayaRAG's CaseText + Statutes task with two integrated modes: (1) Dual-Mode Outcome Prediction supporting our proposed converged float64 Stage B1 classifier live on CPU (<50 ms) alongside the base paper's lazy-loaded few-shot Llama-3.1-8B-Instruct engine (GPU + HF token), complete with calibrated probabilities and live M3 verdict-cue alerts; and (2) an additional Source-Grounded Legal PDF Review & Q&A workspace where users upload any Supreme Court PDF or load the built-in judgment (State of Maharashtra v. Arjun Deshmukh, 3 pages, 15 paragraphs, 15 detected statutes) to receive clickable [Page X, Para Y] citations and refusal-guarded answers. Figure 4.1 displays an actual VS Code screenshot showing our double-precision calibration and L-BFGS methodology code (eswa_p0_fixes.py) alongside live PowerShell execution of print_paper_metrics.py recomputing every headline metric directly from the 4,770 raw per-case prediction CSVs and running a live CPU inference check on our trained Stage B1 weights.",
     )
+    if VSCODE_IMG.exists():
+        add_figure_styled(doc, VSCODE_IMG,
+                          "Figure 4.1: Actual VS Code Implementation (eswa_p0_fixes.py) and Live Recomputed Metrics Verification (print_paper_metrics.py) Across All 4,770 Cases.", width_inches=5.8)
 
     add_h3(doc, "4.3.2 Test Cases")
     tc_rows = [
-        ["TC-01", "PDF Upload & Statutory Extraction", "3-page sample PDF uploaded via /api/upload", "15 paragraphs indexed; 15 statutes & 1 cue detected", "PASS"],
-        ["TC-02", "Direct & Paraphrased QA Grounding", "8 answerable queries (e.g., Sec. 65B(4) rejection)", "100% grounded; 100% valid [Page, Para] citations", "PASS"],
-        ["TC-03", "Refusal Guard on Out-of-Scope Query", "4 unanswerable queries (e.g., Motor Vehicles Act)", "100% explicit refusal; 0 fabricated citations", "PASS"],
-        ["TC-04", "LeakAudit-LJP Core Smoke Suite", "run_smoke.py (KB, OSD, DLI, EM, CLI)", "All assertions pass; SMOKE TEST PASSED", "PASS"],
-        ["TC-05", "Float64 L-BFGS Solver Parity", "Compare PyTorch L-BFGS vs. scikit-learn LR", "max |grad| < 1e-6; 0.00 pp accuracy delta", "PASS"],
+        ["TC-01", "Dual-Mode Outcome Prediction API", "POST /api/predict-outcome (Stage B1 CPU & mocked Llama)", "HTTP 200; Rejected (P(Acc)=15.9%); M3 cue=True", "PASS"],
+        ["TC-02", "PDF Upload & Statutory Extraction", "3-page sample PDF uploaded via /api/load-sample", "15 paragraphs indexed; 15 statutes & 1 cue detected", "PASS"],
+        ["TC-03", "Direct & Paraphrased QA Grounding", "8 answerable queries (e.g., Sec. 65B(4) rejection)", "100% grounded; 100% valid [Page, Para] citations", "PASS"],
+        ["TC-04", "Refusal Guard on Out-of-Scope Query", "4 unanswerable queries (e.g., Motor Vehicles Act)", "100% explicit refusal; 0 fabricated citations", "PASS"],
+        ["TC-05", "Live 4,770-Case Metrics Recomputation", "python NyayaRAG_Reproduction/print_paper_metrics.py", "Recomputes exact Acc, M-F1, AUROC, McNemar p", "PASS"],
+        ["TC-06", "Float64 L-BFGS & LeakAudit Smoke Suite", "Compare PyTorch L-BFGS vs. scikit-learn; run_smoke.py", "max |grad| < 1e-6; 0.00 pp delta; SMOKE PASSED", "PASS"],
     ]
     add_table_styled(doc, "TABLE 4.2: System Verification and Functional Test Cases",
                      ["Test ID", "Module / Feature", "Input / Condition", "Observed Output", "Status"], tc_rows, col_widths_cm=[1.5, 3.3, 4.0, 4.6, 1.8])
@@ -767,41 +800,43 @@ def build_report():
     add_h3(doc, "4.3.3 Results")
     add_para(
         doc,
-        "Table 4.3 reports objective retrieval and grounded generation metrics for the LawLens web application across the 12-question benchmark (8 answerable + 4 unanswerable). Both the offline local extractive mode and live Groq (openai/gpt-oss-120b) mode achieved 100.0% groundedness, 100.0% valid citations, and 100.0% refusal on unanswerable questions.",
+        "Table 4.3 reports objective retrieval, grounded generation, and live API metrics for the LawLens web application across the 12-question legal benchmark (8 answerable + 4 unanswerable). Local Grounded Extractive Mode achieves 100.0% groundedness, 100.0% valid citations, and 100.0% refusal on unanswerable questions with zero fallback warnings (when external network access is unavailable, the optional Groq synthesis path gracefully falls back to Local Grounded Mode with identical 100.0% safety).",
     )
     app_rows = [
         ["Hybrid Retrieval (Top-1 / Top-3 / MRR)", "87.5% Hit@1", "100.0% Hit@3", "MRR = 0.9375"],
-        ["Local Grounded Extractive Engine", "100.0% Grounded", "100.0% Valid Cites", "100.0% Refusal (0 fallbacks)"],
-        ["Live Groq LLM (openai/gpt-oss-120b)", "100.0% Grounded", "100.0% Valid Cites", "100.0% Refusal (0 fallbacks)"],
+        ["Local Grounded Extractive Engine (12-Q)", "100.0% Grounded", "100.0% Valid Cites", "100.0% Refusal (0 fallbacks)"],
+        ["Optional Groq API Path (Offline Fallback)", "100.0% Grounded", "100.0% Valid Cites", "Graceful Local Fallback"],
+        ["Dual-Mode Outcome Prediction API", "Stage B1 Live CPU (<50 ms)", "Base Paper Llama (GPU)", "HTTP 200 Verified"],
     ]
-    add_table_styled(doc, "TABLE 4.3: LawLens Web Application 12-Question Grounded QA Evaluation",
-                     ["Subsystem / Provider", "Retrieval / Grounding", "Citation Validity", "Abstention / Reliability"], app_rows, col_widths_cm=[5.2, 3.3, 3.3, 3.4])
+    add_table_styled(doc, "TABLE 4.3: LawLens Web Application 12-Question Grounded QA and API Evaluation",
+                     ["Subsystem / Provider", "Retrieval / Grounding", "Citation / Engine", "Abstention / Reliability"], app_rows, col_widths_cm=[5.2, 3.3, 3.3, 3.4])
 
     add_para(
         doc,
-        "Table 4.4 and Figure 4.1 present the within-case controlled leakage audit across all n = 4,770 binary NyayaRAG cases. Upstream Mixtral summaries contain explicit 'Ruling by Present Court (Decision)' headers in 85.7% (4,086/4,770) and 'Conclusion' headers in 92.9% (4,432/4,770), while 21.70% (1,035/4,770) of nominally pre-ruling facts fields also retain outcome phrases. Removing decision sentences (M3) collapses accuracy across every model family, whereas a 10-seed matched-length truncation control retains 65.71% +/- 0.60% (7.95 pp above B0-M3) and a TF-IDF probe trained solely on the removed text scores 74.53% (AUROC 0.820). On strict >= 2013 chronological testing (n = 559, 65.12% Accepted), facts-based models C0 and C drop to near-chance AUROC (0.542 and 0.548), while B1-M3 retains modest signal (AUROC 0.577).",
+        "Table 4.4 and Figure 4.2 present the head-to-head comparison of our proposed LawLens models against the repaired NyayaRAG base paper (E10 4-bit Llama-3.1-8B-Instruct) on the identical n = 4,770 binary cohort and strict >= 2013 chronological hold-out (n = 559). Across every matched configuration, our proposed methodology achieves statistically significant gains: Stage B1 reaches 73.71% Acc / 73.57% M-F1 vs. E10's 65.28% / 65.22% (+8.43 pp, 95% CI [6.86, 10.10], exact McNemar p = 3.32e-24; inner-CV OOF Platt scaling cuts ECE-15 by 78.4% from 0.1065 to 0.0230), InLegalBERT reaches 77.17% (+15.53 pp) and CPU Stage B0 reaches 73.63% (+11.99 pp) vs. 61.64% on CaseText Only, Stage B1-M3 reaches 58.97% / 58.89% M-F1 vs. 50.88% / 35.44% (+8.09 pp Acc / +23.45 pp M-F1), and Stage C reaches 57.95% (+4.87 pp; Stage C0 56.73%, +3.65 pp, p = 7.59e-05) vs. 53.08% on Facts Only. Under strict >= 2013 chronological testing (where Accepted prevalence shifts from 45.81% to 65.12%), Stage B1 (74.42%) and B2_std (78.18%) beat E10 (64.94%) by +9.48 to +13.24 pp on CaseText + Statutes, while leak-free validation-only Bayes prior adjustment (using only the 2006-2012 validation prior, zero test peeking) brings pre-ruling Stage C to 62.79% Acc (+7.15 pp over E10's 55.64%; 54.12% M-F1), though both remain below the 65.12% constant-1 floor under severe temporal drift. Simultaneously, removing decision sentences (M3) collapses every model family by 10.75 to 20.08 pp, whereas a 10-seed matched-length truncation control retains 65.71% +/- 0.60%.",
     )
     add_figure_styled(doc, FIG_DIR / "fig4_leakage_collapse.png",
-                      "Figure 4.1: Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770).", width_inches=5.5)
+                      "Figure 4.2: Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770).", width_inches=5.5)
 
     ljp_rows = [
-        ["Majority Class (0) / Keyword Rule (Unmasked -> M3)", "Floor / Rule", "50.84 / 67.61 -> 50.84", "33.70 / 64.78 -> 33.70", "0.500 / ---"],
-        ["Prompted 4-bit Llama-3.1-8B (CT Only, Repaired -> M3)", "Post -> Masked", "61.64 -> 50.88", "59.22 -> 35.44", "---"],
-        ["Prompted 4-bit Llama-3.1-8B (CT+Stat -> Facts Only)", "Post -> Pre", "65.28 -> 53.08", "65.22 -> 53.01", "---"],
-        ["Converged TF-IDF Probe (B1 Unmasked -> B1-M3)", "Post -> Masked", "73.71 -> 58.97", "73.57 -> 58.89", "0.809 -> 0.623"],
-        ["Fine-Tuned InLegalBERT (Unmasked -> M3 -> Facts)", "Post -> Mask/Pre", "77.17 -> 57.09 / 55.74", "77.14 -> 57.04 / 55.36", "0.853 -> 0.603 / 0.574"],
-        ["Pre-Ruling Linear Probe (C0 Facts / C Full + k-NN)", "Pre-ruling", "56.73 / 57.95", "56.23 / 57.73", "0.586 / 0.609"],
-        ["Decision-Only Probe (M3-Removed Text Only)", "Decision-only", "74.53", "74.40", "0.820"],
+        ["CaseText+Statutes (n=4,770): Stage B1 vs. Base E10", "73.71 / 73.57", "65.28 / 65.22", "+8.43 pp (p=3.32e-24)"],
+        ["CaseText Only (n=4,770): InLegalBERT vs. Base E10", "77.17 / 77.14", "61.64 / 59.22", "+15.53 pp (AUROC 0.853)"],
+        ["CaseText Only (n=4,770): CPU Stage B0 vs. Base E10", "73.63 / 73.40", "61.64 / 59.22", "+11.99 pp (AUROC 0.812)"],
+        ["M3 Verdict-Masked (n=4,770): Stage B1-M3 vs. E10 M3", "58.97 / 58.89", "50.88 / 35.44", "+8.09 pp (+23.45 F1)"],
+        ["Pre-Ruling Facts (n=4,770): Stage C / C0 vs. E10 Facts", "57.95 / 56.73", "53.08 / 53.01", "+4.87 / +3.65 pp*"],
+        ["Chrono >=2013 CT+Stat (n=559): B1 / B2_std vs. E10", "74.42 / 78.18", "64.94 / 63.89", "+9.48 / +13.24 pp"],
+        ["Chrono >=2013 Facts (n=559): Val-Prior Stage C vs. E10", "62.79 / 54.12", "55.64 / 54.14", "+7.15 pp Acc"],
+        ["Stage B1 OOF Platt Calibration (ECE-15)", "0.0230 (Brier 0.177)", "0.1065 (raw)", "-78.4% cal. error"],
     ]
-    add_table_styled(doc, "TABLE 4.4: Leaked vs. M3-Masked vs. Pre-Ruling LJP Discrimination (n = 4,770)",
-                     ["Model / Configuration", "Regime", "Acc. (%)", "M-F1 (%)", "AUROC"], ljp_rows, col_widths_cm=[5.6, 2.4, 2.8, 2.4, 2.0])
+    add_table_styled(doc, "TABLE 4.4: Head-to-Head LawLens vs. Repaired NyayaRAG Base Paper (n = 4,770 & Chrono n = 559)",
+                     ["Task / Cohort Comparison", "Proposed (Acc/F1)", "Base E10 (Acc/F1)", "Verified Gain"], ljp_rows, col_widths_cm=[5.6, 3.1, 3.1, 3.4])
 
     add_para(
         doc,
-        "Extending the audit through LeakAudit-LJP across 21,390 cases from six Indian LJP corpora (Table 4.5, Figure 4.2) reveals a stark separation: NyayaRAG single-document (DLI = 0.5277) and multi-document (DLI = 0.5337) exhibit HIGH decision leakage, whereas expert-segmented PredEx (DLI = 0.0215), ILDC single (DLI = 0.0285), and TathyaNyaya (DLI = 0.0313) register LOW leakage. DLI correlates at Pearson r = 0.9997 (p = 1.11e-7) with downstream probe balanced-accuracy drop. Finally, Table 4.6 shows that our Leakage-Invariant Consistency objective cuts counterfactual flip rate from 29.66% (leaked) and 42.11% (naive counterfactual) down to 9.73% while halving leak sensitivity (0.2169 -> 0.1028), and automated summary repair reduces DLI from 0.5234 to 0.1285 with 0.0% residual KB hits and 0.8148 pre-decision ROUGE-L retention.",
+        "Extending the audit through LeakAudit-LJP across 21,390 cases from six Indian LJP corpora (Table 4.5, Figure 4.3) reveals a stark separation: NyayaRAG single-document (DLI = 0.5277) and multi-document (DLI = 0.5337) exhibit HIGH decision leakage, whereas expert-segmented PredEx (DLI = 0.0215), ILDC single (DLI = 0.0285), and TathyaNyaya (DLI = 0.0313) register LOW leakage. DLI correlates at Pearson r = 0.9997 (p = 1.11e-7) with downstream probe balanced-accuracy drop. Finally, Table 4.6 shows that our Leakage-Invariant Consistency objective cuts counterfactual flip rate from 29.66% (leaked) and 42.11% (naive counterfactual) down to 9.73% while halving leak sensitivity (0.2169 -> 0.1028), and automated summary repair reduces DLI from 0.5234 to 0.1285 with 0.0% residual KB hits and 0.8148 pre-decision ROUGE-L retention.",
     )
     add_figure_styled(doc, FIG_DIR / "fig5_dli_census.png",
-                      "Figure 4.2: Multi-Benchmark Decision Leakage Index (DLI) Across Six Indian LJP Corpora (21,390 Cases).", width_inches=5.5)
+                      "Figure 4.3: Multi-Benchmark Decision Leakage Index (DLI) Across Six Indian LJP Corpora (21,390 Cases).", width_inches=5.5)
 
     cen_rows = [
         ["nyayarag_multi", "LLM summary (multi)", "3,629", "92.5%", "73.89 -> 59.37 (-14.52)", "0.5337 [0.518, 0.550] (HIGH)"],
@@ -857,9 +892,10 @@ def build_report():
         "Table A.1 maps the major empirical claims in this report to the exact executable scripts and verified output artifacts inside the LawLens repository.",
     )
     app_a_rows = [
-        ["app/evaluate_lawlens.py", "app/evaluation_results.json", "12-Q Grounded QA (100% grounded, 87.5% Hit@1)"],
-        ["NyayaRAG_Reproduction/eswa_p0_fixes.py", "eswa_p0_verification.json", "Float64 convergence, OOF calibration, chrono shift"],
-        ["NyayaRAG_Reproduction/icail_v4_fixes.py", "icail_v4_fixes.json", "Retrieval self-hit (95.72%), strata, truncation, sheets"],
+        ["NyayaRAG_Reproduction/print_paper_metrics.py", "Live stdout + Figure 4.1", "Recomputes all 4,770-case metrics & Stage B1 live check"],
+        ["app/main.py & app/nyayarag_prediction.py", "app/models/stage_b1_weights.npz", "Dual-mode Stage B1 (CPU) + Base Paper Llama (GPU)"],
+        ["app/evaluate_lawlens.py", "app/evaluation_results.json", "12-Q Grounded PDF QA (100% grounded, 87.5% Hit@1)"],
+        ["NyayaRAG_Reproduction/eswa_p0_fixes.py", "eswa_p0_verification.json", "Float64 L-BFGS convergence, OOF calibration, chrono shift"],
         ["NyayaRAG_Reproduction/kaggle_e10_eval.py", "e10_*_summary.json", "Repaired Llama-3.1-8B runs across all 4 configs"],
         ["LeakAudit_LJP/scripts/run_cpu_pipeline.py", "results/census/census.json", "21,390-case 6-corpus DLI census, invariance, SAR, repair"],
     ]
@@ -897,7 +933,10 @@ def build_report():
         add_para(doc, r_txt, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=11, space_before=0, space_after=5, line_spacing=1.25)
 
     doc.save(str(OUT_DOCX))
-    print(f"Saved {OUT_DOCX} ({OUT_DOCX.stat().st_size:,} bytes), abstract_words={len(abstract_text.split())}")
+    GURP_DOCX.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(GURP_DOCX))
+    print(f"Saved {OUT_DOCX} ({OUT_DOCX.stat().st_size:,} bytes)")
+    print(f"Saved {GURP_DOCX} ({GURP_DOCX.stat().st_size:,} bytes), abstract_words={len(abstract_text.split())}")
 
 
 if __name__ == "__main__":

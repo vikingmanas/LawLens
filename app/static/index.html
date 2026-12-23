@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LawLens — Source-Grounded Legal PDF Q&amp;A</title>
+  <title>LawLens — Legal QA and NyayaRAG Prediction</title>
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -13,7 +13,7 @@
       <div class="logo-mark">LL</div>
       <div>
         <h1>LawLens</h1>
-        <span class="subtitle">Source-Grounded Legal PDF Q&amp;A &amp; Leakage Audit</span>
+        <span class="subtitle">Source-Grounded Legal QA, NyayaRAG Prediction &amp; Leakage Audit</span>
       </div>
     </div>
 
@@ -84,13 +84,14 @@
     <section class="pane right-pane">
       <div class="pane-header">
         <div class="tab-group">
-          <button class="tab-btn active" data-right-tab="chat">Source-Grounded Q&amp;A</button>
+          <button class="tab-btn" data-right-tab="chat">Source-Grounded Q&amp;A</button>
+          <button class="tab-btn active" data-right-tab="prediction">NyayaRAG Prediction</button>
           <button class="tab-btn" data-right-tab="audit">Legal &amp; Leakage Audit</button>
         </div>
-        <span class="badge-guard">Zero-Hallucination Guard ON</span>
+        <span class="badge-guard">NyayaRAG Stage B1</span>
       </div>
 
-      <div id="chatTab" class="chat-container">
+      <div id="chatTab" class="chat-container hidden">
         <div id="chatMessages" class="chat-messages">
           <div class="msg msg-system">
             <div class="msg-body">
@@ -135,6 +136,50 @@
             <em>set aside</em>, <em>upheld</em>). Click any flagged paragraph to inspect it in the document.
           </p>
           <div id="auditCues" class="audit-cues-list">Upload a PDF to run the decision-cue audit.</div>
+        </div>
+      </div>
+
+      <div id="predictionTab" class="pane-body prediction-panel">
+        <div class="audit-section">
+          <h3>Judgment Outcome Prediction: Proposed Stage B1 vs. Base Paper</h3>
+          <p class="muted">Run our converged <code>float64</code> Stage B1 model live on CPU (<strong>73.71%</strong> CV / <strong>74.42%</strong> Chrono Acc) or select the Base Paper few-shot Llama-3.1-8B prompt (GPU + HF token, <strong>65.28%</strong> E10 Acc). Use the adjacent tabs for our extra <strong>Source-Grounded PDF Review &amp; Q&amp;A</strong> feature.</p>
+          <label class="field">
+            <span>Prediction Engine</span>
+            <select id="predictionEngineSelect">
+              <option value="proposed_stage_b1" selected>Proposed Method: Stage B1 CaseText + Statutes (Live Local CPU — 73.71%)</option>
+              <option value="base_paper_llama">Base Paper: NyayaRAG Few-Shot Llama-3.1-8B (GPU + HF Token — 65.28% E10)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Case summary</span>
+            <textarea id="predictionCaseText" rows="7" placeholder="Paste a case summary or click Load Sample Case below..."></textarea>
+          </label>
+          <label class="field">
+            <span>Cited statutes / provisions</span>
+            <textarea id="predictionStatutesText" rows="3" placeholder="Paste cited statute titles or section text..."></textarea>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="predictOutcomeBtn" class="btn btn-primary">Run Outcome Prediction</button>
+            <button id="loadSampleCaseBtn" type="button" class="btn btn-secondary">Load Sample Case</button>
+          </div>
+          <div id="predictionResult" class="prediction-result muted">Prediction result will appear here.</div>
+        </div>
+        <div class="audit-section comparison-card">
+          <h3>Verified Same-Cohort Comparisons (n = 4,770 Binary SCI Cases)</h3>
+          <div class="comparison-row"><span>CaseText + Statutes: Proposed Stage B1 vs. Repaired E10</span><strong>73.71% vs. 65.28% (+8.43 pp)</strong></div>
+          <div class="comparison-row"><span>CaseText Only: Fine-Tuned InLegalBERT vs. Repaired E10</span><strong>77.17% vs. 61.64% (+15.53 pp)</strong></div>
+          <div class="comparison-row"><span>M3 Masked Summaries: Stage B1-M3 vs. Repaired E10 M3</span><strong>58.97% vs. 50.88% (+8.09 pp)</strong></div>
+          <div class="comparison-row"><span>Pre-Ruling Facts Field: Stage C / C0 vs. Repaired E10 Facts</span><strong>57.95% / 56.73% vs. 53.08% (+4.87 pp)</strong></div>
+          <div class="comparison-row"><span>Extra Feature — Grounded PDF Q&amp;A (12-Q Legal Suite)</span><strong>100% Grounded • 100% Refusal • 0.938 MRR</strong></div>
+        </div>
+        <div class="audit-section comparison-card">
+          <h3>Strict Chronological Hold-Out (train &le;2005, test &ge;2013, n = 559)</h3>
+          <div class="comparison-row"><span>CaseText + Statutes: Proposed Stage B1 vs. Repaired E10</span><strong>74.42% vs. 64.94% (+9.48 pp)</strong></div>
+          <div class="comparison-row"><span>Facts Only: Val-Prior Stage C vs. Repaired E10 Facts</span><strong>62.79% vs. 55.64% (+7.15 pp Acc)</strong></div>
+          <p class="muted small">Honest caveat: Post-2012 Accepted prevalence shifted from 45.81% to 65.12%. Validation-only Bayes prior adjustment (using only 2006–2012 validation prior, zero test peeking) achieves 62.79% Acc / 54.12% M-F1 (vs. E10 55.64% / 54.14% M-F1), while both stay below the 65.12% constant-1 floor.</p>
+        </div>
+        <div class="scope-disclaimer prediction-warning">
+          Research demonstration only. CaseText summaries may include post-ruling decision cues (85.7% in NyayaRAG); not a leakage-free forecast and not legal advice.
         </div>
       </div>
     </section>

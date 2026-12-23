@@ -7,6 +7,7 @@ Self-contained reproduction and methodological extension of **NyayaRAG** (*Nigam
 | Path | Purpose |
 |---|---|
 | [run_methodology.py](run_methodology.py) | Evaluates baseline `CSVS/` outputs and runs 5-fold Stratified CV (`seed=42`) for Stages A, B1, B2, and C |
+| [compare_b1_e10.py](compare_b1_e10.py) | Regenerates converged float64 Stage B1 out-of-fold predictions and pairs them with repaired E10 CaseText + Statutes predictions on the same 4,770 cases; reports paired bootstrap CIs and exact McNemar test |
 | [extra_experiments.py](extra_experiments.py) | Section audit, leak-control masking (`B0-M2`, `B1-M1`, `B1-M2`), pre-ruling ablations (`C0`–`C2`), feature-block ablations, 95% bootstrap CIs, exact McNemar tests, and chronological hold-out (`<=2008` / `>2008`) |
 | [verify_and_revise.py](verify_and_revise.py) | Recomputes every audit statistic, Table III, Table IV, and per-chunk row (`verification_audit.json`) + runs sentence masking (`M3`), near-duplicate group-aware CV, 5-seed CV, and 5×3 nested CV (`revision_experiments.json`) |
 | [kaggle_masked_llm_eval.py](kaggle_masked_llm_eval.py) | GPU script for Kaggle/Colab to re-run `Llama-3.1-8B-Instruct` on masked pre-ruling summaries (`M2`/`M3`) |
