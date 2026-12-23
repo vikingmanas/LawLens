@@ -421,12 +421,12 @@ def build_report():
         "label-space incompatibility in five of six Table 3 rows, and post-ruling leakage in 85.7% of summaries "
         "(plus 21.7% of facts). In 5-fold CV (n = 4,770), supervised models exploit leaked summaries far more "
         "strongly than untrained E10 (Stage B1 73.71% vs. 65.28%, p = 3.32e-24; 3-seed InLegalBERT 77.48% +/- "
-        "0.34%; 1,536-token InLegalBERT 78.20%; decision-only probe 74.53%), while verdict masking collapses every "
-        "family by 10.75 to 21.05 pp. Under strict post-2012 chronological testing (n = 559, 65.12% Accepted), "
+        "0.34%; 1,536-token InLegalBERT 78.20%; decision-only probe 74.53%), while M3 verdict masking collapses all four "
+        "families by 10.75 to 20.93 pp (and 1,536-token InLegalBERT drops 21.05 pp on facts). Under strict post-2012 chronological testing (n = 559, 65.12% Accepted), "
         "unadjusted pre-ruling C0 drops to 49.73% (p = 0.0407 vs. E10's 55.64%) and validation-only Bayes prior "
         "adjustment yields 60.64%/62.79% raw accuracy without beating E10's balanced accuracy (55.22%). On 10 real "
-        "multi-page SCI judgments (51 pages, 40 queries), LawLens achieves 96.67% Hit@5, 96.67% groundedness, and "
-        "100.0% out-of-scope refusal via live Groq synthesis, while LeakAudit-LJP audits 21,390 cases across six corpora."
+        "multi-page SCI judgments (51 pages, 40 queries), LawLens achieves 96.67% Hit@5, 93.33% pure-Groq (96.67% end-to-end) groundedness, and "
+        "100.0% out-of-scope refusal, while LeakAudit-LJP audits 21,390 cases across six corpora."
     )
     add_para(doc, abstract_text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, bold=False, italic=True, space_after=8, line_spacing=1.5)
 
@@ -788,10 +788,10 @@ def build_report():
     add_h3(doc, "4.3.2 Test Cases")
     tc_rows = [
         ["TC-01", "Platt-Calibrated Stage B1 API", "POST /api/predict-outcome (CPU, a=2.0931, b=0.0703)", "HTTP 200; Rejected (cal=3.0%, raw=15.5%); cue=True", "PASS"],
-        ["TC-02", "Base Paper Llama-3.1-8B Live GPU", "app/nyayarag_llm.py on Kaggle Dual Tesla T4 GPUs", "PASSED_LIVE_GPU: 2/2 cases (66.7s / 61.1s)", "PASS"],
-        ["TC-03", "10-Document Real SCI PDF Q&A", "app/evaluate_multidoc_sci.py (51 pages, 40 queries)", "96.67% Hit@5; Live Groq 96.67% grounded, 100% refusal", "PASS"],
+        ["TC-02", "Base Paper Llama-3.1-8B Live GPU", "app/nyayarag_llm.py on Kaggle Dual Tesla T4 GPUs", "PASSED_LIVE_GPU: 2 synth. load smoke (61-67s)", "PASS"],
+        ["TC-03", "10-Document Real SCI PDF Q&A", "app/evaluate_multidoc_sci.py (51 pages, 40 queries)", "96.67% Hit@5; Pure Groq 93.33% (E2E 96.67%), 100% refusal", "PASS"],
         ["TC-04", "1-PDF Sample Demo & Refusal Guard", "app/evaluate_lawlens.py (Local & Live Groq, 12 Qs)", "100% grounded, 100% valid cites, 100% refusal (0 warn)", "PASS"],
-        ["TC-05", "Multi-Seed & 1,536-Tok InLegalBERT", "kaggle_step5_multiseed_and_longctx.py (T4 x2)", "3-seed SD 0.27-0.64 pp; LongCtx gap -21.05 pp", "PASS"],
+        ["TC-05", "Multi-Seed & 1,536-Tok InLegalBERT", "kaggle_step5_multiseed_and_longctx.py (T4 x2)", "3-seed SD 0.27-0.64 pp; LongCtx facts gap -21.05 pp", "PASS"],
         ["TC-06", "Float64 L-BFGS & LeakAudit Smoke", "PyTorch L-BFGS vs. scikit-learn; run_smoke.py", "max |grad| < 1e-6; 0.00 pp delta; SMOKE PASSED", "PASS"],
     ]
     add_table_styled(doc, "TABLE 4.2: System Verification and Functional Test Cases",
@@ -800,21 +800,21 @@ def build_report():
     add_h3(doc, "4.3.3 Results")
     add_para(
         doc,
-        "Table 4.3 reports retrieval and grounded generation results for the LawLens web prototype across two suites: (i) 10 real privacy-screened multi-page Supreme Court judgments from PredEx (51 A4 pages, 211 paragraphs, 23,422 words, 40 queries: 30 answerable + 10 cross-domain out-of-scope), and (ii) the built-in 3-page synthetic demo PDF (12 queries). On the 10 real multi-page SCI judgments, TF-IDF (MRR 0.8667), BM25 (0.8594), and Hybrid retrieval (0.8594) all reach 80.0% Hit@1, 90.0% Hit@3, and 96.67% Hit@5. Crucially, while static lexical filtering alone (Local Extractive, tau=0.16) catches 50.0% (5/10) of out-of-scope queries on long multi-page judgments due to incidental legal vocabulary overlap, pairing it with live Groq synthesis (openai/gpt-oss-120b) lifts out-of-scope refusal to 100.0% (10/10) while maintaining 96.67% groundedness, 93.33% valid citations, and 90.0% gold-paragraph coverage.",
+        "Table 4.3 reports retrieval and grounded generation results for the LawLens web prototype across two suites: (i) 10 real privacy-screened multi-page Supreme Court judgments from PredEx (51 A4 pages, 211 paragraphs, 23,422 words, 40 queries: 30 answerable + 10 cross-domain out-of-scope), and (ii) the built-in 3-page synthetic demo PDF (12 queries). On the 10 real multi-page SCI judgments, plain TF-IDF (MRR 0.8667) slightly outperforms BM25 (0.8594) and Hybrid retrieval (0.8594), with all three reaching 80.0% Hit@1, 90.0% Hit@3, and 96.67% Hit@5. Crucially, while static lexical filtering alone (Local Extractive, tau=0.16) catches only 50.0% (5/10) of cross-domain out-of-scope queries on long multi-page judgments due to incidental legal vocabulary overlap, pairing it with live Groq synthesis (openai/gpt-oss-120b) lifts out-of-scope refusal to 100.0% (10/10) while achieving 93.33% (28/30) pure-Groq groundedness and 90.0% (27/30) valid citations (96.67% groundedness, 93.33% valid citations, and 90.0% gold-paragraph coverage end-to-end including 1 local fallback).",
     )
     app_rows = [
         ["TF-IDF / BM25 / Hybrid Retrieval", "80.0% Hit@1 | 90.0% Hit@3 | 96.67% Hit@5", "MRR 0.8667 / 0.8594 / 0.8594", "10 real SCI PDFs (30 Qs)"],
         ["Local Extractive Mode (tau=0.16)", "100.0% Grounded (30/30)", "90.0% Gold Cite | 50.0% Refusal", "10 real SCI PDFs (0 warn)"],
-        ["Live Groq (openai/gpt-oss-120b)", "96.67% Grounded (29/30)", "93.33% Valid | 100.0% Refusal", "10 real SCI PDFs (10/10)"],
+        ["Pure Groq (openai/gpt-oss-120b)", "93.33% Grounded (28/30)", "90.0% Valid | 100.0% Refusal", "E2E (+1 fallback): 96.67%"],
         ["1-PDF Quick Demo (Local & Groq)", "100.0% Grounded (8/8)", "100.0% Valid | 100.0% Refusal", "1 synthetic PDF (0 warn)"],
-        ["Dual-Mode Prediction API", "Platt Stage B1 CPU (<50 ms)", "Llama-3.1-8B Live Dual-T4 (2/2)", "HTTP 200 & GPU Verified"],
+        ["Dual-Mode Prediction API", "Platt Stage B1 CPU (<50 ms)", "Llama-3.1-8B Dual-T4 Smoke", "HTTP 200 & Load Passed"],
     ]
     add_table_styled(doc, "TABLE 4.3: LawLens Web Prototype Evaluation (10 Real Multi-Page SCI PDFs, 40 Queries & Live API)",
                      ["Subsystem / Mode", "Retrieval / Grounding", "Citation / Refusal", "Scope / Reliability"], app_rows, col_widths_cm=[4.6, 3.8, 3.8, 3.0])
 
     add_para(
         doc,
-        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on M3-removed verdict sentences scores 74.53% (AUROC 0.820). Removing verdict sentences via M3 collapses every family by 10.75 to 21.05 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%; 1,536-token LongCtx facts: 57.15%, +1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). Under strict >= 2013 chronological testing (65.12% Accepted prior shift), post-ruling Stage B1 (74.42%) and B2_std (78.18%) stay high vs. E10 (64.94%) because verdict phrases are time-invariant; on prospective pre-ruling Facts Only, unadjusted input-matched C0 drops to 49.73% (trailing E10's 55.64% by -5.90 pp, p = 0.0407; unadjusted C: 50.98%), and validation-only Bayes prior adjustment lifts raw accuracy to 60.64% (C0) and 62.79% (4-view C) via threshold alignment without beating E10 in Balanced Accuracy (52.04% / 54.64% vs. 55.22%) or the 65.12% majority floor (AUROC 0.542-0.548).",
+        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on M3-removed verdict sentences scores 74.53% (AUROC 0.820). Removing verdict sentences via M3 collapses all four evaluated families by 10.75 to 20.93 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%), while 1,536-token LongCtx InLegalBERT on pre-ruling facts reaches 57.15% (+1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). Under strict >= 2013 chronological testing of linear probes (65.12% Accepted prior shift), post-ruling Stage B1 (74.42%) and B2_std (78.18%) stay high vs. E10 (64.94%) because verdict phrases are time-invariant; on prospective pre-ruling Facts Only, unadjusted input-matched C0 drops to 49.73% (trailing E10's 55.64% by -5.90 pp, p = 0.0407; unadjusted C: 50.98%), and validation-only Bayes prior adjustment lifts raw accuracy to 60.64% (C0) and 62.79% (4-view C) via threshold alignment without beating E10 in Balanced Accuracy (52.04% / 54.64% vs. 55.22%) or the 65.12% majority floor (AUROC 0.542-0.548).",
     )
     add_figure_styled(doc, FIG_DIR / "fig4_leakage_collapse.png",
                       "Figure 4.2: Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770).", width_inches=5.5)
@@ -869,7 +869,7 @@ def build_report():
     add_h2(doc, "5.1 Performance Evaluation")
     add_para(
         doc,
-        "LawLens (SoAI-191) fulfills all four project objectives. On the application track, the FastAPI + PDF.js prototype combines OOF Platt-calibrated Stage B1 prediction (<50 ms CPU, OOF ECE-15=0.0230) and live Dual-T4 GPU Llama-3.1-8B verification (2/2 passed) with Source-Grounded PDF Q&A achieving 96.67% Hit@5, 96.67% groundedness, 93.33% valid citations, and 100.0% out-of-scope refusal via live Groq synthesis across 10 real multi-page SCI judgments (51 pages, 40 queries). On the research and auditing track, we demonstrate across 4,770 NyayaRAG cases and 21,390 cross-benchmark cases that post-ruling prompt leakage inflates LJP accuracy by 10.75 to 21.05 pp across keyword rules, prompted Llama-3.1-8B, converged linear probes, 3-seed InLegalBERT, and 1,536-token long-context InLegalBERT, while LeakAudit-LJP delivers automated DLI auditing, consistency regularization, and summary repair.",
+        "LawLens (SoAI-191) fulfills all four project objectives. On the application track, the FastAPI + PDF.js prototype combines exact M3 cue flagging, OOF Platt-calibrated Stage B1 prediction (<50 ms CPU, 5-fold OOF ECE-15=0.0230), and Dual-T4 GPU Llama-3.1-8B execution verification with Source-Grounded PDF Q&A achieving 96.67% Hit@5, 93.33% pure-Groq (96.67% end-to-end) groundedness, 90.0% pure-Groq (93.33% end-to-end) valid citations, and 100.0% cross-domain refusal across 10 real multi-page SCI judgments (51 pages, 40 queries). On the research and auditing track, we demonstrate across 4,770 NyayaRAG cases and 21,390 cross-benchmark cases that post-ruling prompt leakage inflates LJP accuracy by 10.75 to 20.93 pp under M3 masking (and 21.05 pp between unmasked summaries and pre-ruling facts for 1,536-token InLegalBERT), while LeakAudit-LJP delivers automated DLI auditing, consistency regularization, and summary repair.",
     )
 
     add_h2(doc, "5.2 Comparison with Existing State-of-the-Art Technologies")
