@@ -130,7 +130,10 @@
         "citation_validity_rate_pct": 100.0,
         "expected_paragraph_cited_rate_pct": 90.0,
         "unanswerable_refusal_rate_pct": 50.0,
-        "fallback_warnings": 0
+        "fallback_warnings": 0,
+        "pure_provider_grounded_rate_pct": 100.0,
+        "pure_provider_valid_cite_rate_pct": 100.0,
+        "pure_provider_gold_cite_rate_pct": 90.0
       },
       "per_question": [
         {
@@ -761,7 +764,10 @@
         "citation_validity_rate_pct": 93.33,
         "expected_paragraph_cited_rate_pct": 90.0,
         "unanswerable_refusal_rate_pct": 100.0,
-        "fallback_warnings": 1
+        "fallback_warnings": 1,
+        "pure_provider_grounded_rate_pct": 93.33,
+        "pure_provider_valid_cite_rate_pct": 90.0,
+        "pure_provider_gold_cite_rate_pct": 86.67
       },
       "per_question": [
         {
@@ -870,7 +876,7 @@
           "answerable": false,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [
             "Page 2, ¶2"
@@ -983,7 +989,7 @@
           "answerable": false,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [],
           "gold_cited": null
@@ -1036,7 +1042,7 @@
           "answerable": false,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [],
           "gold_cited": null
@@ -1150,7 +1156,7 @@
           "answerable": false,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [],
           "gold_cited": null
@@ -1261,7 +1267,7 @@
           "answerable": false,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [],
           "gold_cited": null
@@ -1273,7 +1279,7 @@
           "answerable": true,
           "provider_used": "groq (openai/gpt-oss-120b)",
           "warning": null,
-          "grounded": true,
+          "grounded": false,
           "refused": true,
           "emitted_citations": [],
           "gold_cited": false

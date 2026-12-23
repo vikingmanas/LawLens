@@ -313,6 +313,9 @@ async def main() -> None:
         ans_has_cite = 0
         ans_valid_cite = 0
         ans_gold_cite = 0
+        pure_ans_grounded = 0
+        pure_ans_valid_cite = 0
+        pure_ans_gold_cite = 0
         unans_total = 0
         unans_refused = 0
         fallback_warns = 0
@@ -332,19 +335,27 @@ async def main() -> None:
                 cites = [f"Page {m.group(1)}, ¶{m.group(2)}" for m in CITATION_RE.finditer(ans_text)]
                 valid_cites = [c for c in cites if c in valid_set]
                 refused = (not out["grounded"]) or ("not found in the uploaded document" in ans_text.lower())
-                if out["warning"]:
+                is_grounded = bool(out["grounded"] and not refused)
+                used_fallback = bool(out["warning"])
+                if used_fallback:
                     fallback_warns += 1
 
                 if q["answerable"]:
                     ans_total += 1
-                    if out["grounded"] and not refused:
+                    if is_grounded:
                         ans_grounded += 1
+                        if not used_fallback:
+                            pure_ans_grounded += 1
                     if cites:
                         ans_has_cite += 1
                     if cites and len(valid_cites) == len(cites):
                         ans_valid_cite += 1
+                        if not used_fallback:
+                            pure_ans_valid_cite += 1
                     if any(c in q["expected"] for c in valid_cites):
                         ans_gold_cite += 1
+                        if not used_fallback:
+                            pure_ans_gold_cite += 1
                 else:
                     unans_total += 1
                     if refused:
@@ -357,7 +368,7 @@ async def main() -> None:
                     "answerable": q["answerable"],
                     "provider_used": out["provider_used"],
                     "warning": out["warning"],
-                    "grounded": out["grounded"],
+                    "grounded": is_grounded,
                     "refused": refused,
                     "emitted_citations": cites,
                     "gold_cited": any(c in q["expected"] for c in valid_cites) if q["answerable"] else None,
@@ -371,6 +382,9 @@ async def main() -> None:
                 "citation_presence_rate_pct": round(ans_has_cite / ans_total * 100.0, 2),
                 "citation_validity_rate_pct": round(ans_valid_cite / ans_total * 100.0, 2),
                 "expected_paragraph_cited_rate_pct": round(ans_gold_cite / ans_total * 100.0, 2),
+                "pure_provider_grounded_rate_pct": round(pure_ans_grounded / ans_total * 100.0, 2),
+                "pure_provider_valid_cite_rate_pct": round(pure_ans_valid_cite / ans_total * 100.0, 2),
+                "pure_provider_gold_cite_rate_pct": round(pure_ans_gold_cite / ans_total * 100.0, 2),
                 "unanswerable_refusal_rate_pct": round(unans_refused / unans_total * 100.0, 2),
                 "fallback_warnings": fallback_warns,
             },

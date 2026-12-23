@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from .llm_engine import generate_grounded_answer
 from .nyayarag_llm import NyayaRAGPaperModel
 from .nyayarag_prediction import NyayaRAGStageB1
-from .pdf_processor import ParagraphChunk, has_ruling_cue, parse_pdf_bytes
+from .pdf_processor import ParagraphChunk, has_m3_outcome_cue, parse_pdf_bytes
 from .retriever import HybridLegalIndex
 from .sample_pdf import build_sample_judgment_pdf
 
@@ -221,7 +221,7 @@ async def predict_outcome(req: PredictRequest) -> Dict:
     """Run either our Proposed Stage B1 model (live local) or the Base Paper Llama-3.1-8B prompt (GPU/HF)."""
     global PREDICTOR_LLAMA, PREDICTOR_B1
 
-    has_cue = has_ruling_cue(req.case_text)
+    has_cue = has_m3_outcome_cue(req.case_text)
     if req.engine == "base_paper_llama":
         if PREDICTOR_LLAMA is None:
             try:

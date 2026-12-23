@@ -64,10 +64,13 @@ def main() -> None:
         tolerance_change=1e-12, history_size=20, line_search_fn="strong_wolfe"
     )
 
+    # Match 5-fold CV effective per-sample L2 shrinkage (3.0 / 3816 training cases per fold)
+    cv_fold_train_n = 0.8 * len(y_t)
+
     def closure():
         optimizer.zero_grad()
         loss = criterion(model(x_t).squeeze(-1), y_t)
-        loss = loss + 0.5 * (3.0 / len(y_t)) * torch.sum(model.weight ** 2)
+        loss = loss + 0.5 * (3.0 / cv_fold_train_n) * torch.sum(model.weight ** 2)
         loss.backward()
         return loss
 

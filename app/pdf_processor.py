@@ -16,13 +16,25 @@ STATUTE_PATTERNS = [
     re.compile(r"\bOrder\s+[IVXLC]+\s+Rule\s+\d+", re.I),
 ]
 
-# Aligned with the M3 outcome-cue audit from our NyayaRAG reproducibility paper
+# High-precision conclusion markers for PDF chunk decision-intent boosting
 RULING_CUE_PATTERNS = [
     re.compile(r"\bappeal\s+(?:is|stands|be)\s+(?:hereby\s+)?(?:allowed|accepted|dismissed|rejected)\b", re.I),
     re.compile(r"\b(?:conviction|sentence|order|judgment|decree|impugned\s+order)\s+(?:is|are|stands)\s+(?:hereby\s+)?(?:set\s+aside|quashed|upheld|affirmed|confirmed)\b", re.I),
     re.compile(r"\b(?:we\s+find\s+no\s+merit|devoid\s+of\s+merit|matter\s+is\s+remanded)\b", re.I),
     re.compile(r"\b(?:for\s+the\s+foregoing\s+reasons|in\s+the\s+result|accordingly,\s+the\s+appeal)\b", re.I),
 ]
+
+# Exact M3 sentence-level outcome-cue regex from NyayaRAG_Reproduction/kaggle_inlegalbert_eval.py
+M3_OUTCOME_RE = re.compile(
+    r"(appeal\s+(is|are|stands?|be)\s+(accepted|allowed|dismissed|rejected|disposed|partly\s+allowed)|"
+    r"appeals?\s+(is|are)\s+(accepted|allowed|dismissed|rejected)|"
+    r"set\s+aside|quashed|upheld|affirmed|confirmed|remanded|"
+    r"no\s+merit|merit\s+in\s+the\s+appeal|fails?\s+and\s+is\s+dismissed|"
+    r"dismissed\s+with\s+costs|allowed\s+with\s+costs|"
+    r"impugned\s+(judgment|order)\s+(is|are)\s+(set\s+aside|upheld|confirmed|quashed)|"
+    r"##\s*pred[a-z_]*\s*:)",
+    re.I,
+)
 
 
 @dataclass
@@ -62,6 +74,11 @@ def extract_statutes(text: str) -> List[str]:
 
 def has_ruling_cue(text: str) -> bool:
     return any(pat.search(text) for pat in RULING_CUE_PATTERNS)
+
+
+def has_m3_outcome_cue(text: str) -> bool:
+    """Detect any M3 outcome-cue pattern used in the NyayaRAG leakage audit."""
+    return bool(M3_OUTCOME_RE.search(text or ""))
 
 
 def parse_pdf_bytes(pdf_bytes: bytes, max_chunk_chars: int = 1200) -> Tuple[List[ParagraphChunk], Dict]:
