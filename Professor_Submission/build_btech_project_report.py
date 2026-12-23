@@ -411,22 +411,21 @@ def build_report():
     doc.add_page_break()
     add_prelim_heading(doc, "ABSTRACT")
     abstract_text = (
-        "Legal judgment prediction (LJP) benchmarks measure true outcome forecasting only when inputs exclude the "
-        "verdict being predicted, while practical legal AI assistants must avoid hallucinations via strict source "
-        "grounding. Using NyayaRAG as our base paper, LawLens (SoAI-191) aligns with UN Sustainable Development "
-        "Goal 16 by auditing and repairing NyayaRAG across 4,962 Supreme Court of India (SCI) cases (4,770 binary), "
-        "evaluating converged float64 linear probes, out-of-fold Platt calibration, and multi-seed/long-context "
-        "InLegalBERT against repaired 4-bit Llama-3.1-8B-Instruct (E10), and deploying a dual-mode web prototype "
-        "with source-grounded PDF review. Our audit uncovers five upstream script defects, 19.69% malformed headers, "
-        "label-space incompatibility in five of six Table 3 rows, and post-ruling leakage in 85.7% of summaries "
-        "(plus 21.7% of facts). In 5-fold CV (n = 4,770), supervised models exploit leaked summaries far more "
-        "strongly than untrained E10 (Stage B1 73.71% vs. 65.28%, p = 3.32e-24; 3-seed InLegalBERT 77.48% +/- "
-        "0.34%; 1,536-token InLegalBERT 78.20%; decision-only probe 74.53%), while M3 verdict masking collapses all four "
-        "families by 10.75 to 20.93 pp (and 1,536-token InLegalBERT drops 21.05 pp on facts). Under strict post-2012 chronological testing (n = 559, 65.12% Accepted), "
-        "unadjusted pre-ruling C0 drops to 49.73% (p = 0.0407 vs. E10's 55.64%) and validation-only Bayes prior "
-        "adjustment yields 60.64%/62.79% raw accuracy without beating E10's balanced accuracy (55.22%). On 10 real "
-        "multi-page SCI judgments (51 pages, 40 queries), LawLens achieves 96.67% Hit@5, 93.33% pure-Groq (96.67% end-to-end) groundedness, and "
-        "100.0% out-of-scope refusal, while LeakAudit-LJP audits 21,390 cases across six corpora."
+        "Legal judgment prediction (LJP) measures forecasting only when inputs exclude the verdict being predicted, "
+        "while legal AI assistants must prevent hallucinations via source grounding. Using NyayaRAG as base paper, "
+        "LawLens (SoAI-191; UN SDG 16) audits 4,962 Supreme Court of India (SCI) cases (4,770 binary), comparing "
+        "float64 linear probes, OOF Platt calibration, and multi-seed/1,536-token InLegalBERT against repaired 4-bit "
+        "Llama-3.1-8B-Instruct (E10), alongside a grounded PDF review prototype. Our audit uncovers five script bugs, "
+        "19.69% malformed headers, label-space incompatibility in five of six Table 3 rows, and post-ruling leakage in "
+        "85.7% of summaries (21.7% of facts). In 5-fold CV, supervised models reach 73.71% (B1 vs. 65.28% E10, "
+        "p = 3.32e-24), 77.48% +/- 0.34% (3-seed InLegalBERT), 78.20% (1,536-token InLegalBERT), and 75.62% "
+        "(Ruling+Conclusion-only, 97 words). M3 masking collapses all four families by 10.75-20.93 pp (M3-LC "
+        "lower-court preservation shifts B1-M3 by +0.19 pp, p = 0.397; 1,536-token InLegalBERT drops 21.05 pp on "
+        "facts). Under strict >= 2013 chronological testing (n = 559, 65.12% Accepted), unadjusted C0 drops to 49.73% "
+        "(p = 0.0407 vs. E10's 55.64%) and validation-only prior adjustment yields 60.64%/62.79% raw accuracy without "
+        "beating E10's 55.22% balanced accuracy. Across 10 multi-page SCI PDFs (51 pages, 50 queries), LawLens reaches "
+        "100.0% Hit@5 via dense MiniLM (96.67% sparse), 93.33% pure-Groq (96.67% end-to-end) groundedness, and 100.0% "
+        "two-stage refusal on cross-domain and in-domain unanswerables, while LeakAudit-LJP audits 21,390 cases across six corpora."
     )
     add_para(doc, abstract_text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, bold=False, italic=True, space_after=8, line_spacing=1.5)
 
@@ -800,7 +799,7 @@ def build_report():
     add_h3(doc, "4.3.3 Results")
     add_para(
         doc,
-        "Table 4.3 reports retrieval and grounded generation results for the LawLens web prototype across two suites: (i) 10 real privacy-screened multi-page Supreme Court judgments from PredEx (51 A4 pages, 211 paragraphs, 23,422 words, 40 queries: 30 answerable + 10 cross-domain out-of-scope), and (ii) the built-in 3-page synthetic demo PDF (12 queries). On the 10 real multi-page SCI judgments, plain TF-IDF (MRR 0.8667) slightly outperforms BM25 (0.8594) and Hybrid retrieval (0.8594), with all three reaching 80.0% Hit@1, 90.0% Hit@3, and 96.67% Hit@5. Crucially, while static lexical filtering alone (Local Extractive, tau=0.16) catches only 50.0% (5/10) of cross-domain out-of-scope queries on long multi-page judgments due to incidental legal vocabulary overlap, pairing it with live Groq synthesis (openai/gpt-oss-120b) lifts out-of-scope refusal to 100.0% (10/10) while achieving 93.33% (28/30) pure-Groq groundedness and 90.0% (27/30) valid citations (96.67% groundedness, 93.33% valid citations, and 90.0% gold-paragraph coverage end-to-end including 1 local fallback).",
+        "Table 4.3 reports retrieval and grounded generation results for the LawLens web prototype across two suites: (i) 10 real privacy-screened multi-page Supreme Court judgments from PredEx (51 A4 pages, 211 paragraphs, 23,422 words, 50 queries: 30 answerable + 10 cross-domain unanswerable + 10 adversarial in-domain unanswerable), and (ii) the built-in 3-page synthetic demo PDF (12 queries). On the 10 real multi-page SCI judgments, plain TF-IDF (MRR 0.8667) slightly outperforms BM25 (0.8594) and Hybrid retrieval (0.8594; all three 80.0% Hit@1, 90.0% Hit@3, 96.67% Hit@5), while zero-shot dense all-MiniLM-L6-v2 outperforms all sparse baselines (80.0% Hit@1, 96.67% Hit@3, 100.0% Hit@5, 0.8917 MRR). Crucially, Stage 1 lexical guarding catches only 50.0% (5/10) of cross-domain unanswerables and drops to 20.0% (2/10) on hard in-domain unanswerables (mean Top-1 score 0.5540), whereas the full two-stage pipeline with live Groq (openai/gpt-oss-120b) reaches 100.0% combined refusal on both cross-domain (10/10) and in-domain (10/10: 2 Stage 1 + 8/8 Groq) queries alongside 93.33% (28/30) pure-Groq groundedness and 90.0% (27/30) valid citations (96.67% / 93.33% end-to-end with 1 local fallback).",
     )
     app_rows = [
         ["TF-IDF / BM25 / Hybrid Retrieval", "80.0% Hit@1 | 90.0% Hit@3 | 96.67% Hit@5", "MRR 0.8667 / 0.8594 / 0.8594", "10 real SCI PDFs (30 Qs)"],
@@ -814,7 +813,7 @@ def build_report():
 
     add_para(
         doc,
-        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on M3-removed verdict sentences scores 74.53% (AUROC 0.820). Removing verdict sentences via M3 collapses all four evaluated families by 10.75 to 20.93 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%), while 1,536-token LongCtx InLegalBERT on pre-ruling facts reaches 57.15% (+1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). Under strict >= 2013 chronological testing of linear probes (65.12% Accepted prior shift), post-ruling Stage B1 (74.42%) and B2_std (78.18%) stay high vs. E10 (64.94%) because verdict phrases are time-invariant; on prospective pre-ruling Facts Only, unadjusted input-matched C0 drops to 49.73% (trailing E10's 55.64% by -5.90 pp, p = 0.0407; unadjusted C: 50.98%), and validation-only Bayes prior adjustment lifts raw accuracy to 60.64% (C0) and 62.79% (4-view C) via threshold alignment without beating E10 in Balanced Accuracy (52.04% / 54.64% vs. 55.22%) or the 65.12% majority floor (AUROC 0.542-0.548).",
+        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on Ruling + Conclusion sections (97.0 words) scores 75.62% (AUROC 0.831; exact 165.1-word M3 complement: 75.20%). Removing verdict sentences via M3 collapses all four evaluated families by 10.75 to 20.93 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%; preserving 246 explicit lower-court sentences via M3-LC shifts B1-M3 by only +0.19 pp, 58.97% -> 59.16%, p = 0.397), while 1,536-token LongCtx InLegalBERT on pre-ruling facts reaches 57.15% (+1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). Under strict >= 2013 chronological testing of linear probes (65.12% Accepted prior shift), post-ruling Stage B1 (74.42%) and B2_std (78.18%) stay high vs. E10 (64.94%) because verdict phrases are time-invariant; on prospective pre-ruling Facts Only, unadjusted input-matched C0 drops to 49.73% (trailing E10's 55.64% by -5.90 pp, p = 0.0407; unadjusted C: 50.98%), and validation-only Bayes prior adjustment lifts raw accuracy to 60.64% (C0) and 62.79% (4-view C) via threshold alignment without beating E10 in Balanced Accuracy (52.04% / 54.64% vs. 55.22%) or the 65.12% majority floor (AUROC 0.542-0.548).",
     )
     add_figure_styled(doc, FIG_DIR / "fig4_leakage_collapse.png",
                       "Figure 4.2: Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770).", width_inches=5.5)
