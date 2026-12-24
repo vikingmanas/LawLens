@@ -411,21 +411,21 @@ def build_report():
     doc.add_page_break()
     add_prelim_heading(doc, "ABSTRACT")
     abstract_text = (
-        "Legal judgment prediction (LJP) measures forecasting only when inputs exclude the verdict being predicted, "
-        "while legal AI assistants must prevent hallucinations via source grounding. Using NyayaRAG as base paper, "
-        "LawLens (SoAI-191; UN SDG 16) audits 4,962 Supreme Court of India (SCI) cases (4,770 binary), comparing "
-        "float64 linear probes, OOF Platt calibration, and multi-seed/1,536-token InLegalBERT against repaired 4-bit "
-        "Llama-3.1-8B-Instruct (E10), alongside a grounded PDF review prototype. Our audit uncovers five script bugs, "
-        "19.69% malformed headers, label-space incompatibility in five of six Table 3 rows, and post-ruling leakage in "
-        "85.7% of summaries (21.7% of facts). In 5-fold CV, supervised models reach 73.71% (B1 vs. 65.28% E10, "
-        "p = 3.32e-24), 77.48% +/- 0.34% (3-seed InLegalBERT), 78.20% (1,536-token InLegalBERT), and 75.62% "
-        "(Ruling+Conclusion-only, 97 words). M3 masking collapses all four families by 10.75-20.93 pp (M3-LC "
-        "lower-court preservation shifts B1-M3 by +0.19 pp, p = 0.397; 1,536-token InLegalBERT drops 21.05 pp on "
-        "facts). Under strict >= 2013 chronological testing (n = 559, 65.12% Accepted), unadjusted C0 drops to 49.73% "
-        "(p = 0.0407 vs. E10's 55.64%) and validation-only prior adjustment yields 60.64%/62.79% raw accuracy without "
-        "beating E10's 55.22% balanced accuracy. Across 10 multi-page SCI PDFs (51 pages, 50 queries), LawLens reaches "
-        "100.0% Hit@5 via dense MiniLM (96.67% sparse), 93.33% pure-Groq (96.67% end-to-end) groundedness, and 100.0% "
-        "two-stage refusal on cross-domain and in-domain unanswerables, while LeakAudit-LJP audits 21,390 cases across six corpora."
+        "Legal judgment prediction (LJP) measures forecasting only when inputs exclude the verdict, while legal AI "
+        "assistants must prevent hallucinations via source grounding. Using NyayaRAG as base paper, LawLens (SoAI-191; "
+        "UN SDG 16) audits 4,962 Supreme Court of India cases (4,770 binary), comparing float64 linear probes, OOF Platt "
+        "calibration, and multi-seed/1,536-token InLegalBERT against repaired 4-bit Llama-3.1-8B-Instruct (E10) plus a "
+        "300-case fp16 control, alongside a grounded PDF review prototype. Our audit uncovers five script bugs, 19.69% "
+        "malformed headers (fp16 cuts corruption from 30.33% to 6.67%; recovered 68.00% vs. 64.67%, p = 0.143), "
+        "label-space incompatibility in five of six Table 3 rows, and verdict leakage in 85.7% of summaries (21.7% of "
+        "facts). In 5-fold CV, supervised models reach 73.71% (B1 vs. 65.28% E10, p = 3.32e-24), 77.48% +/- 0.34% "
+        "(3-seed InLegalBERT), 78.20% (1,536t InLegalBERT), and 75.62% (Ruling+Conclusion-only, 97 words). M3 masking "
+        "collapses all four families by 10.75-20.93 pp (1,536t M3: 57.74%; facts: 57.15%; M3-LC +0.19 pp, p = 0.397). "
+        "Under strict >= 2013 chronological testing (n = 559, 65.12% Accepted), leaked summaries stay high (1,536t "
+        "InLegalBERT 81.75%, AUROC 0.870), whereas pre-ruling facts collapse to near-chance across both linear (C0 "
+        "49.73%, p = 0.0407) and neural InLegalBERT (512t/1,536t BalAcc 51.23%/52.29%, AUROC 0.519/0.512). Across 10 "
+        "multi-page SCI PDFs (51 pages, 50 queries), LawLens reaches 100.0% Hit@5 via dense MiniLM, 93.33% pure-Groq "
+        "(96.67% E2E) groundedness, and 100.0% two-stage refusal, while LeakAudit-LJP audits 21,390 cases across six corpora."
     )
     add_para(doc, abstract_text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, bold=False, italic=True, space_after=8, line_spacing=1.5)
 
@@ -813,7 +813,7 @@ def build_report():
 
     add_para(
         doc,
-        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on Ruling + Conclusion sections (97.0 words) scores 75.62% (AUROC 0.831; exact 165.1-word M3 complement: 75.20%). Removing verdict sentences via M3 collapses all four evaluated families by 10.75 to 20.93 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%; preserving 246 explicit lower-court sentences via M3-LC shifts B1-M3 by only +0.19 pp, 58.97% -> 59.16%, p = 0.397), while 1,536-token LongCtx InLegalBERT on pre-ruling facts reaches 57.15% (+1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). Under strict >= 2013 chronological testing of linear probes (65.12% Accepted prior shift), post-ruling Stage B1 (74.42%) and B2_std (78.18%) stay high vs. E10 (64.94%) because verdict phrases are time-invariant; on prospective pre-ruling Facts Only, unadjusted input-matched C0 drops to 49.73% (trailing E10's 55.64% by -5.90 pp, p = 0.0407; unadjusted C: 50.98%), and validation-only Bayes prior adjustment lifts raw accuracy to 60.64% (C0) and 62.79% (4-view C) via threshold alignment without beating E10 in Balanced Accuracy (52.04% / 54.64% vs. 55.22%) or the 65.12% majority floor (AUROC 0.542-0.548).",
+        "Table 4.4 and Figure 4.2 summarize our controlled leakage audit and head-to-head comparisons across all n = 4,770 binary NyayaRAG cases and strict >= 2013 chronological hold-out (n = 559). On 5-fold in-distribution CV, supervised models exploit leaked post-ruling summaries far more strongly than untrained 2-shot 4-bit E10: Stage B1 reaches 73.71% vs. 65.28% (+8.43 pp, p = 3.32e-24; OOF Platt cuts ECE-15 by 78.4% from 0.1065 to 0.0230), 3-seed 512-token InLegalBERT reaches 77.48% +/- 0.34% (AUROC 0.853), 1,536-token chunked InLegalBERT reaches 78.20% (AUROC 0.861), and a probe trained solely on Ruling + Conclusion sections (97.0 words) scores 75.62% (AUROC 0.831; exact 165.1-word M3 complement: 75.20%). Removing verdict sentences via M3 collapses all four evaluated families by 10.75 to 20.93 pp (3-seed InLegalBERT: 77.48% -> 56.55% +/- 0.64%; 1,536-token InLegalBERT M3: 57.74%, -20.46 pp; preserving 246 explicit lower-court sentences via M3-LC shifts B1-M3 by only +0.19 pp, 58.97% -> 59.16%, p = 0.397), while 1,536-token LongCtx InLegalBERT on pre-ruling facts reaches 57.15% (+1.41 pp over 512-token facts at p = 0.0451 and +4.07 pp over E10 at p = 1.02e-05, yet still -21.05 pp below unmasked 78.20%). A stratified 300-case fp16 vs. 4-bit control confirms 4-bit quantization causes 4.5x more malformed headers (30.33% vs. 6.67%) while tolerant recovery narrows accuracy to 68.00% vs. 64.67% (p = 0.143; sampling temp=0.2 vs. greedy p = 0.832). Under strict >= 2013 chronological testing (65.12% Accepted prior shift), leaked post-ruling summaries stay high across linear Stage B1 (74.42%), B2_std (78.18%), 3-seed 512-token InLegalBERT (78.95% +/- 1.22%, AUROC 0.851), and 1,536-token InLegalBERT (81.75%, AUROC 0.870); on prospective pre-ruling Facts Only, however, both linear probes (C0 49.73%, p = 0.0407 vs. E10's 55.64%; AUROC 0.542-0.548) and neural InLegalBERT (3-seed 512-token 51.23% BalAcc, AUROC 0.519; 1,536-token 52.29% BalAcc, AUROC 0.512) collapse to near-chance discrimination, never beating E10's 55.22% Balanced Accuracy or the 65.12% majority floor even after validation-only Bayes prior adjustment.",
     )
     add_figure_styled(doc, FIG_DIR / "fig4_leakage_collapse.png",
                       "Figure 4.2: Accuracy Collapse Across Four Model Families Under M3 Masking (n = 4,770).", width_inches=5.5)
