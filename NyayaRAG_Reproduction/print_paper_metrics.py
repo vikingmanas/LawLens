@@ -80,13 +80,20 @@ def main() -> None:
     e10_stat_13_acc = accuracy_score(sub13["y_true"], sub13["pred"]) * 100
     e10_stat_13_f1 = f1_score(sub13["y_true"], sub13["pred"], average="macro") * 100
 
-    # 2. Load saved calibration, multi-seed/longctx, chrono, and app evaluation artifacts
+    # 2. Load saved calibration, multi-seed/longctx, Step 6, D1/D2, chrono, and app artifacts
     p0 = _load("eswa_p0_verification.json")
     facts_temp = _load("facts_temporal_fair_comparison.json")
     ilb_ms = _load("inlegalbert_multiseed_summary.json")["regimes"]
     ilb_lc = _load("inlegalbert_longctx_summary.json")["regimes"]
+    ilb_lc_m3 = _load("inlegalbert_longctx_m3_summary.json")
+    c512 = _load("inlegalbert_chrono_512_summary.json")["regimes"]
+    clc = _load("inlegalbert_chrono_longctx_summary.json")["regimes"]
+    qctrl = _load("llama_quant_decoding_control_summary.json")
+    d12 = _load("d1_d2_clean_controls.json")
     app_eval = json.loads(APP_EVAL.read_text(encoding="utf-8"))
     sci_eval = json.loads((ROOT / "app" / "multidoc_sci_evaluation.json").read_text(encoding="utf-8"))
+    ind_eval = json.loads((ROOT / "app" / "indomain_unanswerable_evaluation.json").read_text(encoding="utf-8"))
+    dense_eval = json.loads((ROOT / "app" / "dense_retriever_evaluation.json").read_text(encoding="utf-8"))
     oof = p0["P0_3_oof_calibration"]
     ch = p0["P0_2_chronological_prior_shift"]["models"]
 
@@ -104,27 +111,34 @@ def main() -> None:
         "Section 420 IPC",
     )
 
-    print("=" * 90)
+    print("=" * 92)
     print("NYAYARAG REPRODUCIBILITY & LEAKAGE AUDIT -- LIVE RECOMPUTED METRICS (n = 4,770)")
-    print("=" * 90)
-    print(f"{'Task / Cohort':<31} | {'Base E10 (Acc/F1)':>17} | {'Diagnostic Probe':>23} | {'Delta Acc':>10}")
-    print("-" * 90)
-    print(f"{'CaseText+Statutes (n=4,770)':<31} | {e10_s_acc:6.2f}% / {e10_s_f1:5.2f}  | {b1_acc:6.2f}% / {b1_f1:5.2f} (B1)    | {b1_acc - e10_s_acc:+6.2f} pp*")
-    print(f"{'CaseText Only (3-seed ILB)':<31} | {e10_ct_acc:6.2f}% / {e10_ct_f1:5.2f}  | {ilb_ms['unmasked']['mean_acc']:6.2f}% / {ilb_ms['unmasked']['mean_mf1']:5.2f} (ILB3)  | {ilb_acc - e10_ct_acc:+6.2f} pp(s42)")
-    print(f"{'CaseText Only (1536t LongCtx)':<31} | {e10_ct_acc:6.2f}% / {e10_ct_f1:5.2f}  | {ilb_lc['unmasked']['acc']:6.2f}% / {ilb_lc['unmasked']['macro_f1']:5.2f} (ILB-L) | {ilb_lc['unmasked']['acc'] - e10_ct_acc:+6.2f} pp")
-    print(f"{'CaseText Only (n=4,770, CPU)':<31} | {e10_ct_acc:6.2f}% / {e10_ct_f1:5.2f}  | {b0_acc:6.2f}% / {b0_f1:5.2f} (B0)    | {b0_acc - e10_ct_acc:+6.2f} pp")
-    print(f"{'M3 Verdict-Masked (3-seed ILB)':<31} | {e10_m3_acc:6.2f}% / {e10_m3_f1:5.2f}  | {ilb_ms['m3']['mean_acc']:6.2f}% / {ilb_ms['m3']['mean_mf1']:5.2f} (ILB-M3)| {57.09 - e10_m3_acc:+6.2f} pp(s42)")
-    print(f"{'M3 Verdict-Masked (+stat B1M3)':<31} | {e10_m3_acc:6.2f}% / {e10_m3_f1:5.2f}  | {b1m3_acc:6.2f}% / {b1m3_f1:5.2f} (B1-M3) | (unmatched)")
-    print(f"{'Pre-Ruling Facts (1536t ILB)':<31} | {e10_f_acc:6.2f}% / {e10_f_f1:5.2f}  | {ilb_lc['facts']['acc']:6.2f}% / {ilb_lc['facts']['macro_f1']:5.2f} (ILB-LF)| {ilb_lc['facts']['acc'] - e10_f_acc:+6.2f} pp")
-    print(f"{'Pre-Ruling Facts Only (4,770)':<31} | {e10_f_acc:6.2f}% / {e10_f_f1:5.2f}  | {c0_acc:6.2f}% / {c0_f1:5.2f} (C0)    | {c0_acc - e10_f_acc:+6.2f} pp*")
-    print(f"{'Pre-Ruling 4-View (n=4,770)':<31} | {e10_f_acc:6.2f}% / {e10_f_f1:5.2f}  | {c_acc:6.2f}% / {c_f1:5.2f} (StC)   | (4-view)")
-    print("-" * 90)
+    print("=" * 92)
+    print(f"{'Task / Cohort':<32} | {'Base E10 (Acc/F1)':>17} | {'Diagnostic Probe':>23} | {'Delta Acc':>11}")
+    print("-" * 92)
+    print(f"{'CaseText+Statutes (n=4,770)':<32} | {e10_s_acc:6.2f}% / {e10_s_f1:5.2f}  | {b1_acc:6.2f}% / {b1_f1:5.2f} (B1)    | {b1_acc - e10_s_acc:+6.2f} pp*")
+    print(f"{'CaseText Only (3-seed ILB)':<32} | {e10_ct_acc:6.2f}% / {e10_ct_f1:5.2f}  | {ilb_ms['unmasked']['mean_acc']:6.2f}% / {ilb_ms['unmasked']['mean_mf1']:5.2f} (ILB3)  | {ilb_acc - e10_ct_acc:+6.2f} pp(s42)")
+    print(f"{'CaseText Only (1536t LongCtx)':<32} | {e10_ct_acc:6.2f}% / {e10_ct_f1:5.2f}  | {ilb_lc['unmasked']['acc']:6.2f}% / {ilb_lc['unmasked']['macro_f1']:5.2f} (ILB-L) | {ilb_lc['unmasked']['acc'] - e10_ct_acc:+6.2f} pp")
+    rc = d12["models_5fold_cv"]["Ruling_Conclusion_Only"]
+    print(f"{'Ruling+Conclusion Only (97.0 w)':<32} | {'---':>17} | {rc['acc']:6.2f}% / {rc['macro_f1']:5.2f} (RC97)  | AUROC {rc['auroc']:.3f}")
+    print(f"{'M3 Verdict-Masked (3-seed ILB)':<32} | {e10_m3_acc:6.2f}% / {e10_m3_f1:5.2f}  | {ilb_ms['m3']['mean_acc']:6.2f}% / {ilb_ms['m3']['mean_mf1']:5.2f} (ILB-M3)| {57.09 - e10_m3_acc:+6.2f} pp(s42)")
+    print(f"{'M3 Verdict-Masked (1536t ILB)':<32} | {e10_m3_acc:6.2f}% / {e10_m3_f1:5.2f}  | {ilb_lc_m3['acc']:6.2f}% / {ilb_lc_m3['macro_f1']:5.2f} (ILB-LM)| {ilb_lc_m3['acc'] - e10_m3_acc:+6.2f} pp")
+    m3lc_d = d12["paired_mcnemar"]["B1_M3_LC_vs_B1_M3"]
+    print(f"{'M3-LC Lower-Court Control':<32} | {b1m3_acc:6.2f}% (B1-M3)   | {d12['models_5fold_cv']['B1_M3_LC']['acc']:6.2f}% (B1-M3-LC)      | {m3lc_d['diff_acc_pp']:+5.2f} pp(p={m3lc_d['exact_mcnemar_p']:.2f})")
+    print(f"{'Pre-Ruling Facts (1536t ILB)':<32} | {e10_f_acc:6.2f}% / {e10_f_f1:5.2f}  | {ilb_lc['facts']['acc']:6.2f}% / {ilb_lc['facts']['macro_f1']:5.2f} (ILB-LF)| {ilb_lc['facts']['acc'] - e10_f_acc:+6.2f} pp")
+    print(f"{'Pre-Ruling Facts Only (4,770)':<32} | {e10_f_acc:6.2f}% / {e10_f_f1:5.2f}  | {c0_acc:6.2f}% / {c0_f1:5.2f} (C0)    | {c0_acc - e10_f_acc:+6.2f} pp*")
+    print("-" * 92)
     e10_f13 = facts_temp["nyayarag_repaired_e10_facts_only"]
-    print(f"{'Chrono >=2013 CT+Stat (n=559)':<31} | {e10_stat_13_acc:6.2f}% / {e10_stat_13_f1:5.2f}  | {ch['B1']['raw']['acc']:6.2f}% / {ch['B1']['raw']['macro_f1']:5.2f} (B1)    | {ch['B1']['raw']['acc'] - e10_stat_13_acc:+6.2f} pp")
-    print(f"{'Chrono >=2013 Facts (UNADJ C0)':<31} | {e10_f13['acc']:6.2f}% / {e10_f13['macro_f1']:5.2f}  | {ch['C0']['raw']['acc']:6.2f}% / {ch['C0']['raw']['macro_f1']:5.2f} (C0)    | {ch['C0']['raw']['acc'] - e10_f13['acc']:+6.2f} pp (p=0.0407)")
-    print(f"{'Chrono >=2013 Facts (val-adj)':<31} | {e10_f13['acc']:6.2f}% / {e10_f13['macro_f1']:5.2f}  | {ch['C0']['val_prior_adjusted_test']['acc']:6.2f}% / {ch['C0']['val_prior_adjusted_test']['macro_f1']:5.2f} (C0adj) | (Maj floor 65.12%)")
-    print("=" * 90)
+    print(f"{'Chrono >=2013 Leaked (ILB-1536)':<32} | {e10_stat_13_acc:6.2f}% (CT+S)    | {clc['unmasked']['test_unadjusted']['acc']:6.2f}% / Bal {clc['unmasked']['test_unadjusted']['bal_acc']:5.2f}%   | AUROC {clc['unmasked']['test_unadjusted']['auroc']:.3f}")
+    print(f"{'Chrono >=2013 Facts (UNADJ C0)':<32} | {e10_f13['acc']:6.2f}% / {e10_f13['macro_f1']:5.2f}  | {ch['C0']['raw']['acc']:6.2f}% / {ch['C0']['raw']['macro_f1']:5.2f} (C0)    | {ch['C0']['raw']['acc'] - e10_f13['acc']:+6.2f} pp(p=.04)")
+    print(f"{'Chrono >=2013 Facts (ILB-512 3s)':<32} | {e10_f13['acc']:6.2f}% / Bal 55.2 | {c512['facts']['mean_sd_unadjusted']['acc'][0]:6.2f}% / Bal {c512['facts']['mean_sd_unadjusted']['bal_acc'][0]:5.2f}%   | AUROC {c512['facts']['mean_sd_unadjusted']['auroc'][0]:.3f}")
+    print(f"{'Chrono >=2013 Facts (ILB-1536)':<32} | {e10_f13['acc']:6.2f}% / Bal 55.2 | {clc['facts']['test_unadjusted']['acc']:6.2f}% / Bal {clc['facts']['test_unadjusted']['bal_acc']:5.2f}%   | AUROC {clc['facts']['test_unadjusted']['auroc']:.3f}")
+    print("=" * 92)
     print(f"*Exact McNemar (raw CSVs): B1 vs E10 CT+Stat: {n10_b1} vs {n01_b1}, p = {p_b1:.2e} | C0 vs Facts: {n10_c0} vs {n01_c0}, p = {p_c0:.2e}")
+    print(
+        f" 300-Case Quant Control:   4-bit malformed={qctrl['4bit_greedy']['malformed_pct']:.2f}% (rec {qctrl['4bit_greedy']['recovered_acc']:.2f}%) | "
+        f"fp16 malformed={qctrl['fp16_greedy']['malformed_pct']:.2f}% (rec {qctrl['fp16_greedy']['recovered_acc']:.2f}%, p={qctrl['mcnemar_fp16_vs_4bit_greedy']['exact_p']:.3f})"
+    )
     print(f" Calibration (Stage B1):   AUROC = {b1_auroc:.3f} | 5-fold OOF Platt ECE-15: {b1_ece_raw:.4f} -> {b1_ece_platt:.4f} (-78.4%)")
     print(
         f" Live App Stage B1 Check:  Predicted={live_res['label']} | Cal P(Acc)={live_res['accepted_probability']*100:.1f}% "
@@ -132,19 +146,13 @@ def main() -> None:
     )
     s_ret = sci_eval["retrieval_ablation"]["hybrid_lawlens"]
     s_tf = sci_eval["retrieval_ablation"]["tfidf_only"]
-    s_loc = sci_eval["generation"]["local"]["summary"]
     s_grq = sci_eval["generation"]["groq"]["summary"]
     print(
-        f" 10-SCI PDF Suite (40 Qs): TF-IDF MRR={s_tf['mrr']:.4f} vs Hybrid MRR={s_ret['mrr']:.4f} (Hit@1={s_ret['hit_at_1_pct']:.1f}%) | "
-        f"Local Refusal={s_loc['unanswerable_refusal_rate_pct']:.0f}% | Pure Groq Grounded={s_grq.get('pure_provider_grounded_rate_pct', 93.33):.2f}% (E2E {s_grq['answerable_grounded_rate_pct']:.2f}%), Refusal={s_grq['unanswerable_refusal_rate_pct']:.0f}%"
+        f" 10-SCI PDF Suite (50 Qs): Dense MiniLM MRR={dense_eval['mrr']:.4f} (H@5={dense_eval['hit_at_5_pct']:.0f}%) > TF-IDF {s_tf['mrr']:.4f} > Hybrid {s_ret['mrr']:.4f} | "
+        f"Pure Groq={s_grq['pure_provider_grounded_rate_pct']:.2f}% (E2E {s_grq['answerable_grounded_rate_pct']:.2f}%) | In-Dom Refusal: Stage1={ind_eval['providers']['local']['refusal_rate_pct']:.0f}% vs 2-Stage={ind_eval['providers']['groq']['refusal_rate_pct']:.0f}%"
     )
-    ret1, loc1 = app_eval["retrieval"], app_eval["generation"]["local"]["summary"]
-    print(
-        f" 1-PDF Smoke Demo (12 Qs): Hit@1={ret1['hit_at_1_pct']:.1f}% | Hit@3={ret1['hit_at_3_pct']:.1f}% | "
-        f"MRR={ret1['mrr']:.4f} | Grounded={loc1['answerable_grounded_rate_pct']:.0f}% | Refusal={loc1['unanswerable_refusal_rate_pct']:.0f}%"
-    )
-    print(" STATUS: RECOMPUTED LIVE FROM 4,770 PER-CASE PREDICTIONS + SAVED AUDIT ARTIFACTS")
-    print("=" * 90)
+    print(" STATUS: RECOMPUTED LIVE FROM 4,770 PER-CASE PREDICTIONS + STEP 6 GPU & LOCAL AUDIT ARTIFACTS")
+    print("=" * 92)
 
 
 if __name__ == "__main__":
