@@ -1,0 +1,191 @@
+{
+  "seed": 42,
+  "max_tokens": 1536,
+  "split": {
+    "n_train": 3412,
+    "n_val": 799,
+    "n_test": 559,
+    "pi_tr": 0.4581,
+    "pi_val": 0.5232,
+    "pi_test": 0.6512
+  },
+  "regimes": {
+    "unmasked": {
+      "val_raw": {
+        "n": 799,
+        "acc": 77.1,
+        "macro_p": 77.21,
+        "macro_r": 76.88,
+        "macro_f1": 76.94,
+        "r0": 72.18,
+        "r1": 81.58,
+        "brier": 0.1521,
+        "logloss": 0.4742,
+        "bal_acc": 76.88,
+        "ece15": 0.0398,
+        "aece15": 0.0339,
+        "auroc": 0.8579
+      },
+      "test_unadjusted": {
+        "n": 559,
+        "acc": 81.75,
+        "macro_p": 79.85,
+        "macro_r": 80.99,
+        "macro_f1": 80.32,
+        "r0": 78.46,
+        "r1": 83.52,
+        "brier": 0.1376,
+        "logloss": 0.4375,
+        "bal_acc": 80.99,
+        "ece15": 0.0786,
+        "aece15": 0.071,
+        "auroc": 0.8695
+      },
+      "test_val_prior_adjusted": {
+        "n": 559,
+        "acc": 80.14,
+        "macro_p": 78.15,
+        "macro_r": 78.09,
+        "macro_f1": 78.12,
+        "r0": 71.28,
+        "r1": 84.89,
+        "brier": 0.1344,
+        "logloss": 0.4281,
+        "bal_acc": 78.09,
+        "ece15": 0.0744,
+        "aece15": 0.0592,
+        "auroc": 0.8695
+      },
+      "mcnemar_unadj_vs_e10": {
+        "diff_acc_pp": 26.48,
+        "n10": 191,
+        "n01": 43,
+        "exact_p": 1.8902139139882044e-23
+      },
+      "mcnemar_valprior_vs_e10": {
+        "diff_acc_pp": 24.87,
+        "n10": 192,
+        "n01": 53,
+        "exact_p": 1.1037708069321025e-19
+      }
+    },
+    "m3": {
+      "val_raw": {
+        "n": 799,
+        "acc": 54.44,
+        "macro_p": 54.13,
+        "macro_r": 53.69,
+        "macro_f1": 52.8,
+        "r0": 37.53,
+        "r1": 69.86,
+        "brier": 0.2593,
+        "logloss": 0.7152,
+        "bal_acc": 53.7,
+        "ece15": 0.1042,
+        "aece15": 0.1118,
+        "auroc": 0.5625
+      },
+      "test_unadjusted": {
+        "n": 559,
+        "acc": 61.18,
+        "macro_p": 55.23,
+        "macro_r": 54.48,
+        "macro_f1": 54.37,
+        "r0": 32.31,
+        "r1": 76.65,
+        "brier": 0.2342,
+        "logloss": 0.6634,
+        "bal_acc": 54.48,
+        "ece15": 0.0978,
+        "aece15": 0.1112,
+        "auroc": 0.5707
+      },
+      "test_val_prior_adjusted": {
+        "n": 559,
+        "acc": 64.76,
+        "macro_p": 58.14,
+        "macro_r": 54.49,
+        "macro_f1": 52.73,
+        "r0": 20.51,
+        "r1": 88.46,
+        "brier": 0.2304,
+        "logloss": 0.6584,
+        "bal_acc": 54.48,
+        "ece15": 0.0741,
+        "aece15": 0.0949,
+        "auroc": 0.5707
+      },
+      "mcnemar_unadj_vs_e10": {
+        "diff_acc_pp": 25.22,
+        "n10": 273,
+        "n01": 132,
+        "exact_p": 2.100970405697219e-12
+      },
+      "mcnemar_valprior_vs_e10": {
+        "diff_acc_pp": 28.8,
+        "n10": 315,
+        "n01": 154,
+        "exact_p": 8.548150792621491e-14
+      }
+    },
+    "facts": {
+      "val_raw": {
+        "n": 799,
+        "acc": 50.56,
+        "macro_p": 49.9,
+        "macro_r": 49.91,
+        "macro_f1": 49.18,
+        "r0": 35.7,
+        "r1": 64.11,
+        "brier": 0.2663,
+        "logloss": 0.7297,
+        "bal_acc": 49.91,
+        "ece15": 0.1211,
+        "aece15": 0.1244,
+        "auroc": 0.5152
+      },
+      "test_unadjusted": {
+        "n": 559,
+        "acc": 59.57,
+        "macro_p": 52.76,
+        "macro_r": 52.29,
+        "macro_f1": 51.92,
+        "r0": 28.21,
+        "r1": 76.37,
+        "brier": 0.2419,
+        "logloss": 0.6782,
+        "bal_acc": 52.29,
+        "ece15": 0.1331,
+        "aece15": 0.133,
+        "auroc": 0.5124
+      },
+      "test_val_prior_adjusted": {
+        "n": 559,
+        "acc": 62.79,
+        "macro_p": 54.53,
+        "macro_r": 52.62,
+        "macro_f1": 50.68,
+        "r0": 18.97,
+        "r1": 86.26,
+        "brier": 0.2361,
+        "logloss": 0.6687,
+        "bal_acc": 52.62,
+        "ece15": 0.0942,
+        "aece15": 0.1069,
+        "auroc": 0.5124
+      },
+      "mcnemar_unadj_vs_e10": {
+        "diff_acc_pp": 3.94,
+        "n10": 121,
+        "n01": 99,
+        "exact_p": 0.15667091222817417
+      },
+      "mcnemar_valprior_vs_e10": {
+        "diff_acc_pp": 7.16,
+        "n10": 124,
+        "n01": 84,
+        "exact_p": 0.006706296396435084
+      }
+    }
+  }
+}

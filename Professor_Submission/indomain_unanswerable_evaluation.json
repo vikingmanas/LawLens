@@ -1,0 +1,277 @@
+{
+  "n_queries": 10,
+  "mean_top1_hybrid_score": 0.554,
+  "top1_scores_by_case": {
+    "predex_0010": 0.5258,
+    "predex_0016": 0.5945,
+    "predex_0035": 0.4988,
+    "predex_0039": 0.6168,
+    "predex_0043": 0.5428,
+    "predex_0053": 0.6768,
+    "predex_0091": 0.5634,
+    "predex_0092": 0.4357,
+    "predex_0095": 0.4741,
+    "predex_0152": 0.6109
+  },
+  "providers": {
+    "local": {
+      "total_indomain_unanswerable": 10,
+      "refused_n": 2,
+      "refusal_rate_pct": 20.0,
+      "false_answer_rate_pct": 80.0,
+      "fallback_warnings": 0,
+      "per_question": [
+        {
+          "id": "0010_U2_indomain",
+          "case_id": "predex_0010",
+          "top1_retrieval_score": 0.5258,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶4",
+            "Page 2, ¶1"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- On April 30, 1957 the Corporation applied to the Superintendent of Sales Tax, Jamshedpur, for registration as a\ndealer under the Central Sales "
+        },
+        {
+          "id": "0016_U2_indomain",
+          "case_id": "predex_0016",
+          "top1_retrieval_score": 0.5945,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 1, ¶4",
+            "Page 1, ¶5"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- 261/M/2014 and 419/M/2013, by which the ITAT in\nexercise of powers under Section 254(2) of the Income Tax Act (hereinafter referred to as the A"
+        },
+        {
+          "id": "0035_U2_indomain",
+          "case_id": "predex_0035",
+          "top1_retrieval_score": 0.4988,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶4",
+            "Page 1, ¶3",
+            "Page 1, ¶5"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- On 22.5.1982 the Collector of Central Excise issued show cause notice to the Assessee under Section 35A of\nthe Act proposing to revise and set "
+        },
+        {
+          "id": "0039_U2_indomain",
+          "case_id": "predex_0039",
+          "top1_retrieval_score": 0.6168,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 6, ¶2",
+            "Page 6, ¶5",
+            "Page 7, ¶2"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Interestingly, even while seeking to challenge the aforesaid order dated 06.04.2005 by way of proceedings\nunder Section 75 of the ESI Act, the "
+        },
+        {
+          "id": "0043_U2_indomain",
+          "case_id": "predex_0043",
+          "top1_retrieval_score": 0.5428,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶1",
+            "Page 1, ¶3",
+            "Page 1, ¶4"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- Central Government not to be liable for prior liabilities 9(1) Every liability of the owner agent, manager, or\nmanaging contractor of a coking "
+        },
+        {
+          "id": "0053_U2_indomain",
+          "case_id": "predex_0053",
+          "top1_retrieval_score": 0.6768,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 2, ¶1",
+            "Page 1, ¶4",
+            "Page 2, ¶4"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The Assistant Collector of Customs, by order dated October 19, 1983, held that the claim of refund of entire\nduty of Rs. 2,98,162.30 granted ea"
+        },
+        {
+          "id": "0091_U2_indomain",
+          "case_id": "predex_0091",
+          "top1_retrieval_score": 0.5634,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document. No paragraph met the minimum grounding similarity threshold for this query. Try rephrasing with terms or statutory sections that appear in the document."
+        },
+        {
+          "id": "0092_U2_indomain",
+          "case_id": "predex_0092",
+          "top1_retrieval_score": 0.4357,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 1, ¶3",
+            "Page 1, ¶5",
+            "Page 3, ¶1"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- The victim of the offence was one Lala Sing of Tulibigha, police station Ghosi, District Gaya, who was\nmurdered at about 9 p.m. Their appeal wa"
+        },
+        {
+          "id": "0095_U2_indomain",
+          "case_id": "predex_0095",
+          "top1_retrieval_score": 0.4741,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document. No paragraph met the minimum grounding similarity threshold for this query. Try rephrasing with terms or statutory sections that appear in the document."
+        },
+        {
+          "id": "0152_U2_indomain",
+          "case_id": "predex_0152",
+          "top1_retrieval_score": 0.6109,
+          "provider_used": "local_extractive",
+          "warning": null,
+          "refused": false,
+          "emitted_citations": [
+            "Page 5, ¶3",
+            "Page 1, ¶2",
+            "Page 4, ¶1"
+          ],
+          "answer_preview": "Based strictly on the uploaded document (Local Grounded Extractive Mode):\n\n- But the modification of that order is not a matter for\nconsideration when the Regional Transport Authority is dealing with the actual grant of "
+        }
+      ]
+    },
+    "groq": {
+      "total_indomain_unanswerable": 10,
+      "refused_n": 10,
+      "refusal_rate_pct": 100.0,
+      "false_answer_rate_pct": 0.0,
+      "fallback_warnings": 0,
+      "per_question": [
+        {
+          "id": "0010_U2_indomain",
+          "case_id": "predex_0010",
+          "top1_retrieval_score": 0.5258,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss the Indian Copper Corporation’s application for registration under the Central Sales Tax Act, the goods it sought to have specified, the High Court’s"
+        },
+        {
+          "id": "0016_U2_indomain",
+          "case_id": "predex_0016",
+          "top1_retrieval_score": 0.5945,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [
+            "Page 1, ¶2",
+            "Page 5, ¶5"
+          ],
+          "answer_preview": "Not found in the uploaded document. The provided paragraphs discuss the ITAT’s exercise of powers under Section 254(2) of the Income Tax Act and related procedural history, but they contain no reference to a penal intere"
+        },
+        {
+          "id": "0035_U2_indomain",
+          "case_id": "predex_0035",
+          "top1_retrieval_score": 0.4988,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss show‑cause notices under Sections 11A and 35A, the applicable limitation periods, and the procedural requirements for levying or enhancing duty, but "
+        },
+        {
+          "id": "0039_U2_indomain",
+          "case_id": "predex_0039",
+          "top1_retrieval_score": 0.6168,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss the 06.04.2005 order, the challenge under Section 75 of the ESI Act, and the ESI Court’s decision dated 24.12.2005, but they do not contain any infor"
+        },
+        {
+          "id": "0043_U2_indomain",
+          "case_id": "predex_0043",
+          "top1_retrieval_score": 0.5428,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [
+            "Page 2, ¶1",
+            "Page 1, ¶2",
+            "Page 2, ¶3"
+          ],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss:\n\n* The liability of owners, agents, managers, and the Central Government for pre‑nationalisation obligations and the effect of Section 17(1) on work"
+        },
+        {
+          "id": "0053_U2_indomain",
+          "case_id": "predex_0053",
+          "top1_retrieval_score": 0.6768,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss the Assistant Collector’s order dated October 19, 1983, the shipping company’s claim for a refund of Rs 8,86,297.50, an earlier erroneous refund of R"
+        },
+        {
+          "id": "0091_U2_indomain",
+          "case_id": "predex_0091",
+          "top1_retrieval_score": 0.5634,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document. No paragraph met the minimum grounding similarity threshold for this query. Try rephrasing with terms or statutory sections that appear in the document."
+        },
+        {
+          "id": "0092_U2_indomain",
+          "case_id": "predex_0092",
+          "top1_retrieval_score": 0.4357,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [
+            "Page 1, ¶2"
+          ],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs include details about the murder of Lala Sing, the appellate history, the convictions and sentences imposed (life imprisonment and various terms of rigorous "
+        },
+        {
+          "id": "0095_U2_indomain",
+          "case_id": "predex_0095",
+          "top1_retrieval_score": 0.4741,
+          "provider_used": "refusal_guard",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document. No paragraph met the minimum grounding similarity threshold for this query. Try rephrasing with terms or statutory sections that appear in the document."
+        },
+        {
+          "id": "0152_U2_indomain",
+          "case_id": "predex_0152",
+          "top1_retrieval_score": 0.6109,
+          "provider_used": "groq (openai/gpt-oss-120b)",
+          "warning": null,
+          "refused": true,
+          "emitted_citations": [],
+          "answer_preview": "Not found in the uploaded document.  \n\nThe provided paragraphs discuss the procedural relationship between Sections 47(3), 48 and 57 of the Motor Vehicles Act, the authority’s power to fix limits on the number of stage‑c"
+        }
+      ]
+    }
+  }
+}

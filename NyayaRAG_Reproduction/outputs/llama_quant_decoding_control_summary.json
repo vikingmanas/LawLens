@@ -1,0 +1,43 @@
+{
+  "n_cases": 300,
+  "seed": 42,
+  "config": "casetext_statutes (unmasked)",
+  "4bit_greedy": {
+    "n": 300,
+    "strict_parsed_n": 209,
+    "malformed_pct": 30.33,
+    "strict_na0_acc": 58.33,
+    "strict_na0_mf1": 56.99,
+    "recovered_acc": 64.67,
+    "recovered_mf1": 64.59
+  },
+  "4bit_sampled_t02_p09": {
+    "n": 300,
+    "strict_parsed_n": 212,
+    "malformed_pct": 29.33,
+    "strict_na0_acc": 57.0,
+    "strict_na0_mf1": 56.01,
+    "recovered_acc": 64.0,
+    "recovered_mf1": 64.0
+  },
+  "fp16_greedy": {
+    "n": 300,
+    "strict_parsed_n": 280,
+    "malformed_pct": 6.67,
+    "strict_na0_acc": 67.67,
+    "strict_na0_mf1": 66.85,
+    "recovered_acc": 68.0,
+    "recovered_mf1": 67.42
+  },
+  "mcnemar_fp16_vs_4bit_greedy": {
+    "n10": 24,
+    "n01": 14,
+    "exact_p": 0.14330665429588407
+  },
+  "mcnemar_4bit_sampled_vs_greedy": {
+    "n10": 10,
+    "n01": 12,
+    "exact_p": 0.8318119049072266
+  },
+  "app_gpu_smoke": null
+}
