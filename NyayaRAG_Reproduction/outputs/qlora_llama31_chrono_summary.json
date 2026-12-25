@@ -1,0 +1,145 @@
+{
+  "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+  "method": "4-bit NF4 QLoRA AutoModelForSequenceClassification (r=16, alpha=32, q/k/v/o + score)",
+  "seed": 42,
+  "max_length": 1024,
+  "epochs": 2,
+  "split": {
+    "n_train": 3412,
+    "n_val": 799,
+    "n_test": 559,
+    "pi_tr": 0.4581,
+    "pi_val": 0.5232,
+    "pi_test": 0.6512
+  },
+  "regimes": {
+    "facts": {
+      "train_eval_minutes": 264.56,
+      "val_raw": {
+        "n": 799,
+        "acc": 48.31,
+        "macro_p": 48.82,
+        "macro_r": 48.89,
+        "macro_f1": 47.76,
+        "r0": 61.42,
+        "r1": 36.36,
+        "brier": 0.2673,
+        "logloss": 0.7345,
+        "bal_acc": 48.89,
+        "ece15": 0.1077,
+        "aece15": 0.1122,
+        "auroc": 0.4976
+      },
+      "test_unadjusted": {
+        "n": 559,
+        "acc": 48.66,
+        "macro_p": 50.87,
+        "macro_r": 50.93,
+        "macro_f1": 48.34,
+        "r0": 58.46,
+        "r1": 43.41,
+        "brier": 0.2689,
+        "logloss": 0.7386,
+        "bal_acc": 50.94,
+        "ece15": 0.1865,
+        "aece15": 0.1837,
+        "auroc": 0.5051
+      },
+      "test_val_prior_adjusted": {
+        "n": 559,
+        "acc": 55.64,
+        "macro_p": 50.71,
+        "macro_r": 50.7,
+        "macro_f1": 50.69,
+        "r0": 34.36,
+        "r1": 67.03,
+        "brier": 0.2525,
+        "logloss": 0.7046,
+        "bal_acc": 50.7,
+        "ece15": 0.1409,
+        "aece15": 0.1361,
+        "auroc": 0.5051
+      },
+      "mcnemar_unadj_vs_e10": {
+        "diff_acc_pp": -6.98,
+        "n10": 108,
+        "n01": 147,
+        "exact_p": 0.017157958794827705
+      },
+      "mcnemar_valprior_vs_e10": {
+        "diff_acc_pp": 0.0,
+        "n10": 106,
+        "n01": 106,
+        "exact_p": 1.0
+      },
+      "bootstrap_ci95_unadj_vs_e10_pp": [
+        -12.88,
+        -1.25
+      ]
+    },
+    "unmasked": {
+      "train_eval_minutes": 193.27,
+      "val_raw": {
+        "n": 799,
+        "acc": 77.47,
+        "macro_p": 78.45,
+        "macro_r": 77.88,
+        "macro_f1": 77.41,
+        "r0": 86.61,
+        "r1": 69.14,
+        "brier": 0.1511,
+        "logloss": 0.474,
+        "bal_acc": 77.88,
+        "ece15": 0.0619,
+        "aece15": 0.065,
+        "auroc": 0.8591
+      },
+      "test_unadjusted": {
+        "n": 559,
+        "acc": 79.79,
+        "macro_p": 78.64,
+        "macro_r": 81.26,
+        "macro_f1": 78.97,
+        "r0": 86.15,
+        "r1": 76.37,
+        "brier": 0.1467,
+        "logloss": 0.4599,
+        "bal_acc": 81.26,
+        "ece15": 0.0931,
+        "aece15": 0.0942,
+        "auroc": 0.8747
+      },
+      "test_val_prior_adjusted": {
+        "n": 559,
+        "acc": 80.32,
+        "macro_p": 78.96,
+        "macro_r": 81.44,
+        "macro_f1": 79.42,
+        "r0": 85.13,
+        "r1": 77.75,
+        "brier": 0.141,
+        "logloss": 0.4416,
+        "bal_acc": 81.44,
+        "ece15": 0.0716,
+        "aece15": 0.0715,
+        "auroc": 0.8747
+      },
+      "mcnemar_unadj_vs_e10": {
+        "diff_acc_pp": 24.51,
+        "n10": 167,
+        "n01": 30,
+        "exact_p": 3.036066260451672e-24
+      },
+      "mcnemar_valprior_vs_e10": {
+        "diff_acc_pp": 25.04,
+        "n10": 170,
+        "n01": 30,
+        "exact_p": 6.17313535621387e-25
+      },
+      "bootstrap_ci95_unadj_vs_e10_pp": [
+        19.85,
+        28.81
+      ]
+    }
+  }
+}
