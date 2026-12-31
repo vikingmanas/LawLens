@@ -49,6 +49,30 @@
       "n01_b_wins": 482,
       "exact_mcnemar_p": 2.7782643829182756e-07
     },
+    "add_chromadb_similar_cases (CT+SimCases vs CT_Only)": {
+      "n": 4770,
+      "acc_a": 66.69,
+      "acc_b": 61.64,
+      "delta_acc_pp": 5.05,
+      "f1_a": 66.14,
+      "f1_b": 59.22,
+      "delta_f1_pp": 6.91,
+      "n10_a_wins": 584,
+      "n01_b_wins": 343,
+      "exact_mcnemar_p": 2.2443273350986372e-15
+    },
+    "lawlens_stage_b1_vs_chromadb_simcases": {
+      "n": 4770,
+      "acc_a": 73.71,
+      "acc_b": 66.69,
+      "delta_acc_pp": 7.02,
+      "f1_a": 73.57,
+      "f1_b": 66.14,
+      "delta_f1_pp": 7.43,
+      "n10_a_wins": 917,
+      "n01_b_wins": 582,
+      "exact_mcnemar_p": 4.612232937061944e-18
+    },
     "add_precedents (CT+Stat+Prec vs CT+Stat)": {
       "n": 4770,
       "acc_a": 64.44,

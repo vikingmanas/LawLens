@@ -44,16 +44,18 @@ def main() -> None:
 
     # --- Panel A: 3-Way Accuracy Comparison ---
     ax = axes[0]
-    labels_a = ["CaseText\nOnly", "CaseText +\nStatutes", "CaseText +\nStat + Prec", "CaseFacts\nOnly"]
-    cfgs_a = ["casetext_only", "casetext_statutes", "casetext_statutes_precedents", "facts_only"]
+    labels_a = ["CaseText\nOnly", "CaseText +\nStatutes", "CaseText +\nSimCases(RAG)", "CaseText +\nStat + Prec", "CaseFacts\nOnly"]
+    cfgs_a = ["casetext_only", "casetext_statutes", "casetext_similar_cases", "casetext_statutes_precedents", "facts_only"]
+    ll_14_path = OUT / "lawlens_over_base14_summary.json"
+    ll_14 = json.loads(ll_14_path.read_text(encoding="utf-8"))["pipelines"] if ll_14_path.exists() else {}
     paper_acc = [t3_done[c]["paper"]["acc"] for c in cfgs_a]
     base_acc = [t3_done[c]["reproduced_recovered"]["acc"] for c in cfgs_a]
-    # LawLens best verified comparable method on each of these exact 4,770-case tracks
     lawlens_acc = [
-        ilb_ms["unmasked"]["mean_acc"],  # CaseText Only (3-seed InLegalBERT)
-        sec8["lawlens_stage_b1_vs_e10_ct_stat"]["acc_a"],  # CaseText + Statutes (Stage B1)
-        np.nan,  # CT+Stat+Prec not trained as separate Stage B1 track
-        sec8["lawlens_c0_facts_vs_e10_facts"]["acc_a"],  # CaseFacts Only (C0)
+        ilb_ms["unmasked"]["mean_acc"],
+        sec8["lawlens_stage_b1_vs_e10_ct_stat"]["acc_a"],
+        ll_14["single:casetext_similar_cases"]["lawlens_calibrated"]["acc"] if "single:casetext_similar_cases" in ll_14 else np.nan,
+        ll_14["single:casetext_statutes_precedents"]["lawlens_calibrated"]["acc"] if "single:casetext_statutes_precedents" in ll_14 else np.nan,
+        sec8["lawlens_c0_facts_vs_e10_facts"]["acc_a"],
     ]
 
     x = np.arange(len(labels_a))
@@ -81,6 +83,7 @@ def main() -> None:
     ax = axes[1]
     ab_items = [
         ("LawLens Stage B1\nvs Base CT+Stat", sec8["lawlens_stage_b1_vs_e10_ct_stat"]),
+        ("+ChromaDB RAG\n(SimCases vs CT)", sec8["add_chromadb_similar_cases (CT+SimCases vs CT_Only)"]),
         ("+Statutes\n(CT+Stat vs CT)", sec8["add_statutes (CT+Stat vs CT_Only)"]),
         ("+Stat & Prec\n(vs CT Only)", sec8["add_statutes_and_precedents (CT+Stat+Prec vs CT_Only)"]),
         ("+Precedents\n(vs CT+Stat)", sec8["add_precedents (CT+Stat+Prec vs CT+Stat)"]),

@@ -1,0 +1,33 @@
+{
+  "partition": "single",
+  "config": "casetext_similar_cases",
+  "total_rows": 4770,
+  "binary_evaluated": 4770,
+  "strict_parsed_n": 3908,
+  "malformed_pct": 18.07,
+  "strict_na0": {
+    "n": 4770,
+    "acc": 62.33,
+    "macro_p": 64.36,
+    "macro_r": 61.99,
+    "macro_f1": 60.56,
+    "r0": 82.1,
+    "r1": 41.88
+  },
+  "recovered": {
+    "n": 4770,
+    "acc": 66.69,
+    "macro_p": 67.48,
+    "macro_r": 66.49,
+    "macro_f1": 66.14,
+    "r0": 78.14,
+    "r1": 54.84
+  },
+  "rag_audit": {
+    "backend": "chromadb_all_minilm_l6_v2",
+    "top_k": 3,
+    "exclude_self": true,
+    "self_hit_pct": 0.0,
+    "future_year_neighbor_pct": 48.91
+  }
+}

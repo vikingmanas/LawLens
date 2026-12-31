@@ -165,6 +165,8 @@ def compute_section8_ablations() -> dict[str, Any]:
     fa = pd.read_csv(OUT / "e10_facts_only_predictions.csv", dtype=str, keep_default_na=False)
     m3 = pd.read_csv(OUT / "masked_llama31_m3_predictions.csv", dtype=str, keep_default_na=False)
     paired = pd.read_csv(OUT / "stage_b1_vs_e10_paired_predictions.csv")
+    sim_path = OUT / "full14_single_casetext_similar_cases_predictions.csv"
+    sim_df = pd.read_csv(sim_path, dtype=str, keep_default_na=False) if sim_path.exists() else None
 
     base = ct[["document_id", "y_true"]].copy()
     base["y"] = base["y_true"].astype(int)
@@ -185,17 +187,27 @@ def compute_section8_ablations() -> dict[str, Any]:
         paired[["document_id", "b1_pred", "facts_pred"]].astype({"document_id": str}),
         on="document_id",
     )
+    if sim_df is not None:
+        base = base.merge(
+            sim_df[["document_id", "llama31_pred"]].assign(p_sim=lambda d: d["llama31_pred"].map(parse_recovered))[["document_id", "p_sim"]],
+            on="document_id",
+        )
 
     y = base["y"].to_numpy()
     ablations = {
         "add_statutes (CT+Stat vs CT_Only)": mcnemar_exact(y, base["p_st"].to_numpy(), base["p_ct"].to_numpy()),
+    }
+    if sim_df is not None:
+        ablations["add_chromadb_similar_cases (CT+SimCases vs CT_Only)"] = mcnemar_exact(y, base["p_sim"].to_numpy(), base["p_ct"].to_numpy())
+        ablations["lawlens_stage_b1_vs_chromadb_simcases"] = mcnemar_exact(y, base["b1_pred"].to_numpy(), base["p_sim"].to_numpy())
+    ablations.update({
         "add_precedents (CT+Stat+Prec vs CT+Stat)": mcnemar_exact(y, base["p_sp"].to_numpy(), base["p_st"].to_numpy()),
         "add_statutes_and_precedents (CT+Stat+Prec vs CT_Only)": mcnemar_exact(y, base["p_sp"].to_numpy(), base["p_ct"].to_numpy()),
         "remove_ruling_via_facts (Facts_Only vs CT_Only)": mcnemar_exact(y, base["p_fa"].to_numpy(), base["p_ct"].to_numpy()),
         "surgical_verdict_masking (M3_Masked vs CT_Only)": mcnemar_exact(y, base["p_m3"].to_numpy(), base["p_ct"].to_numpy()),
         "lawlens_stage_b1_vs_e10_ct_stat": mcnemar_exact(y, base["b1_pred"].to_numpy(), base["p_st"].to_numpy()),
         "lawlens_c0_facts_vs_e10_facts": mcnemar_exact(y, base["facts_pred"].to_numpy(), base["p_fa"].to_numpy()),
-    }
+    })
     return ablations
 
 
