@@ -63,6 +63,10 @@ AUX_ZIPS = {
     "8.Facts_Statutes_Precedents.zip": f"{HF_BASE}/8.Facts_Statutes_Precedents.zip",
 }
 BASE_DATASET_ZIP = ("1.Base Dataset.zip", f"{HF_BASE}/1.Base%20Dataset.zip")
+SIMILAR_56K_ZIP = (
+    "5.CaseText_Previous_Similar_Cases.zip",
+    f"{HF_BASE}/5.CaseText_Previous_Similar_Cases.zip",
+)
 
 ALL_CONFIGS = [
     "casetext_only",
@@ -306,22 +310,71 @@ def _doc_year(doc_id: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def load_56k_rag_corpus(data_dir: Path, allow_download: bool = True) -> tuple[list[str], list[str]] | None:
+    """Loads the full 56,387-case summarized SCI corpus from 5.CaseText_Previous_Similar_Cases.zip (Section 4.3.4)."""
+    cache_zip = data_dir / ".cache" / SIMILAR_56K_ZIP[0]
+    alt_zip = data_dir / SIMILAR_56K_ZIP[0]
+    zpath = alt_zip if alt_zip.exists() else cache_zip
+    if not zpath.exists():
+        if not allow_download:
+            print(
+                "[Warn] 5.CaseText_Previous_Similar_Cases.zip not cached locally (offline dry-run); "
+                "falling back to partition pool for dry-run. On Kaggle it auto-downloads the 56,387-doc pool.",
+                flush=True,
+            )
+            return None
+        zpath = download_file(SIMILAR_56K_ZIP[1], cache_zip)
+
+    print(f"[RAG-56k] Reading full SCI_judgements_56k_summarized.json from {zpath.name} ...", flush=True)
+    with zipfile.ZipFile(zpath) as z:
+        target = next(
+            (n for n in z.namelist() if "56k" in n.lower() and "summar" in n.lower() and "single" not in n.lower() and "multi" not in n.lower() and n.endswith(".json")),
+            None,
+        )
+        if target is None:
+            raise FileNotFoundError(f"Could not find 56k summarized JSON in {zpath.name}: {z.namelist()}")
+        rows = json.load(z.open(target))
+    p_ids, p_texts = [], []
+    seen = set()
+    for r in rows:
+        did = str(r.get("document_id") or r.get("id") or "")
+        txt = re.sub(r"[\t\n]+", " ", str(r.get("summarized_text") or "")).strip()
+        if did and txt and did not in seen:
+            seen.add(did)
+            p_ids.append(did)
+            p_texts.append(txt)
+    print(f"[RAG-56k] Loaded {len(p_ids)} unique summarized SCI judgments for ChromaDB vector store.", flush=True)
+    return p_ids, p_texts
+
+
 def attach_similar_cases_rag(
     df: pd.DataFrame,
     root: Path,
     top_k: int = 3,
     exclude_self: bool = True,
     retrieval_backend: str = "auto",
+    rag_pool: str = "partition",
+    allow_download: bool = True,
 ) -> dict[str, Any]:
     """
     Retrieves top-k semantically similar case summaries using all-MiniLM-L6-v2
-    (matching code/4.CaseText_Previous_Similar_Cases/inference_single.py).
-    Uses ChromaDB when retrieval_backend='chromadb' (or 'auto' if chromadb is installed),
-    otherwise exact L2-normalized cosine similarity with SentenceTransformer('all-MiniLM-L6-v2').
+    (matching Section 4.3.4 & code/4.CaseText_Previous_Similar_Cases/inference_single.py).
+    When rag_pool='56k', indexes the full 56,387-case SCI corpus from L-NLProc/NyayaRAG;
+    when rag_pool='partition', indexes the active Single/Multi partition (~5k cases).
     """
     doc_ids = df["document_id"].tolist()
     texts = [re.sub(r"[\t\n]+", " ", str(t)).strip() for t in df["summarized_text"].tolist()]
-    n = len(doc_ids)
+
+    pool_ids, pool_texts = doc_ids, texts
+    pool_label = f"partition_{len(doc_ids)}"
+    if rag_pool == "56k":
+        loaded = load_56k_rag_corpus(root / "data", allow_download=allow_download)
+        if loaded is not None:
+            pool_ids, pool_texts = loaded
+            pool_label = f"full_56k_{len(pool_ids)}"
+
+    n_query = len(doc_ids)
+    n_pool = len(pool_ids)
 
     use_chroma = False
     if retrieval_backend in ("auto", "chromadb"):
@@ -337,22 +390,24 @@ def attach_similar_cases_rag(
     query_k = top_k + (1 if exclude_self else 0)
     retrieved_ids_per_doc: list[list[str]] = []
     retrieved_texts_per_doc: list[list[str]] = []
-    id_to_text = dict(zip(doc_ids, texts))
+    id_to_text = dict(zip(pool_ids, pool_texts))
 
     if use_chroma:
         import chromadb  # type: ignore
 
-        print(f"[RAG] Building ChromaDB (all-MiniLM-L6-v2 default) over {n} cases ...", flush=True)
+        print(f"[RAG] Building ChromaDB (all-MiniLM-L6-v2 default) over {n_pool} pool cases ({pool_label}) ...", flush=True)
         client = chromadb.Client()
         cname = f"nyayarag_sim_{int(time.time())}"
         col = client.create_collection(name=cname)
         batch = 500
-        for i in range(0, n, batch):
+        for i in range(0, n_pool, batch):
             col.add(
-                documents=texts[i : i + batch],
-                ids=doc_ids[i : i + batch],
+                documents=pool_texts[i : i + batch],
+                ids=pool_ids[i : i + batch],
             )
-        for i in range(0, n, 128):
+            if (i // batch) % 20 == 0 and n_pool > 10000:
+                print(f"[RAG] Indexed {min(i + batch, n_pool)}/{n_pool} docs into ChromaDB ...", flush=True)
+        for i in range(0, n_query, 128):
             res = col.query(query_texts=texts[i : i + 128], n_results=query_k)
             for q_did, r_ids, r_docs in zip(doc_ids[i : i + 128], res["ids"], res["documents"]):
                 kept_ids, kept_docs = [], []
@@ -365,38 +420,50 @@ def attach_similar_cases_rag(
                         break
                 retrieved_ids_per_doc.append(kept_ids)
                 retrieved_texts_per_doc.append(kept_docs)
-        backend_used = "chromadb_all_minilm_l6_v2"
+        backend_used = f"chromadb_all_minilm_l6_v2_{pool_label}"
     else:
         from sentence_transformers import SentenceTransformer  # type: ignore
 
         local_minilm = root / "data" / ".cache" / "all_minilm_l6_v2"
         model_ref = str(local_minilm) if local_minilm.exists() else "sentence-transformers/all-MiniLM-L6-v2"
-        print(f"[RAG] Encoding {n} cases with all-MiniLM-L6-v2 ({model_ref}) ...", flush=True)
+        print(f"[RAG] Encoding {n_pool} pool + {n_query} query cases with all-MiniLM-L6-v2 ({model_ref}) ...", flush=True)
         st = SentenceTransformer(model_ref, local_files_only=local_minilm.exists())
-        embs = st.encode(
-            texts,
+        pool_embs = st.encode(
+            pool_texts,
             batch_size=128,
             normalize_embeddings=True,
             show_progress_bar=False,
             convert_to_numpy=True,
         ).astype(np.float32)
+        if pool_ids is doc_ids:
+            q_embs = pool_embs
+        else:
+            q_embs = st.encode(
+                texts,
+                batch_size=128,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            ).astype(np.float32)
 
-        # Chunked exact cosine top-k to keep RAM low
+        pool_id_to_idx = {pid: idx for idx, pid in enumerate(pool_ids)}
         chunk = 512
-        for i in range(0, n, chunk):
-            sims = embs[i : i + chunk] @ embs.T  # (chunk, n)
+        for i in range(0, n_query, chunk):
+            sims = q_embs[i : i + chunk] @ pool_embs.T
             if exclude_self:
-                for local_r in range(sims.shape[0]):
-                    sims[local_r, i + local_r] = -2.0
+                for local_r, q_did in enumerate(doc_ids[i : i + chunk]):
+                    pidx = pool_id_to_idx.get(q_did)
+                    if pidx is not None:
+                        sims[local_r, pidx] = -2.0
             part_idx = np.argpartition(-sims, kth=top_k, axis=1)[:, :top_k]
             for local_r in range(sims.shape[0]):
                 cand = part_idx[local_r]
                 cand = cand[np.argsort(-sims[local_r, cand])]
-                r_ids = [doc_ids[c] for c in cand]
+                r_ids = [pool_ids[c] for c in cand]
                 r_docs = [id_to_text[rid] for rid in r_ids]
                 retrieved_ids_per_doc.append(r_ids)
                 retrieved_texts_per_doc.append(r_docs)
-        backend_used = "exact_cosine_all_minilm_l6_v2"
+        backend_used = f"exact_cosine_all_minilm_l6_v2_{pool_label}"
 
     # Format retrieved summaries and log audit statistics (self-hit & future-year retrieval rates)
     sim_blocks = []
@@ -774,10 +841,16 @@ def main() -> None:
     ap.add_argument("--partition", choices=["single", "multi"], required=True)
     ap.add_argument("--config", choices=ALL_CONFIGS, required=True)
     ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
+    ap.add_argument("--paper-exact", action="store_true", help="Exact Appendix A.2 + Sec 4.3.4 preset: FP16 device_map=auto, temp=0.2, top_p=0.9, max_new_tokens=750, 56k RAG pool")
     ap.add_argument("--precision", choices=["4bit", "fp16"], default="4bit")
+    ap.add_argument("--do-sample", action="store_true", help="Enable sampling (paper Appendix A.2 uses temp=0.2, top_p=0.9)")
+    ap.add_argument("--temperature", type=float, default=0.2)
+    ap.add_argument("--top-p", type=float, default=0.9)
+    ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--batch-size", type=int, default=4)
-    ap.add_argument("--max-new-tokens", type=int, default=200, help="200 gives complete explanations & fast T4 x2; 750 matches paper max")
-    ap.add_argument("--max-input-tokens", type=int, default=2560)
+    ap.add_argument("--max-new-tokens", type=int, default=200, help="200 fast T4 x2; 750 exact paper max")
+    ap.add_argument("--max-input-tokens", type=int, default=3072)
+    ap.add_argument("--rag-pool", choices=["partition", "56k"], default="partition", help="56k indexes all 56,387 SCI docs per Section 4.3.4")
     ap.add_argument("--retrieval-backend", choices=["auto", "chromadb", "exact"], default="auto")
     ap.add_argument("--allow-self-hit", action="store_true", help="Do not exclude query doc from RAG top-3 (upstream bug)")
     ap.add_argument("--start", type=int, default=0)
@@ -787,6 +860,19 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="Verify dataset, RAG, and prompt build without GPU")
     ap.add_argument("--eval-only", action="store_true", help="Evaluate an existing output CSV")
     args = ap.parse_args()
+
+    if args.paper_exact:
+        args.precision = "fp16"
+        args.do_sample = True
+        args.temperature = 0.2
+        args.top_p = 0.9
+        args.max_new_tokens = 750
+        args.rag_pool = "56k"
+        args.retrieval_backend = "chromadb" if not args.dry_run else args.retrieval_backend
+
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
 
     root = resolve_repo_root()
     out_csv = args.out or str(root / "outputs" / f"full14_{args.partition}_{args.config}_predictions.csv")
@@ -822,13 +908,16 @@ def main() -> None:
             top_k=3,
             exclude_self=not args.allow_self_hit,
             retrieval_backend=args.retrieval_backend,
+            rag_pool=args.rag_pool,
+            allow_download=not args.dry_run,
         )
 
     subset = df_all.iloc[args.start : args.end].copy().reset_index(drop=True)
     print(
         f"[Full14 {args.partition}/{args.config}] Total={len(df_all)}, "
         f"slice=[{args.start}:{args.end}] -> {len(subset)} cases | "
-        f"precision={args.precision}, max_new_tokens={args.max_new_tokens}",
+        f"precision={args.precision}, do_sample={args.do_sample} (T={args.temperature}, p={args.top_p}), "
+        f"max_new_tokens={args.max_new_tokens}, rag_pool={args.rag_pool}",
         flush=True,
     )
 
@@ -860,7 +949,13 @@ def main() -> None:
 
     major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
     compute_dtype = torch.bfloat16 if major >= 8 else torch.float16
-    dev_map = {"": 0} if torch.cuda.is_available() else "auto"
+    n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    # In FP16 across dual-T4 (2 x 16 GB = 32 GB), use device_map="auto" (exact Appendix A.2);
+    # in 4-bit single-worker sharding, pin to GPU 0 of CUDA_VISIBLE_DEVICES.
+    if args.precision == "fp16" and n_gpus >= 2:
+        dev_map: Any = "auto"
+    else:
+        dev_map = {"": 0} if torch.cuda.is_available() else "auto"
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     tokenizer.pad_token = tokenizer.eos_token
@@ -887,7 +982,18 @@ def main() -> None:
             low_cpu_mem_usage=True,
         )
     model.eval()
-    print(f"[Model] Loaded {args.model} ({args.precision}) on {model.device}", flush=True)
+    print(f"[Model] Loaded {args.model} ({args.precision}, device_map={dev_map}, n_gpus={n_gpus})", flush=True)
+
+    gen_kwargs: dict[str, Any] = {
+        "max_new_tokens": args.max_new_tokens,
+        "pad_token_id": tokenizer.eos_token_id,
+        "eos_token_id": tokenizer.eos_token_id,
+        "use_cache": True,
+    }
+    if args.do_sample:
+        gen_kwargs.update({"do_sample": True, "temperature": args.temperature, "top_p": args.top_p})
+    else:
+        gen_kwargs["do_sample"] = False
 
     def generate_oom_safe(prompts_list: list[str]) -> list[str]:
         try:
@@ -900,13 +1006,7 @@ def main() -> None:
             ).to(model.device)
             in_len = enc["input_ids"].shape[1]
             with torch.inference_mode():
-                out_ids = model.generate(
-                    **enc,
-                    max_new_tokens=args.max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=tokenizer.eos_token_id,
-                    use_cache=True,
-                )
+                out_ids = model.generate(**enc, **gen_kwargs)
             gen_ids = out_ids[:, in_len:]
             decoded = tokenizer.batch_decode(
                 gen_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False

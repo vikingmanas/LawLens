@@ -1,0 +1,240 @@
+{
+  "pipelines": {
+    "single:casetext_only": {
+      "partition": "single",
+      "config": "casetext_only",
+      "label": "CaseText Only",
+      "paper_table3": {
+        "label": "CaseText Only",
+        "acc": 62.27,
+        "p": 33.5,
+        "r": 30.88,
+        "f1": 29.45
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 72.81,
+        "macro_p": 72.96,
+        "macro_r": 72.73,
+        "macro_f1": 72.71,
+        "auroc": 0.8049,
+        "ece15": 0.0191,
+        "raw_ece15": 0.0446
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 72.73,
+        "macro_p": 72.84,
+        "macro_r": 72.66,
+        "macro_f1": 72.65,
+        "auroc": 0.8049,
+        "ece15": 0.0446
+      },
+      "paired_vs_executed_base": {
+        "base_csv": "e10_casetext_only_predictions.csv",
+        "n_paired": 4766,
+        "base_acc": 61.64,
+        "lawlens_acc": 72.85,
+        "delta_acc_pp": 11.2,
+        "n10_lawlens_wins": 1086,
+        "n01_base_wins": 552,
+        "exact_mcnemar_p": 2.656060215494363e-40
+      },
+      "predictions_csv": "lawlens_14_single_casetext_only_predictions.csv"
+    },
+    "single:casetext_statutes": {
+      "partition": "single",
+      "config": "casetext_statutes",
+      "label": "CaseText + Statutes",
+      "paper_table3": {
+        "label": "CaseText + Statutes",
+        "acc": 67.07,
+        "p": 45.29,
+        "r": 44.55,
+        "f1": 44.32
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 72.24,
+        "macro_p": 72.26,
+        "macro_r": 72.2,
+        "macro_f1": 72.21,
+        "auroc": 0.7972,
+        "ece15": 0.0196,
+        "raw_ece15": 0.0307
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 72.24,
+        "macro_p": 72.25,
+        "macro_r": 72.21,
+        "macro_f1": 72.22,
+        "auroc": 0.7972,
+        "ece15": 0.0307
+      },
+      "paired_vs_executed_base": {
+        "base_csv": "e10_casetext_statutes_predictions.csv",
+        "n_paired": 4718,
+        "base_acc": 65.39,
+        "lawlens_acc": 72.36,
+        "delta_acc_pp": 6.97,
+        "n10_lawlens_wins": 963,
+        "n01_base_wins": 634,
+        "exact_mcnemar_p": 1.772279129309983e-16
+      },
+      "predictions_csv": "lawlens_14_single_casetext_statutes_predictions.csv"
+    },
+    "single:casetext_precedents": {
+      "partition": "single",
+      "config": "casetext_precedents",
+      "label": "CaseText + Precedents",
+      "paper_table3": {
+        "label": "CaseText + Precedents",
+        "acc": 61.73,
+        "p": 41.92,
+        "r": 41.35,
+        "f1": 40.81
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 72.83,
+        "macro_p": 72.91,
+        "macro_r": 72.77,
+        "macro_f1": 72.77,
+        "auroc": 0.8018,
+        "ece15": 0.0188,
+        "raw_ece15": 0.0465
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 72.89,
+        "macro_p": 72.95,
+        "macro_r": 72.84,
+        "macro_f1": 72.84,
+        "auroc": 0.8018,
+        "ece15": 0.0465
+      },
+      "paired_vs_executed_base": null,
+      "predictions_csv": "lawlens_14_single_casetext_precedents_predictions.csv"
+    },
+    "single:casetext_statutes_precedents": {
+      "partition": "single",
+      "config": "casetext_statutes_precedents",
+      "label": "CaseText + Statutes + Precedents",
+      "paper_table3": {
+        "label": "CaseText + Statutes + Precedents",
+        "acc": 64.71,
+        "p": 43.5,
+        "r": 42.98,
+        "f1": 42.78
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 72.12,
+        "macro_p": 72.15,
+        "macro_r": 72.07,
+        "macro_f1": 72.07,
+        "auroc": 0.7946,
+        "ece15": 0.0148,
+        "raw_ece15": 0.0325
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 72.08,
+        "macro_p": 72.09,
+        "macro_r": 72.04,
+        "macro_f1": 72.05,
+        "auroc": 0.7946,
+        "ece15": 0.0325
+      },
+      "paired_vs_executed_base": {
+        "base_csv": "e10_casetext_statutes_precedents_predictions.csv",
+        "n_paired": 4733,
+        "base_acc": 64.65,
+        "lawlens_acc": 72.22,
+        "delta_acc_pp": 7.56,
+        "n10_lawlens_wins": 1037,
+        "n01_base_wins": 679,
+        "exact_mcnemar_p": 5.185504650208128e-18
+      },
+      "predictions_csv": "lawlens_14_single_casetext_statutes_precedents_predictions.csv"
+    },
+    "single:facts_only": {
+      "partition": "single",
+      "config": "facts_only",
+      "label": "CaseFacts Only",
+      "paper_table3": {
+        "label": "CaseFacts Only",
+        "acc": 51.13,
+        "p": 51.36,
+        "r": 51.3,
+        "f1": 50.68
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 56.04,
+        "macro_p": 56.13,
+        "macro_r": 55.86,
+        "macro_f1": 55.47,
+        "auroc": 0.587,
+        "ece15": 0.016,
+        "raw_ece15": 0.0429
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 56.04,
+        "macro_p": 56.05,
+        "macro_r": 55.91,
+        "macro_f1": 55.73,
+        "auroc": 0.587,
+        "ece15": 0.0429
+      },
+      "paired_vs_executed_base": {
+        "base_csv": "e10_facts_only_predictions.csv",
+        "n_paired": 4696,
+        "base_acc": 53.22,
+        "lawlens_acc": 56.03,
+        "delta_acc_pp": 2.81,
+        "n10_lawlens_wins": 1019,
+        "n01_base_wins": 887,
+        "exact_mcnemar_p": 0.0026850852686906845
+      },
+      "predictions_csv": "lawlens_14_single_facts_only_predictions.csv"
+    },
+    "single:facts_statutes_precedents": {
+      "partition": "single",
+      "config": "facts_statutes_precedents",
+      "label": "Facts + Statutes + Precedents",
+      "paper_table3": {
+        "label": "Facts + Statutes + Precedents",
+        "acc": 50.58,
+        "p": 33.57,
+        "r": 33.56,
+        "f1": 33.24
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 56.9,
+        "macro_p": 56.92,
+        "macro_r": 56.78,
+        "macro_f1": 56.61,
+        "auroc": 0.5967,
+        "ece15": 0.0105,
+        "raw_ece15": 0.0725
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 56.44,
+        "macro_p": 56.41,
+        "macro_r": 56.39,
+        "macro_f1": 56.37,
+        "auroc": 0.597,
+        "ece15": 0.0725
+      },
+      "paired_vs_executed_base": null,
+      "predictions_csv": "lawlens_14_single_facts_statutes_precedents_predictions.csv"
+    }
+  },
+  "updated_utc": "2026-12-31T15:48:40Z",
+  "elapsed_sec": 793.96
+}
