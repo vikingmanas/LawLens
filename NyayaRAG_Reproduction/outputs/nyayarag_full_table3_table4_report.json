@@ -1,0 +1,586 @@
+{
+  "generated_utc": "2026-12-31T08:58:52Z",
+  "elapsed_sec": 22.57,
+  "completed_pipelines": 4,
+  "total_pipelines": 14,
+  "table3": [
+    {
+      "partition": "single",
+      "config": "casetext_only",
+      "label": "CaseText Only",
+      "status": "DONE",
+      "csv": "e10_casetext_only_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 41.72,
+      "unrecovered_pct": 0.08,
+      "paper": {
+        "label": "CaseText Only",
+        "acc": 62.27,
+        "p": 33.5,
+        "r": 30.88,
+        "f1": 29.45
+      },
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 61.64,
+        "macro_p": 64.42,
+        "macro_r": 61.24,
+        "macro_f1": 59.22,
+        "r0": 84.54,
+        "r1": 37.95
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 55.62,
+        "macro_p": 60.06,
+        "macro_r": 55.03,
+        "macro_f1": 48.92,
+        "r0": 90.31,
+        "r1": 19.74
+      }
+    },
+    {
+      "partition": "single",
+      "config": "casetext_statutes",
+      "label": "CaseText + Statutes",
+      "status": "DONE",
+      "csv": "e10_casetext_statutes_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 28.99,
+      "unrecovered_pct": 1.09,
+      "paper": {
+        "label": "CaseText + Statutes",
+        "acc": 67.07,
+        "p": 45.29,
+        "r": 44.55,
+        "f1": 44.32
+      },
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 65.28,
+        "macro_p": 65.3,
+        "macro_r": 65.23,
+        "macro_f1": 65.22,
+        "r0": 68.33,
+        "r1": 62.13
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 59.41,
+        "macro_p": 60.34,
+        "macro_r": 59.13,
+        "macro_f1": 58.06,
+        "r0": 76.12,
+        "r1": 42.13
+      }
+    },
+    {
+      "partition": "single",
+      "config": "casetext_precedents",
+      "label": "CaseText + Precedents",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Precedents",
+        "acc": 61.73,
+        "p": 41.92,
+        "r": 41.35,
+        "f1": 40.81
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "single",
+      "config": "casetext_similar_cases",
+      "label": "CaseText + Prev. Similar Cases",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Prev. Similar Cases",
+        "acc": 57.53,
+        "p": 61.34,
+        "r": 61.19,
+        "f1": 57.53
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "single",
+      "config": "casetext_statutes_precedents",
+      "label": "CaseText + Statutes + Precedents",
+      "status": "DONE",
+      "csv": "e10_casetext_statutes_precedents_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 24.05,
+      "unrecovered_pct": 0.78,
+      "paper": {
+        "label": "CaseText + Statutes + Precedents",
+        "acc": 64.71,
+        "p": 43.5,
+        "r": 42.98,
+        "f1": 42.78
+      },
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 64.44,
+        "macro_p": 65.47,
+        "macro_r": 64.64,
+        "macro_f1": 64.03,
+        "r0": 52.78,
+        "r1": 76.5
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 60.25,
+        "macro_p": 60.23,
+        "macro_r": 60.22,
+        "macro_f1": 60.21,
+        "r0": 62.39,
+        "r1": 58.04
+      }
+    },
+    {
+      "partition": "single",
+      "config": "facts_only",
+      "label": "CaseFacts Only",
+      "status": "DONE",
+      "csv": "e10_facts_only_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 18.85,
+      "unrecovered_pct": 1.55,
+      "paper": {
+        "label": "CaseFacts Only",
+        "acc": 51.13,
+        "p": 51.36,
+        "r": 51.3,
+        "f1": 50.68
+      },
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 53.08,
+        "macro_p": 53.04,
+        "macro_r": 53.03,
+        "macro_f1": 53.01,
+        "r0": 56.12,
+        "r1": 49.94
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 52.6,
+        "macro_p": 52.55,
+        "macro_r": 52.39,
+        "macro_f1": 51.77,
+        "r0": 64.62,
+        "r1": 40.17
+      }
+    },
+    {
+      "partition": "single",
+      "config": "facts_statutes_precedents",
+      "label": "Facts + Statutes + Precedents",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "Facts + Statutes + Precedents",
+        "acc": 50.58,
+        "p": 33.57,
+        "r": 33.56,
+        "f1": 33.24
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_only",
+      "label": "CaseText Only",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText Only",
+        "acc": 53.1,
+        "p": 25.26,
+        "r": 23.95,
+        "f1": 20.81
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_statutes",
+      "label": "CaseText + Statutes",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Statutes",
+        "acc": 60.36,
+        "p": 64.22,
+        "r": 64.04,
+        "f1": 60.35
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_precedents",
+      "label": "CaseText + Precedents",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Precedents",
+        "acc": 57.53,
+        "p": 61.34,
+        "r": 61.19,
+        "f1": 57.53
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_similar_cases",
+      "label": "CaseText + Prev. Similar Cases",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Prev. Similar Cases",
+        "acc": 61.73,
+        "p": 41.92,
+        "r": 41.35,
+        "f1": 57.53
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_statutes_precedents",
+      "label": "CaseText + Statutes + Precedents",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseText + Statutes + Precedents",
+        "acc": 65.86,
+        "p": 63.94,
+        "r": 63.99,
+        "f1": 63.96
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "facts_only",
+      "label": "CaseFacts Only",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "CaseFacts Only",
+        "acc": 53.71,
+        "p": 51.18,
+        "r": 51.18,
+        "f1": 51.18
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    },
+    {
+      "partition": "multi",
+      "config": "facts_statutes_precedents",
+      "label": "Facts + Statutes + Precedents",
+      "status": "PENDING",
+      "csv": null,
+      "paper": {
+        "label": "Facts + Statutes + Precedents",
+        "acc": 52.57,
+        "p": 52.01,
+        "r": 52.01,
+        "f1": 52.01
+      },
+      "reproduced_recovered": null,
+      "reproduced_strict_na0": null
+    }
+  ],
+  "table4": [
+    {
+      "partition": "single",
+      "config": "casetext_only",
+      "label": "CaseText Only",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 67.4,
+      "mid_sentence_trunc_pct": 77.2,
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.18,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 4.17,
+        "expert": 5.2
+      },
+      "reproduced": {
+        "rouge_l": 0.2463,
+        "bleu": 0.03,
+        "meteor": 0.1417,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
+    },
+    {
+      "partition": "single",
+      "config": "casetext_statutes",
+      "label": "CaseText + Statutes",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 68.8,
+      "mid_sentence_trunc_pct": 95.5,
+      "paper": {
+        "rl": 0.17,
+        "bleu": 0.03,
+        "meteor": 0.2,
+        "bertscore": 0.53,
+        "blanc": 0.09,
+        "geval": 4.21,
+        "expert": 5.5
+      },
+      "reproduced": {
+        "rouge_l": 0.2739,
+        "bleu": 0.0376,
+        "meteor": 0.157,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
+    },
+    {
+      "partition": "single",
+      "config": "casetext_precedents",
+      "label": "CaseText + Precedents",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.19,
+        "bertscore": 0.51,
+        "blanc": 0.08,
+        "geval": 3.45,
+        "expert": 4.6
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "single",
+      "config": "casetext_similar_cases",
+      "label": "CaseText + Prev. Similar Cases",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.2,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 3.72,
+        "expert": 4.9
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "single",
+      "config": "casetext_statutes_precedents",
+      "label": "CaseText + Statutes + Precedents",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 67.5,
+      "mid_sentence_trunc_pct": 96.7,
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.19,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 4.11,
+        "expert": 5.4
+      },
+      "reproduced": {
+        "rouge_l": 0.2481,
+        "bleu": 0.0299,
+        "meteor": 0.1411,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
+    },
+    {
+      "partition": "single",
+      "config": "facts_only",
+      "label": "CaseFacts Only",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 68.1,
+      "mid_sentence_trunc_pct": 96.4,
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.02,
+        "meteor": 0.18,
+        "bertscore": 0.52,
+        "blanc": 0.06,
+        "geval": 3.53,
+        "expert": 4.5
+      },
+      "reproduced": {
+        "rouge_l": 0.1358,
+        "bleu": 0.0072,
+        "meteor": 0.0774,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
+    },
+    {
+      "partition": "single",
+      "config": "facts_statutes_precedents",
+      "label": "Facts + Statutes + Precedents",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.02,
+        "meteor": 0.18,
+        "bertscore": 0.51,
+        "blanc": 0.06,
+        "geval": 2.97,
+        "expert": 3.9
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_only",
+      "label": "CaseText Only",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.18,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 4.0,
+        "expert": 5.0
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_statutes",
+      "label": "CaseText + Statutes",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.17,
+        "bleu": 0.03,
+        "meteor": 0.2,
+        "bertscore": 0.53,
+        "blanc": 0.09,
+        "geval": 4.1,
+        "expert": 5.3
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_precedents",
+      "label": "CaseText + Precedents",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.2,
+        "bertscore": 0.53,
+        "blanc": 0.09,
+        "geval": 3.41,
+        "expert": 4.4
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_similar_cases",
+      "label": "CaseText + Prev. Similar Cases",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.19,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 3.67,
+        "expert": 4.7
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "casetext_statutes_precedents",
+      "label": "CaseText + Statutes + Precedents",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.16,
+        "bleu": 0.03,
+        "meteor": 0.2,
+        "bertscore": 0.53,
+        "blanc": 0.09,
+        "geval": 3.92,
+        "expert": 5.2
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "facts_only",
+      "label": "CaseFacts Only",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.15,
+        "bleu": 0.02,
+        "meteor": 0.17,
+        "bertscore": 0.52,
+        "blanc": 0.08,
+        "geval": 3.74,
+        "expert": 4.6
+      },
+      "reproduced": null
+    },
+    {
+      "partition": "multi",
+      "config": "facts_statutes_precedents",
+      "label": "Facts + Statutes + Precedents",
+      "status": "PENDING",
+      "paper": {
+        "rl": 0.15,
+        "bleu": 0.02,
+        "meteor": 0.19,
+        "bertscore": 0.52,
+        "blanc": 0.07,
+        "geval": 3.08,
+        "expert": 4.1
+      },
+      "reproduced": null
+    }
+  ]
+}
