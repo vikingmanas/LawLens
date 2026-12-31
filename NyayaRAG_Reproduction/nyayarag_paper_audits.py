@@ -137,6 +137,7 @@ def compute_section3_dataset_stats() -> dict[str, Any]:
             "year_max": max(years) if years else None,
             "casetext_avg_words": round(float(np.mean(ct_lens)), 1),
             "casetext_median_words": round(float(np.median(ct_lens)), 1),
+            "casetext_max_words": int(max(ct_lens)) if ct_lens else 0,
             "casetext_near_empty_n": int(ct_empty),
             "statutes_coverage_pct": round(st_has / max(1, len(st_rows)) * 100.0, 2),
             "statutes_avg_sections": round(float(np.mean(st_counts)), 2),

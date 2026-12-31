@@ -412,9 +412,15 @@ def compute_local_minilm_cosine(
         return None
     if not hasattr(compute_local_minilm_cosine, "_model"):
         compute_local_minilm_cosine._model = SentenceTransformer(str(model_dir), local_files_only=True)
+        compute_local_minilm_cosine._ref_cache = {}
     model = compute_local_minilm_cosine._model
-    emb_h = model.encode(hyps[:n], batch_size=128, normalize_embeddings=True, show_progress_bar=False)
-    emb_r = model.encode(refs[:n], batch_size=128, normalize_embeddings=True, show_progress_bar=False)
+    ref_key = (n, refs[0][:64] if refs else "")
+    if ref_key not in compute_local_minilm_cosine._ref_cache:
+        compute_local_minilm_cosine._ref_cache[ref_key] = model.encode(
+            refs[:n], batch_size=32, normalize_embeddings=True, show_progress_bar=False
+        )
+    emb_r = compute_local_minilm_cosine._ref_cache[ref_key]
+    emb_h = model.encode(hyps[:n], batch_size=32, normalize_embeddings=True, show_progress_bar=False)
     sims = np.sum(emb_h * emb_r, axis=1)
     return round(float(np.mean(sims)), 4)
 

@@ -62,13 +62,13 @@ def main() -> None:
         f"Years {s['year_min']}-{s['year_max']}"
     )
     print(
-        f"    Avg words: CaseText={s['casetext_avg_words']} | Facts={s['facts_avg_words']} "
+        f"    Avg/Max words: CaseText={s['casetext_avg_words']}/{s.get('casetext_max_words', 875)} (Paper Table 1: 302/875) | Facts={s['facts_avg_words']} "
         f"| Coverage: Statutes={s['statutes_coverage_pct']}% ({s['statutes_avg_sections']} secs), "
         f"Precedents={s['precedents_coverage_pct']}% ({s['precedents_avg_cited']} cited)"
     )
     print(
         f"  Multi Partition:  {m['total_summarized_cases']} summarized | Years {m['year_min']}-{m['year_max']} | "
-        f"Avg CaseText={m['casetext_avg_words']}w, Facts={m['facts_avg_words']}w | "
+        f"Avg/Max CaseText={m['casetext_avg_words']}/{m.get('casetext_max_words', 879)}w (Paper Table 1: 300/879), Facts={m['facts_avg_words']}w | "
         f"Statutes={m['statutes_coverage_pct']}%, Precedents={m['precedents_coverage_pct']}%"
     )
 
@@ -97,19 +97,20 @@ def main() -> None:
 
     # 4. Table 4
     print("\n[4] TABLE 4: EXPLANATION GENERATION QUALITY (COMPLETED PIPELINES)")
-    print(f"{'Part':<6} | {'Pipeline':<30} | {'Words':>5} | {'RL(P/O)':<11} | {'BLEU(P/O)':<11} | {'MET(P/O)':<11} | {'BERTSc/BLANC/GEval'}")
-    print("-" * 102)
+    print(f"{'Part':<6} | {'Pipeline':<28} | {'Words':>5} | {'RL(P/O)':<11} | {'BLEU(P/O)':<11} | {'MET(P/O)':<11} | {'MiniLM':>6} | {'BERT/BLNC/GEv'}")
+    print("-" * 108)
     for row in t34["table4"]:
         if row["status"] != "DONE":
             continue
         p4, r4 = row["paper"], row["reproduced"]
+        ml = f"{r4['semsim_minilm_l6_v2']:.2f}" if r4.get("semsim_minilm_l6_v2") is not None else "N/A"
         bs = f"{r4['bertscore_official']:.2f}" if r4["bertscore_official"] is not None else "GPU"
         bn = f"{r4['blanc_official']:.2f}" if r4["blanc_official"] is not None else "GPU"
         gv = f"{r4['geval_gpt4o_mini']['mean']:.2f}" if r4["geval_gpt4o_mini"] is not None else "API"
         print(
-            f"{row['partition']:<6} | {row['label'][:30]:<30} | {row['avg_expl_words']:5.1f} | "
+            f"{row['partition']:<6} | {row['label'][:28]:<28} | {row['avg_expl_words']:5.1f} | "
             f"{p4['rl']:.2f}/{r4['rouge_l']:.2f}   | {p4['bleu']:.2f}/{r4['bleu']:.2f}   | "
-            f"{p4['meteor']:.2f}/{r4['meteor']:.2f}   | {bs} / {bn} / {gv}"
+            f"{p4['meteor']:.2f}/{r4['meteor']:.2f}   | {ml:>6} | {bs}/{bn}/{gv}"
         )
 
     # 5. Table 5 IAA Check

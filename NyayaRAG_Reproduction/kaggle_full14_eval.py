@@ -121,9 +121,24 @@ def ensure_aux_zips(data_dir: Path) -> dict[str, Path]:
 
 
 def _extract_label_from_record(rec: dict[str, Any]) -> str:
-    for key in ("label", "Label", "decision", "Decision", "judgment", "binary_label", "outcome", "y"):
+    """Extract binary disposition (Section 4.2: Multi-appeal accepted if ANY petition is accepted)."""
+    for key in ("label", "Label", "labels", "decision", "Decision", "judgment", "binary_label", "outcome", "y"):
         if key in rec and rec[key] is not None:
-            val = str(rec[key]).strip().lower()
+            raw = rec[key]
+            # Handle multi-petition lists or dicts per Section 4.2 ("if even one appeal is accepted -> 1")
+            if isinstance(raw, list) and raw:
+                vals = [str(x).strip().lower() for x in raw]
+                if any(v in ("1", "1.0", "accepted", "allowed", "accept", "true") for v in vals):
+                    return "1"
+                if any(v in ("0", "0.0", "rejected", "dismissed", "reject", "false") for v in vals):
+                    return "0"
+            if isinstance(raw, dict) and raw:
+                vals = [str(x).strip().lower() for x in raw.values()]
+                if any(v in ("1", "1.0", "accepted", "allowed", "accept", "true") for v in vals):
+                    return "1"
+                if any(v in ("0", "0.0", "rejected", "dismissed", "reject", "false") for v in vals):
+                    return "0"
+            val = str(raw).strip().lower()
             if val in ("0", "1", "2"):
                 return val
             if val in ("0.0", "1.0", "2.0"):
@@ -132,6 +147,11 @@ def _extract_label_from_record(rec: dict[str, Any]) -> str:
                 return "1"
             if val in ("rejected", "dismissed", "reject", "false"):
                 return "0"
+            # Handle stringified lists like "[0, 1]"
+            if "," in val or "[" in val:
+                toks = re.findall(r"\b[01]\b", val)
+                if toks:
+                    return "1" if "1" in toks else "0"
     return "NA"
 
 

@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-31T08:58:52Z",
-  "elapsed_sec": 22.57,
+  "generated_utc": "2026-12-31T09:23:25Z",
+  "elapsed_sec": 48.84,
   "completed_pipelines": 4,
   "total_pipelines": 14,
   "table3": [
@@ -333,7 +333,7 @@
         "meteor": 0.1417,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": null,
+        "semsim_minilm_l6_v2": 0.6362,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -361,7 +361,7 @@
         "meteor": 0.157,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": null,
+        "semsim_minilm_l6_v2": 0.6602,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -421,7 +421,7 @@
         "meteor": 0.1411,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": null,
+        "semsim_minilm_l6_v2": 0.6582,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -449,7 +449,7 @@
         "meteor": 0.0774,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": null,
+        "semsim_minilm_l6_v2": 0.5095,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
