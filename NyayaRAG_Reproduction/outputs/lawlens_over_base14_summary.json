@@ -240,7 +240,16 @@
         "auroc": 0.597,
         "ece15": 0.0725
       },
-      "paired_vs_executed_base": null,
+      "paired_vs_executed_base": {
+        "base_csv": "full14_single_facts_statutes_precedents_predictions.csv",
+        "n_paired": 4770,
+        "base_acc": 51.8,
+        "lawlens_acc": 56.9,
+        "delta_acc_pp": 5.09,
+        "n10_lawlens_wins": 1278,
+        "n01_base_wins": 1035,
+        "exact_mcnemar_p": 4.7467898402189965e-07
+      },
       "predictions_csv": "lawlens_14_single_facts_statutes_precedents_predictions.csv"
     },
     "single:casetext_similar_cases": {

@@ -1,7 +1,7 @@
 {
-  "generated_utc": "2027-01-01T10:30:00Z",
-  "elapsed_sec": 23.35,
-  "completed_pipelines": 6,
+  "generated_utc": "2027-01-01T12:43:32Z",
+  "elapsed_sec": 30.44,
+  "completed_pipelines": 7,
   "total_pipelines": 14,
   "table3": [
     {
@@ -224,8 +224,12 @@
       "partition": "single",
       "config": "facts_statutes_precedents",
       "label": "Facts + Statutes + Precedents",
-      "status": "PENDING",
-      "csv": null,
+      "status": "DONE",
+      "csv": "full14_single_facts_statutes_precedents_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 0.21,
+      "unrecovered_pct": 0.0,
       "paper": {
         "label": "Facts + Statutes + Precedents",
         "acc": 50.58,
@@ -233,8 +237,24 @@
         "r": 33.56,
         "f1": 33.24
       },
-      "reproduced_recovered": null,
-      "reproduced_strict_na0": null
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 51.8,
+        "macro_p": 51.91,
+        "macro_r": 51.89,
+        "macro_f1": 51.72,
+        "r0": 46.89,
+        "r1": 56.89
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 51.82,
+        "macro_p": 51.92,
+        "macro_r": 51.91,
+        "macro_f1": 51.75,
+        "r0": 47.01,
+        "r1": 56.8
+      }
     },
     {
       "partition": "multi",
@@ -522,7 +542,10 @@
       "partition": "single",
       "config": "facts_statutes_precedents",
       "label": "Facts + Statutes + Precedents",
-      "status": "PENDING",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 196.3,
+      "mid_sentence_trunc_pct": 93.8,
       "paper": {
         "rl": 0.16,
         "bleu": 0.02,
@@ -532,7 +555,16 @@
         "geval": 2.97,
         "expert": 3.9
       },
-      "reproduced": null
+      "reproduced": {
+        "rouge_l": 0.2074,
+        "bleu": 0.0574,
+        "meteor": 0.1725,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
     },
     {
       "partition": "multi",

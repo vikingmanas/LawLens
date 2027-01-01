@@ -42,10 +42,18 @@ def main() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2), dpi=300)
     fig.patch.set_facecolor("white")
 
-    # --- Panel A: 3-Way Accuracy Comparison ---
+    # --- Panel A: 3-Way Accuracy Comparison (ALL 7/7 Single Pipelines) ---
     ax = axes[0]
-    labels_a = ["CaseText\nOnly", "CaseText +\nStatutes", "CaseText +\nSimCases(RAG)", "CaseText +\nStat + Prec", "CaseFacts\nOnly"]
-    cfgs_a = ["casetext_only", "casetext_statutes", "casetext_similar_cases", "casetext_statutes_precedents", "facts_only"]
+    labels_a = ["CT\nOnly", "CT +\nStat", "CT +\nPrec", "CT +\nSim(RAG)", "CT +\nSt+Pr", "Facts\nOnly", "Facts +\nSt+Pr"]
+    cfgs_a = [
+        "casetext_only",
+        "casetext_statutes",
+        "casetext_precedents",
+        "casetext_similar_cases",
+        "casetext_statutes_precedents",
+        "facts_only",
+        "facts_statutes_precedents",
+    ]
     ll_14_path = OUT / "lawlens_over_base14_summary.json"
     ll_14 = json.loads(ll_14_path.read_text(encoding="utf-8"))["pipelines"] if ll_14_path.exists() else {}
     paper_acc = [t3_done[c]["paper"]["acc"] for c in cfgs_a]
@@ -53,9 +61,11 @@ def main() -> None:
     lawlens_acc = [
         ilb_ms["unmasked"]["mean_acc"],
         sec8["lawlens_stage_b1_vs_e10_ct_stat"]["acc_a"],
-        ll_14["single:casetext_similar_cases"]["lawlens_calibrated"]["acc"] if "single:casetext_similar_cases" in ll_14 else np.nan,
-        ll_14["single:casetext_statutes_precedents"]["lawlens_calibrated"]["acc"] if "single:casetext_statutes_precedents" in ll_14 else np.nan,
+        ll_14["single:casetext_precedents"]["lawlens_calibrated"]["acc"],
+        ll_14["single:casetext_similar_cases"]["lawlens_calibrated"]["acc"],
+        ll_14["single:casetext_statutes_precedents"]["lawlens_calibrated"]["acc"],
         sec8["lawlens_c0_facts_vs_e10_facts"]["acc_a"],
+        ll_14["single:facts_statutes_precedents"]["lawlens_calibrated"]["acc"],
     ]
 
     x = np.arange(len(labels_a))
