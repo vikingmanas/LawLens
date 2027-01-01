@@ -233,6 +233,48 @@
       },
       "paired_vs_executed_base": null,
       "predictions_csv": "lawlens_14_single_facts_statutes_precedents_predictions.csv"
+    },
+    "single:casetext_similar_cases": {
+      "partition": "single",
+      "config": "casetext_similar_cases",
+      "label": "CaseText + Prev. Similar Cases",
+      "paper_table3": {
+        "label": "CaseText + Prev. Similar Cases",
+        "acc": 57.53,
+        "p": 61.34,
+        "r": 61.19,
+        "f1": 57.53
+      },
+      "lawlens_calibrated": {
+        "n": 4770,
+        "acc": 71.91,
+        "macro_p": 71.99,
+        "macro_r": 71.85,
+        "macro_f1": 71.84,
+        "auroc": 0.7934,
+        "ece15": 0.0209,
+        "raw_ece15": 0.0346
+      },
+      "lawlens_raw": {
+        "n": 4770,
+        "acc": 71.95,
+        "macro_p": 72.0,
+        "macro_r": 71.9,
+        "macro_f1": 71.9,
+        "auroc": 0.7934,
+        "ece15": 0.0346
+      },
+      "paired_vs_executed_base": {
+        "base_csv": "full14_single_casetext_similar_cases_predictions.csv",
+        "n_paired": 4768,
+        "base_acc": 66.69,
+        "lawlens_acc": 71.92,
+        "delta_acc_pp": 5.22,
+        "n10_lawlens_wins": 880,
+        "n01_base_wins": 631,
+        "exact_mcnemar_p": 1.6150630391401068e-10
+      },
+      "predictions_csv": "lawlens_14_single_casetext_similar_cases_predictions.csv"
     }
   },
   "updated_utc": "2026-12-31T15:48:40Z",

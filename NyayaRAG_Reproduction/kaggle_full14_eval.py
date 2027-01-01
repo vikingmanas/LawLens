@@ -95,10 +95,29 @@ def truncate_words(text: str, max_words: int) -> str:
 
 def download_file(url: str, dest: Path) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    # Prefer huggingface_hub.hf_hub_download (resumable, SHA-256 verified, LFS-safe for multi-GB zips)
+    try:
+        from huggingface_hub import hf_hub_download  # type: ignore
+        import shutil
+
+        print(f"[Download] Fetching {dest.name} via hf_hub_download from L-NLProc/NyayaRAG ...", flush=True)
+        cached = hf_hub_download(
+            repo_id="L-NLProc/NyayaRAG",
+            repo_type="dataset",
+            filename=dest.name,
+            token=os.environ.get("HF_TOKEN") or None,
+        )
+        if Path(cached).resolve() != dest.resolve():
+            shutil.copyfile(cached, dest)
+        print(f"[Download] Saved {dest} ({dest.stat().st_size / 1e6:.1f} MB)", flush=True)
+        return dest
+    except Exception as exc:
+        print(f"[Download] hf_hub_download unavailable ({exc}); falling back to urllib ...", flush=True)
+
     tmp = dest.with_suffix(dest.suffix + ".part")
     print(f"[Download] Fetching {dest.name} from L-NLProc/NyayaRAG ...", flush=True)
     req = urllib.request.Request(url, headers={"User-Agent": "python-nyayarag-repro"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
+    with urllib.request.urlopen(req, timeout=600) as r, open(tmp, "wb") as f:
         total = 0
         while True:
             chunk = r.read(2 * 1024 * 1024)
@@ -265,7 +284,14 @@ def load_partition_dataset(
         prec_member = "7.Facts_Statutes_Precedents/5k_multi_summarised_CitedPlusFacts.json"
 
     base_df["document_id"] = base_df["document_id"].astype(str)
-    base_df["y_raw"] = base_df["document_id"].map(lambda x: str(labels.get(x, "NA")))
+    base_df["y_raw_orig"] = base_df["document_id"].map(lambda x: str(labels.get(x, "NA")))
+    if partition == "multi":
+        # Section 4.2 (p. 4): In multi-petition cases, partially accepted ('2') is assigned accepted ('1')
+        base_df["y_raw"] = base_df["y_raw_orig"].map(
+            lambda v: "1" if v in ("1", "2") else ("0" if v == "0" else "NA")
+        )
+    else:
+        base_df["y_raw"] = base_df["y_raw_orig"]
 
     if binary_only and labels:
         df = base_df[base_df["y_raw"].isin(["0", "1"])].copy().reset_index(drop=True)
@@ -848,7 +874,7 @@ def main() -> None:
     ap.add_argument("--top-p", type=float, default=0.9)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--batch-size", type=int, default=4)
-    ap.add_argument("--max-new-tokens", type=int, default=200, help="200 fast T4 x2; 750 exact paper max")
+    ap.add_argument("--max-new-tokens", type=int, default=None, help="Defaults to 750 with --paper-exact, else 200; pass explicitly to override")
     ap.add_argument("--max-input-tokens", type=int, default=3072)
     ap.add_argument("--rag-pool", choices=["partition", "56k"], default="partition", help="56k indexes all 56,387 SCI docs per Section 4.3.4")
     ap.add_argument("--retrieval-backend", choices=["auto", "chromadb", "exact"], default="auto")
@@ -866,9 +892,12 @@ def main() -> None:
         args.do_sample = True
         args.temperature = 0.2
         args.top_p = 0.9
-        args.max_new_tokens = 750
+        if args.max_new_tokens is None:
+            args.max_new_tokens = 750
         args.rag_pool = "56k"
         args.retrieval_backend = "chromadb" if not args.dry_run else args.retrieval_backend
+    elif args.max_new_tokens is None:
+        args.max_new_tokens = 200
 
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
@@ -984,10 +1013,15 @@ def main() -> None:
     model.eval()
     print(f"[Model] Loaded {args.model} ({args.precision}, device_map={dev_map}, n_gpus={n_gpus})", flush=True)
 
+    eos_ids = [tokenizer.eos_token_id]
+    eot_id = tokenizer.convert_tokens_to_ids("<|eot_id|>")
+    if isinstance(eot_id, int) and eot_id > 0 and eot_id not in eos_ids:
+        eos_ids.append(eot_id)
+
     gen_kwargs: dict[str, Any] = {
         "max_new_tokens": args.max_new_tokens,
         "pad_token_id": tokenizer.eos_token_id,
-        "eos_token_id": tokenizer.eos_token_id,
+        "eos_token_id": eos_ids,
         "use_cache": True,
     }
     if args.do_sample:
