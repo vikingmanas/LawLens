@@ -1,7 +1,7 @@
 {
-  "generated_utc": "2026-12-31T15:56:25Z",
-  "elapsed_sec": 148.21,
-  "completed_pipelines": 5,
+  "generated_utc": "2027-01-01T10:30:00Z",
+  "elapsed_sec": 23.35,
+  "completed_pipelines": 6,
   "total_pipelines": 14,
   "table3": [
     {
@@ -80,8 +80,12 @@
       "partition": "single",
       "config": "casetext_precedents",
       "label": "CaseText + Precedents",
-      "status": "PENDING",
-      "csv": null,
+      "status": "DONE",
+      "csv": "full14_single_casetext_precedents_predictions.csv",
+      "n_rows": 4770,
+      "n_binary_eval": 4770,
+      "strict_malformed_pct": 3.9,
+      "unrecovered_pct": 0.08,
       "paper": {
         "label": "CaseText + Precedents",
         "acc": 61.73,
@@ -89,8 +93,24 @@
         "r": 41.35,
         "f1": 40.81
       },
-      "reproduced_recovered": null,
-      "reproduced_strict_na0": null
+      "reproduced_recovered": {
+        "n": 4770,
+        "acc": 65.22,
+        "macro_p": 65.63,
+        "macro_r": 65.06,
+        "macro_f1": 64.84,
+        "r0": 74.35,
+        "r1": 55.78
+      },
+      "reproduced_strict_na0": {
+        "n": 4770,
+        "acc": 63.82,
+        "macro_p": 64.53,
+        "macro_r": 63.61,
+        "macro_f1": 63.15,
+        "r0": 76.0,
+        "r1": 51.22
+      }
     },
     {
       "partition": "single",
@@ -353,7 +373,7 @@
         "meteor": 0.1417,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": 0.6362,
+        "semsim_minilm_l6_v2": null,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -381,7 +401,7 @@
         "meteor": 0.157,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": 0.6602,
+        "semsim_minilm_l6_v2": null,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -390,7 +410,10 @@
       "partition": "single",
       "config": "casetext_precedents",
       "label": "CaseText + Precedents",
-      "status": "PENDING",
+      "status": "DONE",
+      "n_matched_refs": 4770,
+      "avg_expl_words": 396.1,
+      "mid_sentence_trunc_pct": 93.5,
       "paper": {
         "rl": 0.16,
         "bleu": 0.03,
@@ -400,7 +423,16 @@
         "geval": 3.45,
         "expert": 4.6
       },
-      "reproduced": null
+      "reproduced": {
+        "rouge_l": 0.3034,
+        "bleu": 0.2081,
+        "meteor": 0.3223,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
     },
     {
       "partition": "single",
@@ -425,7 +457,7 @@
         "meteor": 0.2188,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": 0.6878,
+        "semsim_minilm_l6_v2": null,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -453,7 +485,7 @@
         "meteor": 0.1411,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": 0.6582,
+        "semsim_minilm_l6_v2": null,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }
@@ -481,7 +513,7 @@
         "meteor": 0.0774,
         "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
         "bertscore_official": null,
-        "semsim_minilm_l6_v2": 0.5095,
+        "semsim_minilm_l6_v2": null,
         "blanc_official": null,
         "geval_gpt4o_mini": null
       }

@@ -49,6 +49,18 @@
       "n01_b_wins": 482,
       "exact_mcnemar_p": 2.7782643829182756e-07
     },
+    "add_precedents_alone (CT+Prec vs CT_Only)": {
+      "n": 4770,
+      "acc_a": 65.22,
+      "acc_b": 61.64,
+      "delta_acc_pp": 3.58,
+      "f1_a": 64.84,
+      "f1_b": 59.22,
+      "delta_f1_pp": 5.62,
+      "n10_a_wins": 664,
+      "n01_b_wins": 493,
+      "exact_mcnemar_p": 5.541762266446054e-07
+    },
     "add_chromadb_similar_cases (CT+SimCases vs CT_Only)": {
       "n": 4770,
       "acc_a": 66.69,

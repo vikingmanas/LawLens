@@ -167,6 +167,8 @@ def compute_section8_ablations() -> dict[str, Any]:
     paired = pd.read_csv(OUT / "stage_b1_vs_e10_paired_predictions.csv")
     sim_path = OUT / "full14_single_casetext_similar_cases_predictions.csv"
     sim_df = pd.read_csv(sim_path, dtype=str, keep_default_na=False) if sim_path.exists() else None
+    prec_path = OUT / "full14_single_casetext_precedents_predictions.csv"
+    prec_df = pd.read_csv(prec_path, dtype=str, keep_default_na=False) if prec_path.exists() else None
 
     base = ct[["document_id", "y_true"]].copy()
     base["y"] = base["y_true"].astype(int)
@@ -192,11 +194,18 @@ def compute_section8_ablations() -> dict[str, Any]:
             sim_df[["document_id", "llama31_pred"]].assign(p_sim=lambda d: d["llama31_pred"].map(parse_recovered))[["document_id", "p_sim"]],
             on="document_id",
         )
+    if prec_df is not None:
+        base = base.merge(
+            prec_df[["document_id", "llama31_pred"]].assign(p_prec=lambda d: d["llama31_pred"].map(parse_recovered))[["document_id", "p_prec"]],
+            on="document_id",
+        )
 
     y = base["y"].to_numpy()
     ablations = {
         "add_statutes (CT+Stat vs CT_Only)": mcnemar_exact(y, base["p_st"].to_numpy(), base["p_ct"].to_numpy()),
     }
+    if prec_df is not None:
+        ablations["add_precedents_alone (CT+Prec vs CT_Only)"] = mcnemar_exact(y, base["p_prec"].to_numpy(), base["p_ct"].to_numpy())
     if sim_df is not None:
         ablations["add_chromadb_similar_cases (CT+SimCases vs CT_Only)"] = mcnemar_exact(y, base["p_sim"].to_numpy(), base["p_ct"].to_numpy())
         ablations["lawlens_stage_b1_vs_chromadb_simcases"] = mcnemar_exact(y, base["b1_pred"].to_numpy(), base["p_sim"].to_numpy())
