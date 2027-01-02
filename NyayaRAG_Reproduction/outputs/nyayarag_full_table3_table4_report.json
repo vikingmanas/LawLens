@@ -1,7 +1,7 @@
 {
-  "generated_utc": "2027-01-02T06:47:40Z",
-  "elapsed_sec": 40.98,
-  "completed_pipelines": 9,
+  "generated_utc": "2027-01-02T15:58:15Z",
+  "elapsed_sec": 108.34,
+  "completed_pipelines": 11,
   "total_pipelines": 14,
   "table3": [
     {
@@ -260,8 +260,12 @@
       "partition": "multi",
       "config": "casetext_only",
       "label": "CaseText Only",
-      "status": "PENDING",
-      "csv": null,
+      "status": "DONE",
+      "csv": "full14_multi_casetext_only_predictions.csv",
+      "n_rows": 4930,
+      "n_binary_eval": 4930,
+      "strict_malformed_pct": 5.27,
+      "unrecovered_pct": 0.08,
       "paper": {
         "label": "CaseText Only",
         "acc": 53.1,
@@ -269,8 +273,24 @@
         "r": 23.95,
         "f1": 20.81
       },
-      "reproduced_recovered": null,
-      "reproduced_strict_na0": null
+      "reproduced_recovered": {
+        "n": 4930,
+        "acc": 51.54,
+        "macro_p": 65.79,
+        "macro_r": 59.62,
+        "macro_f1": 49.33,
+        "r0": 94.4,
+        "r1": 24.85
+      },
+      "reproduced_strict_na0": {
+        "n": 4930,
+        "acc": 49.84,
+        "macro_p": 65.18,
+        "macro_r": 58.34,
+        "macro_f1": 47.03,
+        "r0": 94.93,
+        "r1": 21.76
+      }
     },
     {
       "partition": "multi",
@@ -312,8 +332,12 @@
       "partition": "multi",
       "config": "casetext_precedents",
       "label": "CaseText + Precedents",
-      "status": "PENDING",
-      "csv": null,
+      "status": "DONE",
+      "csv": "full14_multi_casetext_precedents_predictions.csv",
+      "n_rows": 4930,
+      "n_binary_eval": 4930,
+      "strict_malformed_pct": 4.73,
+      "unrecovered_pct": 0.1,
       "paper": {
         "label": "CaseText + Precedents",
         "acc": 57.53,
@@ -321,8 +345,24 @@
         "r": 61.19,
         "f1": 57.53
       },
-      "reproduced_recovered": null,
-      "reproduced_strict_na0": null
+      "reproduced_recovered": {
+        "n": 4930,
+        "acc": 59.7,
+        "macro_p": 62.28,
+        "macro_r": 62.53,
+        "macro_f1": 59.67,
+        "r0": 74.74,
+        "r1": 50.33
+      },
+      "reproduced_strict_na0": {
+        "n": 4930,
+        "acc": 57.22,
+        "macro_p": 60.96,
+        "macro_r": 60.81,
+        "macro_f1": 57.21,
+        "r0": 76.27,
+        "r1": 45.36
+      }
     },
     {
       "partition": "multi",
@@ -610,7 +650,10 @@
       "partition": "multi",
       "config": "casetext_only",
       "label": "CaseText Only",
-      "status": "PENDING",
+      "status": "DONE",
+      "n_matched_refs": 4930,
+      "avg_expl_words": 198.1,
+      "mid_sentence_trunc_pct": 92.5,
       "paper": {
         "rl": 0.16,
         "bleu": 0.03,
@@ -620,7 +663,16 @@
         "geval": 4.0,
         "expert": 5.0
       },
-      "reproduced": null
+      "reproduced": {
+        "rouge_l": 0.3044,
+        "bleu": 0.2094,
+        "meteor": 0.2791,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
     },
     {
       "partition": "multi",
@@ -654,7 +706,10 @@
       "partition": "multi",
       "config": "casetext_precedents",
       "label": "CaseText + Precedents",
-      "status": "PENDING",
+      "status": "DONE",
+      "n_matched_refs": 4930,
+      "avg_expl_words": 195.4,
+      "mid_sentence_trunc_pct": 94.2,
       "paper": {
         "rl": 0.16,
         "bleu": 0.03,
@@ -664,7 +719,16 @@
         "geval": 3.41,
         "expert": 4.4
       },
-      "reproduced": null
+      "reproduced": {
+        "rouge_l": 0.3293,
+        "bleu": 0.2352,
+        "meteor": 0.295,
+        "lexical_backend": "ROUGE-L:exact_lcs_py+BLEU/METEOR:exact_py",
+        "bertscore_official": null,
+        "semsim_minilm_l6_v2": null,
+        "blanc_official": null,
+        "geval_gpt4o_mini": null
+      }
     },
     {
       "partition": "multi",

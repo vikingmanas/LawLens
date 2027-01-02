@@ -341,36 +341,46 @@ def load_56k_rag_corpus(data_dir: Path, allow_download: bool = True) -> tuple[li
     cache_zip = data_dir / ".cache" / SIMILAR_56K_ZIP[0]
     alt_zip = data_dir / SIMILAR_56K_ZIP[0]
     zpath = alt_zip if alt_zip.exists() else cache_zip
-    if not zpath.exists():
-        if not allow_download:
-            print(
-                "[Warn] 5.CaseText_Previous_Similar_Cases.zip not cached locally (offline dry-run); "
-                "falling back to partition pool for dry-run. On Kaggle it auto-downloads the 56,387-doc pool.",
-                flush=True,
-            )
-            return None
-        zpath = download_file(SIMILAR_56K_ZIP[1], cache_zip)
+    try:
+        if not zpath.exists():
+            if not allow_download:
+                print(
+                    "[Warn] 5.CaseText_Previous_Similar_Cases.zip not cached locally (offline dry-run); "
+                    "falling back to partition pool for dry-run. On Kaggle it auto-downloads the 56,387-doc pool.",
+                    flush=True,
+                )
+                return None
+            zpath = download_file(SIMILAR_56K_ZIP[1], cache_zip)
 
-    print(f"[RAG-56k] Reading full SCI_judgements_56k_summarized.json from {zpath.name} ...", flush=True)
-    with zipfile.ZipFile(zpath) as z:
-        target = next(
-            (n for n in z.namelist() if "56k" in n.lower() and "summar" in n.lower() and "single" not in n.lower() and "multi" not in n.lower() and n.endswith(".json")),
-            None,
-        )
-        if target is None:
-            raise FileNotFoundError(f"Could not find 56k summarized JSON in {zpath.name}: {z.namelist()}")
-        rows = json.load(z.open(target))
-    p_ids, p_texts = [], []
-    seen = set()
-    for r in rows:
-        did = str(r.get("document_id") or r.get("id") or "")
-        txt = re.sub(r"[\t\n]+", " ", str(r.get("summarized_text") or "")).strip()
-        if did and txt and did not in seen:
-            seen.add(did)
-            p_ids.append(did)
-            p_texts.append(txt)
-    print(f"[RAG-56k] Loaded {len(p_ids)} unique summarized SCI judgments for ChromaDB vector store.", flush=True)
-    return p_ids, p_texts
+        print(f"[RAG-56k] Reading full SCI_judgements_56k_summarized.json from {zpath.name} ...", flush=True)
+        with zipfile.ZipFile(zpath) as z:
+            json_names = [n for n in z.namelist() if n.endswith(".json")]
+            target = next(
+                (n for n in json_names if "56k" in n.lower() and "single" not in n.lower() and "multi" not in n.lower()),
+                None,
+            )
+            if target is None and json_names:
+                # Pick the largest JSON file inside the archive
+                target = max(json_names, key=lambda n: z.getinfo(n).file_size)
+            if target is None:
+                raise FileNotFoundError(f"No JSON found in {zpath.name}: {z.namelist()}")
+            rows = json.load(z.open(target))
+        p_ids, p_texts = [], []
+        seen = set()
+        for r in rows:
+            did = str(r.get("document_id") or r.get("id") or "")
+            txt = re.sub(r"[\t\n]+", " ", str(r.get("summarized_text") or r.get("summary") or "")).strip()
+            if did and txt and did not in seen:
+                seen.add(did)
+                p_ids.append(did)
+                p_texts.append(txt)
+        if not p_ids:
+            raise ValueError("0 valid summarized records in 56k JSON")
+        print(f"[RAG-56k] Loaded {len(p_ids)} unique summarized SCI judgments for ChromaDB vector store.", flush=True)
+        return p_ids, p_texts
+    except Exception as exc:
+        print(f"[Warn] 56k RAG archive unavailable ({exc}); falling back cleanly to partition corpus.", flush=True)
+        return None
 
 
 def attach_similar_cases_rag(
@@ -420,32 +430,62 @@ def attach_similar_cases_rag(
 
     if use_chroma:
         import chromadb  # type: ignore
+        from sentence_transformers import SentenceTransformer  # type: ignore
 
-        print(f"[RAG] Building ChromaDB (all-MiniLM-L6-v2 default) over {n_pool} pool cases ({pool_label}) ...", flush=True)
+        local_minilm = root / "data" / ".cache" / "all_minilm_l6_v2"
+        model_ref = str(local_minilm) if local_minilm.exists() else "sentence-transformers/all-MiniLM-L6-v2"
+        st_dev = "cuda" if torch.cuda.is_available() else "cpu"
+        print(f"[RAG] Encoding {n_pool} pool cases with all-MiniLM-L6-v2 on {st_dev} & indexing into ChromaDB ({pool_label}) ...", flush=True)
+        st = SentenceTransformer(model_ref, device=st_dev, local_files_only=local_minilm.exists())
+        pool_embs = st.encode(
+            pool_texts,
+            batch_size=256 if st_dev == "cuda" else 64,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+        ).astype(np.float32)
+        q_embs = (
+            pool_embs
+            if pool_ids is doc_ids
+            else st.encode(
+                texts,
+                batch_size=256 if st_dev == "cuda" else 64,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            ).astype(np.float32)
+        )
+        del st
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
         client = chromadb.Client()
         cname = f"nyayarag_sim_{int(time.time())}"
-        col = client.create_collection(name=cname)
-        batch = 500
+        col = client.create_collection(name=cname, metadata={"hnsw:space": "cosine"})
+        batch = 1000
         for i in range(0, n_pool, batch):
             col.add(
-                documents=pool_texts[i : i + batch],
                 ids=pool_ids[i : i + batch],
+                embeddings=pool_embs[i : i + batch].tolist(),
             )
-            if (i // batch) % 20 == 0 and n_pool > 10000:
-                print(f"[RAG] Indexed {min(i + batch, n_pool)}/{n_pool} docs into ChromaDB ...", flush=True)
-        for i in range(0, n_query, 128):
-            res = col.query(query_texts=texts[i : i + 128], n_results=query_k)
-            for q_did, r_ids, r_docs in zip(doc_ids[i : i + 128], res["ids"], res["documents"]):
+            if (i // batch) % 10 == 0 and n_pool > 10000:
+                print(f"[RAG] Indexed {min(i + batch, n_pool)}/{n_pool} vectors into ChromaDB ...", flush=True)
+        for i in range(0, n_query, 256):
+            res = col.query(query_embeddings=q_embs[i : i + 256].tolist(), n_results=query_k)
+            for q_did, r_ids in zip(doc_ids[i : i + 256], res["ids"]):
                 kept_ids, kept_docs = [], []
-                for rid, rdoc in zip(r_ids, r_docs):
+                for rid in r_ids:
                     if exclude_self and rid == q_did:
                         continue
                     kept_ids.append(rid)
-                    kept_docs.append(rdoc)
+                    kept_docs.append(id_to_text[rid])
                     if len(kept_ids) == top_k:
                         break
                 retrieved_ids_per_doc.append(kept_ids)
                 retrieved_texts_per_doc.append(kept_docs)
+        del pool_embs, q_embs, col, client
+        gc.collect()
         backend_used = f"chromadb_all_minilm_l6_v2_{pool_label}"
     else:
         from sentence_transformers import SentenceTransformer  # type: ignore
