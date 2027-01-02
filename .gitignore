@@ -11,3 +11,5 @@ app/storage/
 LeakAudit_LJP/data/*.csv
 LeakAudit_LJP/data/*.parquet
 LeakAudit_LJP/work/
+facts/01_Base_Paper_and_Upstream_Bugs/2508.00709v3_Base_Paper.pdf
+facts/02_Executed_Base_Paper_Proof_CSVs_and_Summaries/raw_full_csvs/

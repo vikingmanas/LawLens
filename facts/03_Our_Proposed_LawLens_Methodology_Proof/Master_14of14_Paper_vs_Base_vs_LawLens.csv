@@ -1,0 +1,15 @@
+Partition,Pipeline,Cases_n,Paper_Acc_pct,Paper_MacroF1_pct,Executed_Base_Llama31_Acc_pct,LawLens_Proposed_Acc_pct,LawLens_Proposed_MacroF1_pct,LawLens_Calibrated_Acc_pct,LawLens_AUROC,Raw_ECE15,Platt_Calibrated_ECE15,Gain_vs_Paper_Acc_pp,Gain_vs_Executed_Base_Acc_pp,Exact_McNemar_p_vs_Executed_Base,Notes
+single,CaseText Only,4770,62.27,29.45,61.64,72.81,72.71,72.81,0.8049,0.0446,0.0191,10.54,11.2,2.656060215494363e-40,"Multi-View Calibrated Hybrid (5-fold OOF) | InLegalBERT 3-seed=77.48%, 1536t=78.20%"
+single,CaseText + Statutes,4770,67.07,44.32,65.39,72.24,72.21,72.24,0.7972,0.0307,0.0196,5.17,6.97,1.772279129309983e-16,Multi-View Calibrated Hybrid (5-fold OOF) | Tuned Stage B1=73.71% Acc / 73.57% F1
+single,CaseText + Precedents,4770,61.73,40.81,65.21,72.83,72.77,72.83,0.8018,0.0465,0.0188,11.1,7.64,1.2753839601497905e-19,Multi-View Calibrated Hybrid (5-fold OOF)
+single,CaseText + Statutes + Precedents,4770,64.71,42.78,64.65,72.12,72.07,72.12,0.7946,0.0325,0.0148,7.41,7.56,5.185504650208128e-18,Multi-View Calibrated Hybrid (5-fold OOF)
+single,CaseFacts Only,4770,51.13,50.68,53.22,56.04,55.47,56.04,0.587,0.0429,0.016,4.91,2.81,0.0026850852686906845,Multi-View Calibrated Hybrid (5-fold OOF) | InLegalBERT 1536t=57.15%
+single,Facts + Statutes + Precedents,4770,50.58,33.24,51.8,56.9,56.61,56.9,0.5967,0.0725,0.0105,6.32,5.09,4.7467898402189965e-07,Multi-View Calibrated Hybrid (5-fold OOF)
+single,CaseText + Prev. Similar Cases,4770,57.53,57.53,66.69,71.91,71.84,71.91,0.7934,0.0346,0.0209,14.38,5.22,1.6150630391401068e-10,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseText Only,4930,53.1,20.81,51.56,68.97,67.55,69.57,0.7519,0.0659,0.0234,15.87,18.05,1.1431167362263493e-64,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseText + Statutes,4930,60.36,60.35,62.11,68.03,66.54,67.95,0.7365,0.0599,0.022,7.67,6.1,5.484799432472068e-11,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseText + Precedents,4930,57.53,57.53,59.74,69.23,67.68,69.07,0.75,0.0595,0.0276,11.7,9.36,3.1498544703304387e-24,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseText + Prev. Similar Cases,4930,61.73,57.53,Running on Kaggle,69.05,67.38,69.23,0.7426,0.0595,0.0275,7.32,,,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseText + Statutes + Precedents,4930,65.86,63.96,66.8,68.19,66.53,68.01,0.7348,0.0545,0.0248,2.33,1.22,0.14167344383091596,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,CaseFacts Only,4930,53.71,51.18,Running on Kaggle,55.25,54.41,62.13,0.5774,0.0908,0.0122,1.54,,,Multi-View Calibrated Hybrid (5-fold OOF)
+multi,Facts + Statutes + Precedents,4930,52.57,52.01,Running on Kaggle,57.63,55.32,61.3,0.5806,0.0882,0.0089,5.06,,,Multi-View Calibrated Hybrid (5-fold OOF)

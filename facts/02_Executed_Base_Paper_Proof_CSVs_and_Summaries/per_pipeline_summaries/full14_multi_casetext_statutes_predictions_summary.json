@@ -1,0 +1,26 @@
+{
+  "partition": "multi",
+  "config": "casetext_statutes",
+  "total_rows": 4930,
+  "binary_evaluated": 4930,
+  "strict_parsed_n": 4712,
+  "malformed_pct": 4.42,
+  "strict_na0": {
+    "n": 4930,
+    "acc": 60.75,
+    "macro_p": 64.73,
+    "macro_r": 64.53,
+    "macro_f1": 60.74,
+    "r0": 80.81,
+    "r1": 48.26
+  },
+  "recovered": {
+    "n": 4930,
+    "acc": 61.26,
+    "macro_p": 64.97,
+    "macro_r": 64.89,
+    "macro_f1": 61.26,
+    "r0": 80.5,
+    "r1": 49.28
+  }
+}

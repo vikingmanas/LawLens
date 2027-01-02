@@ -1,0 +1,30 @@
+{
+  "status": "PASSED_LIVE_GPU",
+  "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+  "load_sec": 105.96,
+  "cuda_device_count": 2,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "cases": [
+    {
+      "name": "dismissed_sample",
+      "latency_sec": 66.71,
+      "prediction": 0,
+      "label": "Rejected",
+      "method": "NyayaRAG paper prompt: Llama 3.1 8B Instruct, CaseText + Statutes",
+      "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "explanation_preview": "The appeal is rejected because the High Court's decision to uphold the acquittal was based on a valid legal ground (invalid Section 65B(4) certificate), which is a procedural requirement for admitting electronic evidence under the Indian Evidence Act, 1872. The absence of this certificate renders the electronic vouchers inadmissible, thus the convi"
+    },
+    {
+      "name": "allowed_sample",
+      "latency_sec": 61.08,
+      "prediction": 1,
+      "label": "Accepted",
+      "method": "NyayaRAG paper prompt: Llama 3.1 8B Instruct, CaseText + Statutes",
+      "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "explanation_preview": "The appeal is accepted because the dismissal of the appellant without a departmental inquiry or show-cause notice violates Article 311(2) of the Constitution, which mandates that a government employee can only be dismissed after a proper inquiry or notice. The High Court's order dismissing the appeal is set aside, and the appeal is allowed.  The Co"
+    }
+  ]
+}

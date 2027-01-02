@@ -1,0 +1,15 @@
+Partition,Pipeline,Status,Avg_Explanation_Words,Paper_ROUGE_L,Our_ROUGE_L,Paper_BLEU,Our_BLEU,Paper_METEOR,Our_METEOR,Paper_BERTScore,Our_BERTScore,Paper_BLANC,Our_BLANC
+single,CaseText Only,DONE,67.4,0.16,0.2463,0.03,0.03,0.18,0.1417,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+single,CaseText + Statutes,DONE,68.8,0.17,0.2739,0.03,0.0376,0.2,0.157,0.53,Pending Final GPU Pass,0.09,Pending Final GPU Pass
+single,CaseText + Precedents,DONE,396.1,0.16,0.3034,0.03,0.2081,0.19,0.3223,0.51,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+single,CaseText + Prev. Similar Cases,DONE,149.9,0.16,0.2838,0.03,0.1396,0.2,0.2188,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+single,CaseText + Statutes + Precedents,DONE,67.5,0.16,0.2481,0.03,0.0299,0.19,0.1411,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+single,CaseFacts Only,DONE,68.1,0.16,0.1358,0.02,0.0072,0.18,0.0774,0.52,Pending Final GPU Pass,0.06,Pending Final GPU Pass
+single,Facts + Statutes + Precedents,DONE,196.3,0.16,0.2074,0.02,0.0574,0.18,0.1725,0.51,Pending Final GPU Pass,0.06,Pending Final GPU Pass
+multi,CaseText Only,DONE,198.1,0.16,0.3044,0.03,0.2094,0.18,0.2791,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+multi,CaseText + Statutes,DONE,197.3,0.17,0.3394,0.03,0.2559,0.2,0.3136,0.53,Pending Final GPU Pass,0.09,Pending Final GPU Pass
+multi,CaseText + Precedents,DONE,195.4,0.16,0.3293,0.03,0.2352,0.2,0.295,0.53,Pending Final GPU Pass,0.09,Pending Final GPU Pass
+multi,CaseText + Prev. Similar Cases,PENDING,,0.16,,0.03,,0.19,,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+multi,CaseText + Statutes + Precedents,DONE,195.1,0.16,0.3277,0.03,0.2315,0.2,0.2952,0.53,Pending Final GPU Pass,0.09,Pending Final GPU Pass
+multi,CaseFacts Only,PENDING,,0.15,,0.02,,0.17,,0.52,Pending Final GPU Pass,0.08,Pending Final GPU Pass
+multi,Facts + Statutes + Precedents,PENDING,,0.15,,0.02,,0.19,,0.52,Pending Final GPU Pass,0.07,Pending Final GPU Pass

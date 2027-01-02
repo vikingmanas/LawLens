@@ -1,0 +1,19 @@
+UPSTREAM NYAYARAG CODE AUDIT — EXACT DEFECTS IN AUTHORS' OFFICIAL SCRIPTS
+=========================================================================
+Why we had to repair the official upstream scripts before executing the base paper:
+
+- code\1.CaseText_only\inference_multi.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\1.CaseText_only\inference_single.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\2.CaseText_Statutes\inference_multi.py: PARSES (with runtime/logic defects: NameError: undefined typo `relevant_statues` instead of `relevant_statutes`; Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\2.CaseText_Statutes\inference_single.py: CRASHES IMMEDIATELY — SyntaxError at line 145: invalid syntax
+- code\3.CaseText_Precedents\inference_multi.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\3.CaseText_Precedents\inference_single.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\4.CaseText_Previous_Similar_Cases\inference_mult.py: CRASHES IMMEDIATELY — SyntaxError at line 1: invalid syntax
+- code\4.CaseText_Previous_Similar_Cases\inference_single.py: PARSES CLEANLY
+- code\5.CaseText_Statutes_Precedents\inference_multi.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\5.CaseText_Statutes_Precedents\inference_single.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode; Contradicts Appendix A.2 (`temperature=0.2`) by hardcoding `temperature=0.7`)
+- code\6.Facts\inference_multi.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\6.Facts\inference_single.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode; Contradicts Appendix A.2 (`temperature=0.2`) by hardcoding `temperature=0.7`)
+- code\7.Facts_Statutes_Precedents\inference_multi.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode)
+- code\7.Facts_Statutes_Precedents\inference_single.py: PARSES (with runtime/logic defects: Character-offset slicing `[len(prompt):]` instead of token-offset slicing `out_ids[:, in_len:]`; Writes duplicate CSV header rows on every resume in append mode; Contradicts Appendix A.2 (`temperature=0.2`) by hardcoding `temperature=0.7`)
+- code\summarize.py: PARSES CLEANLY
