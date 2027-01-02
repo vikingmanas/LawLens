@@ -357,7 +357,16 @@
         "auroc": 0.7365,
         "ece15": 0.0599
       },
-      "paired_vs_executed_base": null,
+      "paired_vs_executed_base": {
+        "base_csv": "full14_multi_casetext_statutes_predictions.csv",
+        "n_paired": 4774,
+        "base_acc": 62.11,
+        "lawlens_acc": 68.2,
+        "delta_acc_pp": 6.1,
+        "n10_lawlens_wins": 1127,
+        "n01_base_wins": 836,
+        "exact_mcnemar_p": 5.484799432472068e-11
+      },
       "predictions_csv": "lawlens_14_multi_casetext_statutes_predictions.csv"
     },
     "multi:casetext_precedents": {
